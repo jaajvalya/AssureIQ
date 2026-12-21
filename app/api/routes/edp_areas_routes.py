@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import json
+
 from app.api.router import JsonResponse, RequestContext, Router
 from app.core.crypto import new_id, utc_now_iso, utc_offset_date
 from app.core.errors import NotFoundError
 from app.core.rbac import require_management_write
 from app.db.audit_log import append_audit_log
 from app.db.connection import row_to_dict, rows_to_list
+from app.services.evidence_service import create_evidence_record
 from app.services.lineage_service import traverse_lineage_impact
 
 
@@ -33,7 +36,13 @@ def register_edp_areas_routes(router: Router) -> None:
         assets = rows_to_list(ctx.conn.execute("SELECT * FROM assets ORDER BY id").fetchall())
         ropa = rows_to_list(ctx.conn.execute("SELECT * FROM ropa_activities ORDER BY id").fetchall())
         lineage = rows_to_list(ctx.conn.execute("SELECT * FROM lineage_edges ORDER BY id").fetchall())
-        return JsonResponse({"areas": areas, "assets": assets, "ropa": ropa, "lineage_edges": lineage})
+        return JsonResponse({
+            "elements": elements,
+            "areas": areas,
+            "assets": assets,
+            "ropa": ropa,
+            "lineage_edges": lineage,
+        })
 
     @router.post("/api/assets/discovery-scan")
     def run_discovery_scan(ctx: RequestContext) -> JsonResponse:
@@ -63,7 +72,15 @@ def register_edp_areas_routes(router: Router) -> None:
             None, {"asset_name": asset_name, "issue_id": iss_id},
         )
         ctx.conn.commit()
-        return JsonResponse({"discovered_asset_id": new_asset_id, "asset_name": asset_name, "issue_id": iss_id}, status=201)
+        return JsonResponse(
+            {
+                "discovered_asset_id": new_asset_id,
+                "asset_name": asset_name,
+                "issue_id": iss_id,
+                "created_issue_id": iss_id,
+            },
+            status=201,
+        )
 
     @router.get("/api/assets/{id}/impact")
     def get_asset_impact(ctx: RequestContext) -> JsonResponse:
@@ -80,13 +97,26 @@ def register_edp_areas_routes(router: Router) -> None:
         action = (ctx.body.get("action") or "purge").lower()
         if action == "legal_hold":
             ctx.conn.execute("UPDATE assets SET legal_hold = 1 WHERE id = ?", (aid,))
+            msg = f"Legal hold applied to '{asset['name']}' (GDPR Art. 5(1)(e) exception documented)."
         else:
             ctx.conn.execute("UPDATE assets SET days_past_retention = 0 WHERE id = ?", (aid,))
+            msg = f"Retention purge executed on '{asset['name']}' (0 days past retention)."
 
+        evd_id, _ = create_evidence_record(
+            ctx.conn,
+            title=f"Retention {action.replace('_', ' ').title()}: {asset['name']}",
+            control_id="CTL-A07-01",
+            obligation_ids="OBL-004",
+            period="2026-Q4",
+            asset_refs=aid,
+            evidence_type="Retention Action Log",
+            payload_content=json.dumps({"asset_id": aid, "asset_name": asset["name"], "action": action, "actor": ctx.persona["name"]}, sort_keys=True),
+            collector=ctx.persona["name"],
+        )
         append_audit_log(
             ctx.conn, ctx.persona["name"], ctx.persona["role"], f"RETENTION_{action.upper()}", "asset", aid,
             {"days_past_retention": asset["days_past_retention"], "legal_hold": asset["legal_hold"]},
-            {"action": action},
+            {"action": action, "evidence_id": evd_id},
         )
         ctx.conn.commit()
-        return JsonResponse({"asset_id": aid, "action": action, "status": "completed"})
+        return JsonResponse({"asset_id": aid, "action": action, "status": "completed", "message": msg, "evidence_id": evd_id})

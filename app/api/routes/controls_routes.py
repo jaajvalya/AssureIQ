@@ -16,14 +16,20 @@ def register_controls_routes(router: Router) -> None:
     def list_controls(ctx: RequestContext) -> JsonResponse:
         controls = rows_to_list(ctx.conn.execute("SELECT * FROM controls ORDER BY id").fetchall())
         for ctl in controls:
-            ctl["obligations"] = rows_to_list(
+            mapped_obls = rows_to_list(
                 ctx.conn.execute(
-                    """SELECT o.id, o.title, o.obligation_type, o.status, m.coverage
+                    """SELECT o.id, o.id AS obligation_id, o.title, o.title AS obligation_title,
+                              o.obligation_type, o.status, m.coverage
                        FROM control_obligation_map m JOIN obligations o ON o.id = m.obligation_id
                        WHERE m.control_id = ?""",
                     (ctl["id"],),
                 ).fetchall()
             )
+            ctl["obligations"] = mapped_obls
+            ctl["mapped_obligations"] = mapped_obls
+            ctl["evidence_count"] = ctx.conn.execute(
+                "SELECT COUNT(*) AS c FROM evidence WHERE control_id = ?", (ctl["id"],)
+            ).fetchone()["c"]
             ctl["framework_refs"] = rows_to_list(
                 ctx.conn.execute("SELECT * FROM framework_refs WHERE control_id = ?", (ctl["id"],)).fetchall()
             )
@@ -41,14 +47,15 @@ def register_controls_routes(router: Router) -> None:
                    WHERE m.obligation_id IS NULL"""
             ).fetchall()
         )
-        orphan_controls = rows_to_list(
-            ctx.conn.execute(
-                """SELECT c.id, c.title, c.platform_area, c.owner, c.status
+        orphan_controls = [
+            r["id"]
+            for r in ctx.conn.execute(
+                """SELECT c.id
                    FROM controls c
                    LEFT JOIN control_obligation_map m ON c.id = m.control_id
                    WHERE m.control_id IS NULL"""
             ).fetchall()
-        )
+        ]
         all_obligations = rows_to_list(ctx.conn.execute("SELECT id, title, obligation_type FROM obligations ORDER BY id").fetchall())
         return JsonResponse({
             "controls": controls,
@@ -87,17 +94,18 @@ def register_controls_routes(router: Router) -> None:
                 now,
             ),
         )
-        for ob_id in b.get("obligation_ids") or []:
+        obl_ids = list(b.get("obligation_ids") or [])
+        if b.get("obligation_id"):
+            obl_ids.append(b["obligation_id"])
+        for ob_id in obl_ids:
             ctx.conn.execute(
                 "INSERT OR IGNORE INTO control_obligation_map (control_id, obligation_id, coverage, rationale) VALUES (?, ?, 'full', 'Initial mapping')",
                 (cid, ob_id),
             )
         append_audit_log(ctx.conn, ctx.persona["name"], ctx.persona["role"], "CONTROL_CREATED", "control", cid, None, {"title": title})
         ctx.conn.commit()
-        return JsonResponse(
-            {"control": row_to_dict(ctx.conn.execute("SELECT * FROM controls WHERE id = ?", (cid,)).fetchone())},
-            status=201,
-        )
+        ctl = row_to_dict(ctx.conn.execute("SELECT * FROM controls WHERE id = ?", (cid,)).fetchone())
+        return JsonResponse({"id": cid, "control": ctl}, status=201)
 
     @router.post("/api/controls/map")
     def map_control_obligation(ctx: RequestContext) -> JsonResponse:
@@ -145,7 +153,13 @@ def register_controls_routes(router: Router) -> None:
             {"status": ctl["status"]}, {"status": new_status, "approved_by_owner": owner_app, "approved_by_second_line": sec_app},
         )
         ctx.conn.commit()
-        return JsonResponse({"control_id": cid, "status": new_status, "approved_by_owner": owner_app, "approved_by_second_line": sec_app})
+        return JsonResponse({
+            "control_id": cid,
+            "status": new_status,
+            "approved_by": ctx.persona["name"],
+            "approved_by_owner": owner_app,
+            "approved_by_second_line": sec_app,
+        })
 
     @router.post("/api/controls/{id}/run-test")
     def execute_control_test(ctx: RequestContext) -> JsonResponse:

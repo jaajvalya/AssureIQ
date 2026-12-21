@@ -73,3 +73,59 @@ class TestHttpApiAndUat(HttpApiTestCase):
         self.assertEqual(st_uat, 200)
         self.assertEqual(uat["total"], 15)
         self.assertEqual(uat["passed"], 15, f"Failed UAT scenarios: {[s for s in uat['results'] if not s['passed']]}")
+
+    def test_all_12_frontend_view_endpoints_return_expected_contracts(self) -> None:
+        st, edp = self.request_json("GET", "/api/edp-areas")
+        self.assertEqual(st, 200)
+        self.assertEqual(len(edp["elements"]), 45)
+        self.assertGreaterEqual(len(edp["assets"]), 10)
+        self.assertGreaterEqual(len(edp["ropa"]), 4)
+        self.assertGreaterEqual(len(edp["lineage_edges"]), 6)
+
+        st, obls = self.request_json("GET", "/api/obligations")
+        self.assertEqual(st, 200)
+        self.assertIn("legal_entities", obls["filter_options"])
+        self.assertIn("domains", obls["filter_options"])
+        self.assertIn("roles", obls["filter_options"])
+
+        st, ctls = self.request_json("GET", "/api/controls")
+        self.assertEqual(st, 200)
+        self.assertTrue(all(isinstance(x, str) for x in ctls["orphan_controls"]))
+        self.assertIn("mapped_obligations", ctls["controls"][0])
+        self.assertIn("evidence_count", ctls["controls"][0])
+
+        st, pol = self.request_json("GET", "/api/policies")
+        self.assertEqual(st, 200)
+        self.assertIn("gate_decisions", pol)
+
+        st, mon = self.request_json("GET", "/api/monitoring")
+        self.assertEqual(st, 200)
+        self.assertIn("measures", mon)
+        self.assertIn("control_tests", mon)
+
+        st, evd = self.request_json("GET", "/api/evidence")
+        self.assertEqual(st, 200)
+        self.assertIn("stale_count", evd)
+
+        st, exc = self.request_json("GET", "/api/exceptions")
+        self.assertEqual(st, 200)
+        self.assertIn("exceptions", exc)
+
+        st, iss = self.request_json("GET", "/api/issues")
+        self.assertEqual(st, 200)
+        self.assertIn("is_overdue", iss["issues"][0])
+
+        st, rsk = self.request_json("GET", "/api/risks-incidents")
+        self.assertEqual(st, 200)
+        self.assertIn("risks", rsk)
+        self.assertIn("incidents", rsk)
+
+        st, asr = self.request_json("GET", "/api/assurance")
+        self.assertEqual(st, 200)
+        self.assertIn("auditor_findings", asr)
+        self.assertIn("maturity", asr)
+
+        st, gov = self.request_json("GET", "/api/governance")
+        self.assertEqual(st, 200)
+        self.assertIn("audit_log", gov)
+        self.assertIn("chain_status", gov)
