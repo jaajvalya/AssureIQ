@@ -20,7 +20,7 @@ export async function renderControls(container) {
     </div>
 
     <!-- Coverage Gap Summary Strip (FR-007 / RPT-02) -->
-    <div class="grid-2" style="margin-bottom:18px;">
+    <div class="grid-2" style="margin-bottom:10px;">
       <div class="card">
         <div class="card-body" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
           <div>

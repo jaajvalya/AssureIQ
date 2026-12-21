@@ -25,7 +25,7 @@ export async function renderAssurance(container) {
     </div>
 
     <!-- M13 Separate Auditor Findings (NFR-18) -->
-    <div class="card" style="margin-bottom:20px;">
+    <div class="card" style="margin-bottom:10px;">
       <div class="card-header">
         <div>
           <h2 class="card-title">Independent 3rd-Line Auditor Findings &amp; Workpapers (M13 · FR-045 / NFR-18)</h2>

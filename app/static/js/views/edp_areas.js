@@ -61,7 +61,7 @@ export async function renderEdpAreas(container) {
       </div>
 
       <!-- Selected Area Elements Table -->
-      <div class="card" style="margin-bottom:20px;">
+      <div class="card" style="margin-bottom:10px;">
         <div class="card-header">
           <div>
             <h2 class="card-title">${esc(activeArea)} — ${esc(areaName)}</h2>
@@ -98,7 +98,7 @@ export async function renderEdpAreas(container) {
       </div>
 
       <!-- End-to-End Lineage & Change Impact Blast Radius (A06 & UAT-05) -->
-      <div class="card" style="margin-bottom:20px;">
+      <div class="card" style="margin-bottom:10px;">
         <div class="card-header">
           <div>
             <h2 class="card-title">End-to-End Lineage &amp; Change Impact Analyzer (A06 / UAT-05)</h2>
@@ -112,7 +112,7 @@ export async function renderEdpAreas(container) {
           <div class="lineage-canvas" id="lineage-svg-wrap">
             ${renderLineageDAG(data.assets, data.lineage_edges, selectedLineageAsset)}
           </div>
-          <div style="margin-top:14px;padding:12px 16px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div style="margin-top:8px;padding:8px 12px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
               <div style="font-size:12.5px;font-weight:700;color:#1E3A8A;">
                 Selected Root Asset: <span class="mono">${esc(impactResult.root_asset.name)}</span> (${esc(impactResult.root_asset.asset_type)})
@@ -128,7 +128,7 @@ export async function renderEdpAreas(container) {
       </div>
 
       <!-- Platform Asset Inventory & Retention Enforcement (A01, A07, A09, UAT-06) -->
-      <div class="card" style="margin-bottom:20px;">
+      <div class="card" style="margin-bottom:10px;">
         <div class="card-header">
           <div>
             <h2 class="card-title">Unified Asset Inventory, Classification &amp; Retention Enforcement (A01 / A07 / A09)</h2>

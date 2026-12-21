@@ -19,7 +19,7 @@ export function initGlobalSearch(onNavigate) {
     timer = setTimeout(async () => {
       const res = await apiGet(`/api/search?q=${encodeURIComponent(q)}`);
       if (!res.results.length) {
-        dd.innerHTML = `<div style="padding:12px;font-size:12.5px;color:#64748B;">No matching compliance records for "${esc(q)}"</div>`;
+        dd.innerHTML = `<div style="padding:8px;font-size:12px;color:#64748B;">No matching compliance records for "${esc(q)}"</div>`;
       } else {
         dd.innerHTML = res.results
           .map(
