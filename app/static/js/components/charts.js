@@ -1,5 +1,5 @@
 /** Crisp, minimal enterprise SVG charts (white & authoritative blue palette). */
-import { esc } from "./state.js";
+import { esc } from "../core/formatters.js";
 
 /** Circular executive posture donut gauge */
 export function renderPostureGauge(score, label = "Overall Posture") {
@@ -45,7 +45,7 @@ export function renderSparkline(values, status = "on_target") {
   `;
 }
 
-/** Interactive end-to-end Lineage DAG SVG (A06 & UAT-05) */
+/** Interactive end-to-end Lineage DAG SVG (A06 & UAT-14) */
 export function renderLineageDAG(assets, edges, selectedId = null) {
   const layout = {
     "AST-001": { x: 18, y: 120 },

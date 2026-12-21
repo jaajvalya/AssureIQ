@@ -1,7 +1,8 @@
 /** M08 Exceptions & Waivers with Delegated Authority Matrix & SoD Enforcement. */
-import { apiGet, apiPost } from "../api.js";
-import { closeModal, openModal } from "../modals.js";
-import { esc, fmtDate, statusBadge, toast } from "../state.js";
+import { apiGet, apiPost } from "../core/api.js";
+import { esc, fmtDate, statusBadge } from "../core/formatters.js";
+import { closeModal, openModal } from "../components/modal.js";
+import { toast } from "../components/toast.js";
 
 export async function renderExceptions(container) {
   const data = await apiGet("/api/exceptions");

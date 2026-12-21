@@ -1,5 +1,5 @@
-/** Reusable clean modal dialog helper. */
-import { esc } from "./state.js";
+/** Reusable modal dialog controller. */
+import { esc } from "../core/formatters.js";
 
 const backdrop = () => document.getElementById("modal-backdrop");
 const card = () => document.getElementById("modal-card");

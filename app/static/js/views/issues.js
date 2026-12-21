@@ -1,7 +1,8 @@
 /** M09 Issues, Deficiencies, Corrective Action Plans & Mandatory Retest-Before-Close. */
-import { apiGet, apiPost } from "../api.js";
-import { closeModal, openModal } from "../modals.js";
-import { esc, fmtDate, statusBadge, toast } from "../state.js";
+import { apiGet, apiPost } from "../core/api.js";
+import { esc, fmtDate, statusBadge } from "../core/formatters.js";
+import { closeModal, openModal } from "../components/modal.js";
+import { toast } from "../components/toast.js";
 
 export async function renderIssues(container) {
   const data = await apiGet("/api/issues");

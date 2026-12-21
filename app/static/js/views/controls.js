@@ -1,7 +1,8 @@
 /** M02 Control Library, Many-to-Many Obligation Mapping & Approval Workflow. */
-import { apiGet, apiPost } from "../api.js";
-import { closeModal, openModal } from "../modals.js";
-import { esc, statusBadge, toast } from "../state.js";
+import { apiGet, apiPost } from "../core/api.js";
+import { esc, statusBadge } from "../core/formatters.js";
+import { closeModal, openModal } from "../components/modal.js";
+import { toast } from "../components/toast.js";
 
 export async function renderControls(container) {
   const data = await apiGet("/api/controls");

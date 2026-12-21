@@ -1,5 +1,6 @@
-/** Typed REST client with active persona header and structured error surfacing. */
-import { state, toast } from "./state.js";
+/** Typed REST API client injecting Three Lines RBAC persona headers & surfacing structured errors. */
+import { state } from "./state.js";
+import { toast } from "../components/toast.js";
 
 async function request(method, url, body = null) {
   const headers = {

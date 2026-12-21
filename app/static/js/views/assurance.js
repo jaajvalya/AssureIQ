@@ -1,7 +1,9 @@
 /** M13 Independent Assurance Interface (3rd Line) + M14 NIST CSF 2.0 Maturity Heatmap. */
-import { apiGet, apiPost } from "../api.js";
-import { closeModal, openModal } from "../modals.js";
-import { esc, fmtDate, fmtDateTime, state, statusBadge, toast } from "../state.js";
+import { apiGet, apiPost } from "../core/api.js";
+import { esc, fmtDate, fmtDateTime, statusBadge } from "../core/formatters.js";
+import { state } from "../core/state.js";
+import { closeModal, openModal } from "../components/modal.js";
+import { toast } from "../components/toast.js";
 
 const TIER_LABELS = { 1: "Tier 1 · Partial", 2: "Tier 2 · Risk Informed", 3: "Tier 3 · Repeatable", 4: "Tier 4 · Adaptive" };
 

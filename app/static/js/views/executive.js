@@ -1,7 +1,9 @@
 /** Executive Posture & Reporting Dashboard (M12, RPT-01..RPT-15). */
-import { apiGet, apiPost } from "../api.js";
-import { renderPostureGauge } from "../charts.js";
-import { esc, fmtDateTime, state, statusBadge, toast } from "../state.js";
+import { apiGet, apiPost } from "../core/api.js";
+import { esc, fmtDateTime, statusBadge } from "../core/formatters.js";
+import { state } from "../core/state.js";
+import { renderPostureGauge } from "../components/charts.js";
+import { toast } from "../components/toast.js";
 
 function formatCountdown(deadlineIso) {
   if (!deadlineIso) return "—";

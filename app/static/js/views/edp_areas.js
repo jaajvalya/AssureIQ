@@ -1,7 +1,9 @@
 /** All 10 EDP Areas (A01–A10), 45 Elements, Assets, Lineage Impact DAG & RoPA. */
-import { apiGet, apiPost } from "../api.js";
-import { renderLineageDAG } from "../charts.js";
-import { esc, state, statusBadge, toast } from "../state.js";
+import { apiGet, apiPost } from "../core/api.js";
+import { esc, statusBadge } from "../core/formatters.js";
+import { state } from "../core/state.js";
+import { renderLineageDAG } from "../components/charts.js";
+import { toast } from "../components/toast.js";
 
 const AREAS = [
   { code: "A01", name: "Platform Management" },

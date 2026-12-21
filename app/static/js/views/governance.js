@@ -1,6 +1,7 @@
 /** M15 Platform Self-Governance (Hash-Chained Audit Log), INT-01..14, RACI & UAT-01..15 Suite. */
-import { apiGet, apiPost } from "../api.js";
-import { esc, fmtDateTime, statusBadge, toast } from "../state.js";
+import { apiGet, apiPost } from "../core/api.js";
+import { esc, fmtDateTime, statusBadge } from "../core/formatters.js";
+import { toast } from "../components/toast.js";
 
 export async function renderGovernance(container) {
   const data = await apiGet("/api/governance");

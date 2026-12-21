@@ -1,0 +1,31 @@
+.PHONY: run seed reseed test uat verify audit-pack check-syntax
+
+PYTHON ?= python3
+HOST ?= 127.0.0.1
+PORT ?= 8787
+PERIOD ?= 2026-Q4
+
+run:
+	$(PYTHON) scripts/start_server.py --host $(HOST) --port $(PORT)
+
+seed:
+	$(PYTHON) scripts/seed_db.py
+
+reseed:
+	$(PYTHON) scripts/seed_db.py --force
+
+test:
+	$(PYTHON) -m unittest discover -s tests -v
+
+uat:
+	$(PYTHON) scripts/run_uat.py
+
+verify:
+	$(PYTHON) scripts/verify_integrity.py
+
+audit-pack:
+	$(PYTHON) scripts/export_audit_pack.py --period $(PERIOD) --format zip
+
+check-syntax:
+	$(PYTHON) -m compileall -q app scripts tests
+	@echo "All Python modules compiled cleanly."

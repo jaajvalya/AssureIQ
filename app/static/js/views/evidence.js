@@ -1,7 +1,8 @@
 /** M07 Tamper-Evident SHA-256 Evidence Repository. */
-import { apiGet, apiPost } from "../api.js";
-import { closeModal, openModal } from "../modals.js";
-import { esc, fmtDateTime, statusBadge, toast } from "../state.js";
+import { apiGet, apiPost } from "../core/api.js";
+import { esc, fmtDateTime, statusBadge } from "../core/formatters.js";
+import { closeModal, openModal } from "../components/modal.js";
+import { toast } from "../components/toast.js";
 
 export async function renderEvidence(container) {
   const data = await apiGet("/api/evidence");

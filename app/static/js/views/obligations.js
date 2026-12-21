@@ -1,7 +1,8 @@
 /** M01 Obligations Register, Applicability Filter, Reg Change & Contract Obligations. */
-import { apiGet, apiPost } from "../api.js";
-import { closeModal, openModal } from "../modals.js";
-import { esc, fmtDate, statusBadge, toast } from "../state.js";
+import { apiGet, apiPost } from "../core/api.js";
+import { esc, fmtDate, statusBadge } from "../core/formatters.js";
+import { closeModal, openModal } from "../components/modal.js";
+import { toast } from "../components/toast.js";
 
 export async function renderObligations(container) {
   let filters = { legal_entity: "", domain: "", role: "", type: "" };

@@ -1,62 +1,40 @@
-"""AssureIQ EDP Compliance Platform — SQLite Data Layer & Cryptographic Integrity.
-
-Implements all 20 Data Entities from EDP_Compliance_Platform_Requirements.md:
-1. obligations            (M01)
-2. applicability          (M01)
-3. controls               (M02)
-4. control_obligation_map (M02)
-5. framework_refs         (M02)
-6. policies               (M03)
-7. gate_decisions         (M04)
-8. assets                 (A01-A10)
-9. ropa_activities        (A07)
-10. measures              (M06 - NIST SP 800-55v1)
-11. measure_values        (M06)
-12. control_tests         (M05)
-13. evidence              (M07 - SHA-256 tamper-evident)
-14. exceptions            (M08)
-15. issues                (M09)
-16. risks_kris            (M10)
-17. incidents             (M11 - 72h GDPR clock)
-18. contract_obligations  (M01)
-19. maturity_assessments  (M14 - CSF 2.0 Tiers)
-20. audit_log             (M15 - Hash-chained append-only)
-Plus supporting tables for auditor_findings (M13), edp_area_elements (A01-A10),
-integrations (INT-01..14), board_reports (RPT-01..15), and lineage_edges (A06).
-"""
+"""Canonical relational DDL schema for all 20 EDP Compliance entities + supporting tables."""
 
 from __future__ import annotations
 
-import hashlib
-import json
-import os
-import sqlite3
-from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
-DB_PATH = DATA_DIR / "assureiq_compliance.db"
+from app.db.connection import get_conn
 
-
-def utc_now_iso() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def sha256_hex(payload: str) -> str:
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
-
-
-def get_conn(db_path: Path | None = None) -> sqlite3.Connection:
-    path = db_path or DB_PATH
-    path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(path), check_same_thread=False)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON;")
-    conn.execute("PRAGMA journal_mode = WAL;")
-    return conn
-
+# Ordered in reverse foreign-key dependency order for clean truncation/reset
+ALL_TABLES: tuple[str, ...] = (
+    "board_reports",
+    "integrations",
+    "edp_area_elements",
+    "auditor_findings",
+    "audit_log",
+    "maturity_assessments",
+    "incidents",
+    "risks_kris",
+    "issues",
+    "exceptions",
+    "evidence",
+    "control_tests",
+    "measure_values",
+    "measures",
+    "ropa_activities",
+    "lineage_edges",
+    "assets",
+    "gate_decisions",
+    "policies",
+    "framework_refs",
+    "control_obligation_map",
+    "controls",
+    "contract_obligations",
+    "applicability",
+    "obligation_versions",
+    "obligations",
+)
 
 SCHEMA_SQL = """
 -- 1. M01 Obligations Register
@@ -79,7 +57,6 @@ CREATE TABLE IF NOT EXISTS obligations (
     updated_at TEXT NOT NULL
 );
 
--- Obligation Version History (FR-001, FR-003)
 CREATE TABLE IF NOT EXISTS obligation_versions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     obligation_id TEXT NOT NULL REFERENCES obligations(id),
@@ -415,7 +392,7 @@ CREATE TABLE IF NOT EXISTS audit_log (
     entry_hash TEXT NOT NULL
 );
 
--- M13 Separate Auditor Findings & Workpapers (Read-Only Separation - NFR-18)
+-- M13 Separate Auditor Findings & Workpapers (NFR-18)
 CREATE TABLE IF NOT EXISTS auditor_findings (
     id TEXT PRIMARY KEY,
     engagement TEXT NOT NULL,
@@ -428,7 +405,7 @@ CREATE TABLE IF NOT EXISTS auditor_findings (
     recorded_at TEXT NOT NULL
 );
 
--- A01-A10 EDP Area Elements (45 Elements from Platform - By Area)
+-- A01-A10 EDP Area Elements (45 Elements)
 CREATE TABLE IF NOT EXISTS edp_area_elements (
     id TEXT PRIMARY KEY,
     area_code TEXT NOT NULL,
@@ -475,72 +452,3 @@ def init_db(db_path: Path | None = None) -> None:
         conn.commit()
     finally:
         conn.close()
-
-
-def append_audit_log(
-    conn: sqlite3.Connection,
-    actor: str,
-    actor_role: str,
-    action: str,
-    object_type: str,
-    object_id: str,
-    before: Any = None,
-    after: Any = None,
-    timestamp: str | None = None,
-) -> dict[str, Any]:
-    """Append an immutable, hash-chained entry to audit_log (FR-047, NFR-06)."""
-    ts = timestamp or utc_now_iso()
-    row = conn.execute("SELECT entry_hash FROM audit_log ORDER BY seq DESC LIMIT 1").fetchone()
-    prev_hash = row["entry_hash"] if row else "0" * 64
-    before_str = json.dumps(before, sort_keys=True) if before is not None else None
-    after_str = json.dumps(after, sort_keys=True) if after is not None else None
-    canonical = f"{prev_hash}|{actor}|{actor_role}|{action}|{object_type}|{object_id}|{before_str or ''}|{after_str or ''}|{ts}"
-    entry_hash = sha256_hex(canonical)
-    cur = conn.execute(
-        """
-        INSERT INTO audit_log (actor, actor_role, action, object_type, object_id, before_json, after_json, timestamp, prev_hash, entry_hash)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-        (actor, actor_role, action, object_type, object_id, before_str, after_str, ts, prev_hash, entry_hash),
-    )
-    return {
-        "seq": cur.lastrowid,
-        "actor": actor,
-        "actor_role": actor_role,
-        "action": action,
-        "object_type": object_type,
-        "object_id": object_id,
-        "timestamp": ts,
-        "prev_hash": prev_hash,
-        "entry_hash": entry_hash,
-    }
-
-
-def verify_audit_chain(conn: sqlite3.Connection) -> dict[str, Any]:
-    """Verify 100% hash-chain integrity of audit_log (NFR-06)."""
-    rows = conn.execute("SELECT * FROM audit_log ORDER BY seq ASC").fetchall()
-    prev_hash = "0" * 64
-    broken: list[int] = []
-    for r in rows:
-        canonical = f"{r['prev_hash']}|{r['actor']}|{r['actor_role']}|{r['action']}|{r['object_type']}|{r['object_id']}|{r['before_json'] or ''}|{r['after_json'] or ''}|{r['timestamp']}"
-        expected = sha256_hex(canonical)
-        if r["prev_hash"] != prev_hash or r["entry_hash"] != expected:
-            broken.append(r["seq"])
-        prev_hash = r["entry_hash"]
-    return {
-        "verified": len(broken) == 0,
-        "total_entries": len(rows),
-        "broken_sequences": broken,
-        "head_hash": prev_hash,
-        "checked_at": utc_now_iso(),
-    }
-
-
-def row_to_dict(row: sqlite3.Row | None) -> dict[str, Any] | None:
-    if row is None:
-        return None
-    return dict(row)
-
-
-def rows_to_list(rows: list[sqlite3.Row]) -> list[dict[str, Any]]:
-    return [dict(r) for r in rows]
