@@ -1,0 +1,35 @@
+"""Route Registry — Wires all 12 domain route modules into the enterprise HTTP Router."""
+
+from __future__ import annotations
+
+from app.api.router import Router
+from app.api.routes.assurance_routes import register_assurance_routes
+from app.api.routes.controls_routes import register_controls_routes
+from app.api.routes.dashboard_routes import register_dashboard_routes
+from app.api.routes.edp_areas_routes import register_edp_areas_routes
+from app.api.routes.evidence_routes import register_evidence_routes
+from app.api.routes.exceptions_routes import register_exceptions_routes
+from app.api.routes.governance_routes import register_governance_routes
+from app.api.routes.issues_routes import register_issues_routes
+from app.api.routes.monitoring_routes import register_monitoring_routes
+from app.api.routes.obligations_routes import register_obligations_routes
+from app.api.routes.policies_routes import register_policies_routes
+from app.api.routes.risks_routes import register_risks_routes
+
+
+def build_api_router() -> Router:
+    """Create and populate the complete AssureIQ REST API router."""
+    router = Router()
+    register_dashboard_routes(router)
+    register_obligations_routes(router)
+    register_controls_routes(router)
+    register_policies_routes(router)
+    register_monitoring_routes(router)
+    register_evidence_routes(router)
+    register_exceptions_routes(router)
+    register_issues_routes(router)
+    register_risks_routes(router)
+    register_edp_areas_routes(router)
+    register_assurance_routes(router)
+    register_governance_routes(router)
+    return router

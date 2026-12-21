@@ -1,0 +1,29 @@
+/* ==========================================================================
+   Base Reset, Typography & Utility Classes
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-page);
+  color: var(--ink-900);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.hidden { display: none !important; }
+.mono { font-family: var(--font-mono); font-size: 12px; }
+.tnum { font-variant-numeric: tabular-nums; }
+.muted { color: var(--ink-500); }
+.text-blue { color: var(--blue-700); }
+.text-emerald { color: var(--emerald-700); }
+.text-amber { color: var(--amber-700); }
+.text-rose { color: var(--rose-700); }

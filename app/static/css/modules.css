@@ -1,0 +1,103 @@
+/* ==========================================================================
+   Domain Module Styles — Progress Bars, Policy Code Blocks, 72h Breach Clocks,
+   EDP Area Tiles, Maturity Heatmap & Interactive Lineage Canvas
+   ========================================================================== */
+
+.progress-track {
+  height: 7px;
+  background: var(--bg-subtle);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--blue-600);
+  transition: width 0.3s ease;
+}
+.progress-fill.emerald { background: var(--emerald-600); }
+.progress-fill.amber { background: var(--amber-600); }
+.progress-fill.rose { background: var(--rose-600); }
+
+.code-block {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 12px 14px;
+  color: var(--ink-900);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+.breach-banner {
+  background: linear-gradient(135deg, #FFFFFF 0%, #FFF7F7 100%);
+  border: 1px solid var(--rose-border);
+  border-left: 4px solid var(--rose-600);
+  border-radius: var(--radius-lg);
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.clock-digits {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--rose-700);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.area-pill-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.area-pill {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 13px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.14s ease;
+}
+
+.area-pill:hover { border-color: var(--blue-500); background: #FAFCFF; }
+.area-pill.active {
+  background: var(--blue-50);
+  border-color: var(--blue-600);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.10);
+}
+
+/* Maturity Heatmap Cells */
+.tier-bar { display: flex; gap: 4px; }
+.tier-seg {
+  width: 22px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+.tier-seg.filled { background: var(--blue-600); border-color: var(--blue-700); }
+.tier-seg.gap { background: var(--blue-50); border: 1px dashed var(--blue-500); }
+
+/* Lineage SVG Box */
+.lineage-canvas {
+  width: 100%;
+  background: #FAFBFD;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  overflow-x: auto;
+}

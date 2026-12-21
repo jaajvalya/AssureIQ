@@ -1,0 +1,50 @@
+/** Client-side hash router mapping module routes to view renderers. */
+import { esc } from "./formatters.js";
+import { state } from "./state.js";
+import { renderSidebar } from "../components/sidebar.js";
+
+import { renderExecutive } from "../views/executive.js";
+import { renderEdpAreas } from "../views/edp_areas.js";
+import { renderObligations } from "../views/obligations.js";
+import { renderControls } from "../views/controls.js";
+import { renderPolicies } from "../views/policies.js";
+import { renderMonitoring } from "../views/monitoring.js";
+import { renderEvidence } from "../views/evidence.js";
+import { renderExceptions } from "../views/exceptions.js";
+import { renderIssues } from "../views/issues.js";
+import { renderRisks } from "../views/risks.js";
+import { renderAssurance } from "../views/assurance.js";
+import { renderGovernance } from "../views/governance.js";
+
+export const VIEW_MAP = {
+  executive: renderExecutive,
+  "edp-areas": renderEdpAreas,
+  obligations: renderObligations,
+  controls: renderControls,
+  policies: renderPolicies,
+  monitoring: renderMonitoring,
+  evidence: renderEvidence,
+  exceptions: renderExceptions,
+  issues: renderIssues,
+  risks: renderRisks,
+  assurance: renderAssurance,
+  governance: renderGovernance,
+};
+
+export async function navigate(routeId) {
+  const id = VIEW_MAP[routeId] ? routeId : "executive";
+  state.route = id;
+  if (window.location.hash !== `#${id}`) {
+    window.history.replaceState(null, "", `#${id}`);
+  }
+  renderSidebar(navigate);
+  const main = document.getElementById("main-content");
+  if (!main) return;
+  main.innerHTML = `<div style="padding:48px 0;text-align:center;color:#64748B;">Loading workspace…</div>`;
+  try {
+    await VIEW_MAP[id](main, navigate);
+    renderSidebar(navigate);
+  } catch (err) {
+    main.innerHTML = `<div class="card"><div class="card-body text-rose">Failed to load view: ${esc(err.message)}</div></div>`;
+  }
+}
