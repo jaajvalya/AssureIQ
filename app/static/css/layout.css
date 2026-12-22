@@ -78,8 +78,81 @@
   padding: 8px;
 }
 
-.nav-group { margin-bottom: 10px; }
+.nav-top-group {
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-bottom-group {
+  padding-top: 8px;
+  margin-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.nav-group { margin-bottom: 6px; }
 .nav-group:last-child { margin-bottom: 0; }
+
+.nav-group-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-700);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.nav-group-toggle:hover {
+  background: var(--bg-page);
+  color: var(--ink-900);
+}
+
+.nav-group-toggle .nav-group-icon {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--blue-600);
+  flex-shrink: 0;
+}
+
+.nav-group-toggle .nav-group-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.nav-group-chevron {
+  margin-left: auto;
+  width: 13px;
+  height: 13px;
+  color: var(--ink-400);
+  transition: transform 0.15s ease;
+}
+
+.nav-group.collapsed .nav-group-chevron {
+  transform: rotate(-90deg);
+}
+
+.nav-group-items {
+  margin: 2px 0 4px 12px;
+  padding-left: 6px;
+  border-left: 1px solid var(--border);
+}
+
+.nav-group.collapsed .nav-group-items {
+  display: none;
+}
 
 .nav-group-label {
   font-size: 10px;
@@ -222,22 +295,26 @@
 .partner-brand {
   display: inline-flex;
   align-items: center;
-  padding-left: 10px;
+  padding-left: 12px;
   margin-left: 2px;
   border-left: 1px solid var(--border);
-  height: 30px;
+  height: 38px;
   text-decoration: none;
   cursor: pointer;
-  transition: opacity 0.14s ease;
+  transition: transform 0.14s ease, filter 0.14s ease;
 }
-.partner-brand:hover { opacity: 0.85; }
+.partner-brand:hover .partner-logo {
+  filter: brightness(1.13) contrast(1.10) saturate(1.28);
+}
 
 .partner-logo {
   display: block;
-  height: 30px;
+  height: 38px;
   width: auto;
-  max-width: 112px;
+  max-width: 146px;
   object-fit: contain;
+  filter: brightness(1.08) contrast(1.08) saturate(1.22);
+  transition: filter 0.14s ease;
 }
 
 .search-box { position: relative; display: flex; align-items: center; }

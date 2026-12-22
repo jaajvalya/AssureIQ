@@ -1,44 +1,65 @@
-/** Sidebar navigation component with live KPI badges. */
+/** Sidebar navigation component with top-level GRCA menus (Governance, Compliance, Risk, Audit) and live KPI badges. */
 import { esc } from "../core/formatters.js";
 import { state } from "../core/state.js";
 import { ICONS } from "./icons.js";
 
+const CHEVRON_SVG = `<svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+export const NAV_TOP = [
+  { id: "home", label: "Home", icon: "home", badgeKey: null },
+  { id: "executive", label: "Executive Posture", icon: "dashboard", badgeKey: null },
+];
+
 export const NAV_GROUPS = [
   {
-    label: "Overview",
+    key: "governance",
+    label: "Governance",
+    icon: "landmark",
     items: [
-      { id: "home", label: "Home", icon: "home", badgeKey: null },
-      { id: "executive", label: "Executive Posture", icon: "dashboard", badgeKey: null },
+      { id: "edp-governance", label: "Governance Controls", icon: "shield", badgeKey: "governance_controls" },
+      { id: "gov-councils", label: "Councils & Charters", icon: "landmark", badgeKey: "councils" },
+      { id: "gov-domains", label: "Domain Stewardship", icon: "layers", badgeKey: "domains" },
       { id: "edp-areas", label: "EDP Areas (A01–A10)", icon: "layers", badgeKey: "areas" },
     ],
   },
   {
-    label: "Core Compliance (M01–M06)",
+    key: "compliance",
+    label: "Compliance",
+    icon: "shield",
     items: [
       { id: "obligations", label: "Obligations Register", icon: "book", badgeKey: "obligations" },
       { id: "controls", label: "Controls & Mapping", icon: "shield", badgeKey: "controls" },
       { id: "policies", label: "Policy-as-Code & Gates", icon: "code", badgeKey: null },
       { id: "monitoring", label: "Monitoring & Measures", icon: "activity", badgeKey: null },
+      { id: "configuration", label: "Compliance Config", icon: "sliders", badgeKey: "framework" },
     ],
   },
   {
-    label: "Assurance & Operations (M07–M15)",
+    key: "risk",
+    label: "Risk",
+    icon: "alert",
     items: [
-      { id: "evidence", label: "Evidence Repository", icon: "archive", badgeKey: "stale_evidence" },
+      { id: "risks", label: "Risks, KRIs & Clocks", icon: "clock", badgeKey: "breaches" },
       { id: "exceptions", label: "Exceptions & Waivers", icon: "key", badgeKey: "pending_waivers" },
       { id: "issues", label: "Issues & Remediation", icon: "alert", badgeKey: "open_issues" },
-      { id: "risks", label: "Risks, KRIs & Clocks", icon: "clock", badgeKey: "breaches" },
-      { id: "assurance", label: "Assurance & Maturity", icon: "award", badgeKey: null },
-      { id: "governance", label: "Governance & UAT", icon: "lock", badgeKey: null },
     ],
   },
   {
-    label: "Administration",
+    key: "audit",
+    label: "Audit",
+    icon: "award",
     items: [
-      { id: "configuration", label: "Compliance Config", icon: "sliders", badgeKey: "framework" },
-      { id: "admin", label: "Admin (IAM)", icon: "users", badgeKey: null },
+      { id: "evidence", label: "Evidence Repository", icon: "archive", badgeKey: "stale_evidence" },
+      { id: "assurance", label: "Assurance & Maturity", icon: "award", badgeKey: null },
+      { id: "governance", label: "Audit Trail & UAT", icon: "lock", badgeKey: null },
     ],
   },
+];
+
+const collapsedGroups = new Set();
+
+export const NAV_PLATFORM = [
+  { id: "admin", label: "Admin (IAM)", icon: "users", badgeKey: null },
 ];
 
 export function renderSidebar(onNavigate) {
@@ -46,9 +67,13 @@ export function renderSidebar(onNavigate) {
   if (!nav) return;
   const k = state.dashboardCache?.kpis;
   const badgeVal = (key) => {
-    if (!k || !key) return "";
+    if (!key) return "";
     if (key === "areas") return `<span class="nav-badge">10</span>`;
+    if (key === "councils") return `<span class="nav-badge">4</span>`;
+    if (key === "domains") return `<span class="nav-badge">6</span>`;
     if (key === "framework") return `<span class="nav-badge">12</span>`;
+    if (!k) return "";
+    if (key === "governance_controls") return `<span class="nav-badge">${k.governance_controls ?? 8}</span>`;
     if (key === "obligations") return `<span class="nav-badge">${k.total_obligations}</span>`;
     if (key === "controls") return `<span class="nav-badge">${k.total_controls}</span>`;
     if (key === "stale_evidence" && k.stale_evidence > 0) return `<span class="nav-badge alert">${k.stale_evidence}</span>`;
@@ -58,26 +83,55 @@ export function renderSidebar(onNavigate) {
     return "";
   };
 
-  nav.innerHTML = NAV_GROUPS.map(
-    (g) => `
-      <div class="nav-group">
-        <div class="nav-group-label">${esc(g.label)}</div>
-        ${g.items
-          .map(
-            (it) => `
-          <button class="nav-item ${state.route === it.id ? "active" : ""}" data-route="${it.id}">
-            ${ICONS[it.icon] || ""}
-            <span>${esc(it.label)}</span>
-            ${badgeVal(it.badgeKey)}
+  // Ensure the group containing the active route is always expanded
+  for (const g of NAV_GROUPS) {
+    if (g.items.some((it) => it.id === state.route)) {
+      collapsedGroups.delete(g.key);
+    }
+  }
+
+  const renderItem = (it) => `
+    <button class="nav-item ${state.route === it.id ? "active" : ""}" data-route="${it.id}">
+      ${ICONS[it.icon] || ""}
+      <span>${esc(it.label)}</span>
+      ${badgeVal(it.badgeKey)}
+    </button>
+  `;
+
+  nav.innerHTML = `
+    <div class="nav-top-group">
+      ${NAV_TOP.map(renderItem).join("")}
+    </div>
+    ${NAV_GROUPS.map((g) => {
+      const isCollapsed = collapsedGroups.has(g.key);
+      return `
+        <div class="nav-group ${isCollapsed ? "collapsed" : ""}" data-group="${g.key}">
+          <button class="nav-group-toggle" type="button" data-toggle-group="${g.key}" aria-expanded="${!isCollapsed}">
+            <span class="nav-group-icon">${ICONS[g.icon] || ""}</span>
+            <span>${esc(g.label)}</span>
+            ${CHEVRON_SVG}
           </button>
-        `
-          )
-          .join("")}
-      </div>
-    `
-  ).join("");
+          <div class="nav-group-items">
+            ${g.items.map(renderItem).join("")}
+          </div>
+        </div>
+      `;
+    }).join("")}
+    <div class="nav-bottom-group">
+      ${NAV_PLATFORM.map(renderItem).join("")}
+    </div>
+  `;
 
   nav.querySelectorAll("[data-route]").forEach((btn) => {
     btn.addEventListener("click", () => onNavigate(btn.dataset.route));
+  });
+
+  nav.querySelectorAll("[data-toggle-group]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.toggleGroup;
+      if (collapsedGroups.has(key)) collapsedGroups.delete(key);
+      else collapsedGroups.add(key);
+      renderSidebar(onNavigate);
+    });
   });
 }

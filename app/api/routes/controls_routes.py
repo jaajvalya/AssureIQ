@@ -73,12 +73,16 @@ def register_controls_routes(router: Router) -> None:
             raise ValidationError("Control title is required")
 
         cid = b.get("id") or new_id("CTL")
+        category = (b.get("control_category") or "compliance").strip()
+        if category not in {"governance", "compliance"}:
+            raise ValidationError("control_category must be 'governance' or 'compliance'")
+        gov_pillar = (b.get("governance_pillar") or "").strip() if category == "governance" else ""
         now = utc_now_iso()
         ctx.conn.execute(
             """INSERT INTO controls (id, title, objective, nature, automation_level, owner, frequency,
-               test_procedure, platform_area, status, effectiveness, version, approved_by_owner,
-               approved_by_second_line, last_tested_at, created_at, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_approval', 'not_tested', '1.0', ?, NULL, NULL, ?, ?)""",
+               test_procedure, platform_area, control_category, governance_pillar, status, effectiveness,
+               version, approved_by_owner, approved_by_second_line, last_tested_at, created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_approval', 'not_tested', '1.0', ?, NULL, NULL, ?, ?)""",
             (
                 cid,
                 title,
@@ -89,6 +93,8 @@ def register_controls_routes(router: Router) -> None:
                 b.get("frequency") or "Continuous",
                 b.get("test_procedure") or "Automated control check with evidence logging",
                 b.get("platform_area") or "A01",
+                category,
+                gov_pillar,
                 ctx.persona["name"] if ctx.persona["role"] == "owner" else None,
                 now,
                 now,

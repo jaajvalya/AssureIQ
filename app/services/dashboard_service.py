@@ -304,6 +304,7 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
             "obligation_coverage_pct": round(len(mapped_obls) / max(1, len(obligations)) * 100, 1),
             "unmapped_obligations": unmapped_count,
             "total_controls": len(controls),
+            "governance_controls": len([c for c in controls if c.get("control_category") == "governance"]),
             "effective_controls": len(effective_ctls),
             "control_effectiveness_pct": round(len(effective_ctls) / max(1, len(controls)) * 100, 1),
             "automated_controls_pct": round(len(automated_ctls) / max(1, len(controls)) * 100, 1),

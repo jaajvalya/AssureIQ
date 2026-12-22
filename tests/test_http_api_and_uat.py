@@ -305,3 +305,95 @@ class TestHttpApiAndUat(HttpApiTestCase):
             role="auditor",
         )
         self.assertEqual(st_aud, 403)
+
+    def test_edp_governance_controls_councils_domains_decisions_and_rbac(self) -> None:
+        st, gov = self.request_json("GET", "/api/edp-governance")
+        self.assertEqual(st, 200)
+        self.assertEqual(gov["summary"]["governance_controls_total"], 8)
+        self.assertEqual(gov["summary"]["councils_total"], 4)
+        self.assertEqual(gov["summary"]["domains_total"], 6)
+        self.assertEqual(gov["summary"]["decisions_total"], 5)
+
+        # Create a new EDP Governance Control
+        st_c, res_c = self.request_json(
+            "POST",
+            "/api/edp-governance/controls",
+            {
+                "title": "Data Product Deprecation & Consumer Notice Gate",
+                "objective": "Require 30-day advance consumer notice before retiring certified EDP data products.",
+                "governance_pillar": "Lifecycle",
+                "platform_area": "A08",
+                "nature": "preventive",
+                "automation_level": "semi-automated",
+                "owner": "Elena Vance",
+                "frequency": "Per Release",
+                "obligation_ids": ["OBL-012"],
+                "framework": "ISO/IEC 38505-1:2026",
+                "clause_id": "Clause 6.4",
+            },
+            role="compliance",
+        )
+        self.assertEqual(st_c, 201)
+        new_ctl_id = res_c["id"]
+        self.assertEqual(res_c["control"]["control_category"], "governance")
+        self.assertEqual(res_c["control"]["governance_pillar"], "Lifecycle")
+
+        # Confirm new governance control appears in both /api/edp-governance and /api/controls
+        st_g2, gov2 = self.request_json("GET", "/api/edp-governance")
+        self.assertEqual(st_g2, 200)
+        self.assertIn(new_ctl_id, [c["id"] for c in gov2["governance_controls"]])
+        st_all, all_ctls = self.request_json("GET", "/api/controls")
+        self.assertEqual(st_all, 200)
+        self.assertIn(new_ctl_id, [c["id"] for c in all_ctls["controls"]])
+
+        # Create a Council, update Domain stewardship, and record a Decision
+        st_cnc, res_cnc = self.request_json(
+            "POST",
+            "/api/edp-governance/councils",
+            {
+                "code": "EDP-CAB",
+                "name": "EDP Schema Change Advisory Board",
+                "chair": "Priya Nair",
+                "cadence": "Weekly",
+                "edp_scope": "A03, A04, A10",
+            },
+            role="compliance",
+        )
+        self.assertEqual(st_cnc, 201)
+
+        st_dom, res_dom = self.request_json(
+            "POST",
+            "/api/edp-governance/domains/DOM-006/update",
+            {
+                "data_owner": "Priya Nair",
+                "data_steward": "Ananya Rao",
+                "certification_status": "provisional",
+                "attest_now": True,
+            },
+            role="compliance",
+        )
+        self.assertEqual(st_dom, 200)
+        self.assertEqual(res_dom["certification_status"], "provisional")
+
+        st_dec, res_dec = self.request_json(
+            "POST",
+            "/api/edp-governance/decisions",
+            {
+                "council_id": res_cnc["id"],
+                "title": "Mandate 30-day deprecation window for certified gold marts",
+                "decision_type": "Policy Charter",
+                "edp_area": "A08",
+                "status": "approved",
+            },
+            role="compliance",
+        )
+        self.assertEqual(st_dec, 201)
+
+        # 3rd-line auditor must be blocked (403) from mutating EDP Governance
+        st_aud, _ = self.request_json(
+            "POST",
+            "/api/edp-governance/controls",
+            {"title": "Unauthorized Auditor Control", "governance_pillar": "Evaluate"},
+            role="auditor",
+        )
+        self.assertEqual(st_aud, 403)

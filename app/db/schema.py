@@ -8,6 +8,9 @@ from app.db.connection import get_conn
 
 # Ordered in reverse foreign-key dependency order for clean truncation/reset
 ALL_TABLES: tuple[str, ...] = (
+    "edp_governance_decisions",
+    "edp_governance_domains",
+    "edp_governance_councils",
     "admin_user_groups",
     "admin_users",
     "admin_groups",
@@ -109,6 +112,8 @@ CREATE TABLE IF NOT EXISTS controls (
     frequency TEXT NOT NULL,
     test_procedure TEXT NOT NULL,
     platform_area TEXT NOT NULL,
+    control_category TEXT NOT NULL DEFAULT 'compliance' CHECK (control_category IN ('governance', 'compliance')),
+    governance_pillar TEXT NOT NULL DEFAULT '',
     status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'review_required', 'pending_approval', 'draft', 'retired')),
     effectiveness TEXT NOT NULL DEFAULT 'effective' CHECK (effectiveness IN ('effective', 'partially_effective', 'deficient', 'not_tested')),
     version TEXT NOT NULL DEFAULT '1.0',
@@ -543,6 +548,53 @@ CREATE TABLE IF NOT EXISTS admin_user_groups (
     added_at TEXT NOT NULL,
     UNIQUE(user_id, group_id)
 );
+
+-- EDP Data Governance: Councils, Domains & Board Decisions
+CREATE TABLE IF NOT EXISTS edp_governance_councils (
+    id TEXT PRIMARY KEY,
+    code TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    mandate TEXT NOT NULL,
+    chair TEXT NOT NULL,
+    cadence TEXT NOT NULL,
+    quorum_rule TEXT NOT NULL,
+    edp_scope TEXT NOT NULL,
+    members_json TEXT NOT NULL DEFAULT '[]',
+    last_session_at TEXT,
+    next_session_at TEXT,
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS edp_governance_domains (
+    id TEXT PRIMARY KEY,
+    domain_name TEXT NOT NULL UNIQUE,
+    executive_sponsor TEXT NOT NULL,
+    data_owner TEXT NOT NULL,
+    data_steward TEXT NOT NULL,
+    compliance_liaison TEXT NOT NULL,
+    edp_areas TEXT NOT NULL,
+    certification_status TEXT NOT NULL DEFAULT 'certified' CHECK (certification_status IN ('certified', 'provisional', 'at_risk')),
+    stewardship_sla_hours INTEGER NOT NULL DEFAULT 24,
+    data_products_count INTEGER NOT NULL DEFAULT 1,
+    last_attested_at TEXT,
+    notes TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS edp_governance_decisions (
+    id TEXT PRIMARY KEY,
+    council_id TEXT NOT NULL REFERENCES edp_governance_councils(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    decision_type TEXT NOT NULL,
+    edp_area TEXT NOT NULL,
+    owner TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'approved' CHECK (status IN ('approved', 'in_review', 'deferred')),
+    effective_date TEXT NOT NULL,
+    rationale TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 """
 
 
@@ -550,6 +602,15 @@ def init_db(db_path: Path | None = None) -> None:
     conn = get_conn(db_path)
     try:
         conn.executescript(SCHEMA_SQL)
+        cols = {row["name"] for row in conn.execute("PRAGMA table_info(controls)").fetchall()}
+        if "control_category" not in cols:
+            conn.execute(
+                "ALTER TABLE controls ADD COLUMN control_category TEXT NOT NULL DEFAULT 'compliance'"
+            )
+        if "governance_pillar" not in cols:
+            conn.execute(
+                "ALTER TABLE controls ADD COLUMN governance_pillar TEXT NOT NULL DEFAULT ''"
+            )
         conn.commit()
     finally:
         conn.close()

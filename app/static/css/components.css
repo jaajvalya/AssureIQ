@@ -146,6 +146,7 @@
 }
 
 .badge-blue { background: var(--blue-50); color: var(--blue-700); border-color: var(--blue-100); }
+.badge-indigo { background: #EEF2FF; color: #4338CA; border-color: #C7D2FE; }
 .badge-emerald { background: var(--emerald-50); color: var(--emerald-700); border-color: var(--emerald-border); }
 .badge-amber { background: var(--amber-50); color: var(--amber-700); border-color: var(--amber-border); }
 .badge-rose { background: var(--rose-50); color: var(--rose-700); border-color: var(--rose-border); }

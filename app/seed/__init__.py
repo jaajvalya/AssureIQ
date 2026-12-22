@@ -9,6 +9,7 @@ from app.seed.admin_seed import seed_admin_iam
 from app.seed.assets_seed import seed_assets_and_edp_areas
 from app.seed.config_seed import seed_compliance_config
 from app.seed.controls_seed import seed_controls_and_policies, seed_gate_decisions
+from app.seed.edp_governance_seed import seed_edp_governance
 from app.seed.obligations_seed import seed_obligations
 from app.seed.operations_seed import seed_evidence, seed_operations_and_governance
 
@@ -23,6 +24,7 @@ def seed_database(force: bool = False) -> bool:
         if existing > 0 and not force:
             seed_compliance_config(conn, now)
             seed_admin_iam(conn, now)
+            seed_edp_governance(conn, now)
             conn.commit()
             return False
         if force:
@@ -37,6 +39,7 @@ def seed_database(force: bool = False) -> bool:
         seed_operations_and_governance(conn, now)
         seed_compliance_config(conn, now)
         seed_admin_iam(conn, now)
+        seed_edp_governance(conn, now)
         conn.commit()
         return True
     finally:
