@@ -1,4 +1,4 @@
-# Build Approach — AssureIQ Data & AI GRCAP Platform
+# Build Approach — Pramaan Data & AI GRCAP Platform
 
 > **Related:** [Platform README](../README.md) · [Interdependencies](../integration/interdependencies.md)
 > **Coverage:** [Governance](../coverage/01-governance-coverage.md) · [Risk](../coverage/02-risk-coverage.md) · [Compliance](../coverage/03-compliance-coverage.md) · [Audit](../coverage/04-audit-coverage.md) · [Privacy](../coverage/05-privacy-coverage.md)
@@ -20,7 +20,7 @@ This document explains **how** to build the five solutions as one platform: the 
 | P7 | **Standards as data** | Frameworks, taxonomies and questionnaires are versioned content (OSCAL / JSON), not code. Updating content needs no redeploy. |
 | P8 | **Three Lines separation** | RBAC and segregation of duties (SoD) enforce independence between 1st, 2nd and 3rd lines. |
 | P9 | **API-first and open** | Every UI action is available via a public API; OpenAPI 3.1, webhooks, OpenLineage, OSCAL, CycloneDX. |
-| P10 | **Govern our own AI** | AI features inside AssureIQ (LLM assistants) are registered, risk-assessed and logged in AssureIQ itself. |
+| P10 | **Govern our own AI** | AI features inside Pramaan (LLM assistants) are registered, risk-assessed and logged in Pramaan itself. |
 
 ## 2. Reference architecture
 
@@ -96,7 +96,7 @@ Extract a domain module into its own service only when scaling or team ownership
 
 | Service | Responsibilities | Used by |
 |---------|------------------|---------|
-| **Inventory & Graph** | Asset registry with URNs (`urn:aiq:<tenant>:<type>:<id>`), relationships, lineage, classification tags; graph queries (impact, blast radius, data map) | All |
+| **Inventory & Graph** | Asset registry with URNs (`urn:pramaan:<tenant>:<type>:<id>`), relationships, lineage, classification tags; graph queries (impact, blast radius, data map) | All |
 | **Control & Obligation** | Frameworks, requirements, obligations, UCF controls, cross-walks, applicability rules | CMP (owner), GOV, RSK, AUD, PRV |
 | **Assessment Engine** | Versioned questionnaires with branching logic, scoring, reuse of answers across assessments (DPIA ↔ AI risk ↔ FRIA) | RSK, PRV, CMP, GOV, AUD |
 | **Workflow & Approvals** | BPMN-like workflows on Temporal: stage gates, approvals, SLAs, escalations, delegation | All |
@@ -205,7 +205,7 @@ Governance comes first because every other module links to its inventory. Audit 
 | Workpaper and finding drafting | AUD | Clearly marked AI-drafted; reviewer sign-off required |
 | Natural-language search ("Which high-risk AI systems use customer PII in the EU?") | All | Answers carry links to source records; RBAC applied before retrieval |
 
-**Controls on our own AI:** every AI feature is registered in AssureIQ's Governance module with a model card; prompts and responses are logged (with PII redaction) to the audit log; tenant data is never used for model training; tenants can turn features off or bring their own model endpoint. The platform targets **ISO/IEC 42001** certification for itself.
+**Controls on our own AI:** every AI feature is registered in Pramaan's Governance module with a model card; prompts and responses are logged (with PII redaction) to the audit log; tenant data is never used for model training; tenants can turn features off or bring their own model endpoint. The platform targets **ISO/IEC 42001** certification for itself.
 
 ## 9. Security, tenancy and access
 
@@ -290,7 +290,7 @@ Each squad owns its module end to end (domain, APIs, page, events). The platform
 | Content testing | Framework catalogues validated against OSCAL schema; mapping regression tests |
 | Release | Trunk-based development, feature flags, canary deployments, GitOps |
 | Docs | Architecture Decision Records (ADRs) for each significant choice; public API docs |
-| Dogfooding | AssureIQ runs its own SOC 2 / ISO 27001 / ISO 42001 programme in AssureIQ |
+| Dogfooding | Pramaan runs its own SOC 2 / ISO 27001 / ISO 42001 programme in Pramaan |
 
 ## 14. Build risks and mitigations
 

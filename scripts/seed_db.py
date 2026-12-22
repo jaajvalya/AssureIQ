@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Initialize and Seed the AssureIQ SQLite Database.
+"""Initialize and Seed the Pramaan SQLite Database.
 
 Usage:
     python3 scripts/seed_db.py
@@ -21,7 +21,7 @@ from app.seed import seed_database
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Initialize schema and seed AssureIQ enterprise dataset.")
+    parser = argparse.ArgumentParser(description="Initialize schema and seed Pramaan enterprise dataset.")
     parser.add_argument("--force", action="store_true", help="Wipe all tables and re-seed from scratch")
     parser.add_argument("--db", type=Path, default=None, help="Override SQLite database path")
     return parser.parse_args(argv)
@@ -48,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
         conn.close()
 
     action = "Reseeded" if (seeded and args.force) else ("Seeded" if seeded else "Verified existing")
-    print(f"[AssureIQ] {action} database at: {get_db_path()}")
+    print(f"[Pramaan] {action} database at: {get_db_path()}")
     print("           " + " | ".join(f"{k}={v}" for k, v in counts.items()))
     return 0
 

@@ -23,7 +23,7 @@ def seed_obligations(conn: sqlite3.Connection, now: str) -> None:
         ("OBL-012", "ISO/IEC 38505-1:2026 Governance of Data Accountability", "ISO/IEC 38505-1:2026 (Ed. 2)", "Clauses 5–6 (Evaluate, Direct, Monitor)", "standard", "Global", "2026-08-20", None, "All EDP domains and certified data products", "Elena Vance", "2.0", "active", "Governing-body accountability for data collection, storage, reporting, deciding, distributing and disposing.", "Adopted Edition 2 (Aug 2026) replacing 2017 edition."),
         ("OBL-013", "Enterprise Cloud Data Processing Addendum (DPA) — CloudLake Corp", "Master DPA Schedule 4 (GDPR Art. 28)", "Clause 4.2, 6.1, 9.3", "contractual", "EU / US", "2025-03-01", utc_offset_date(42), "Customer & Transaction datasets hosted in EU-West Databricks/Lakehouse", "Marcus Chen", "1.0", "active", "EU data residency enforcement, sub-processor restriction, and 24-hour sub-processor breach notification.", ""),
         ("OBL-014", "HIPAA Business Associate Agreement — HealthAnalytics Partner", "45 CFR 164.504(e) BAA", "Sec. 2(b)-(e)", "contractual", "US", "2025-06-15", utc_offset_date(180), "PHI-tagged claims and clinical datasets", "Dr. Henrik Lind", "1.0", "active", "Safeguards for PHI, minimum necessary access, encryption at rest/transit, and breach reporting.", ""),
-        ("OBL-015", "Internal Enterprise Data Classification & Masking Policy", "AssureIQ Policy POL-EDP-04", "Sections 3.1–5.4", "internal", "Global", "2026-01-01", None, "All EDP catalogs, non-production workspaces, and consumption views", "Elena Vance", "3.0", "active", "Mandatory classification before grant issuance and automatic dynamic masking of Restricted/PII columns.", ""),
+        ("OBL-015", "Internal Enterprise Data Classification & Masking Policy", "Pramaan Policy POL-EDP-04", "Sections 3.1–5.4", "internal", "Global", "2026-01-01", None, "All EDP catalogs, non-production workspaces, and consumption views", "Elena Vance", "3.0", "active", "Mandatory classification before grant issuance and automatic dynamic masking of Restricted/PII columns.", ""),
         ("OBL-016", "EU AI Act Transparency & Synthetic Output Watermarking", "Regulation (EU) 2024/1689 (EU AI Act)", "Art. 50(1)-(4)", "regulatory", "EU / EEA", "2026-08-02", None, "Customer-facing GenAI assistants and synthetic content pipelines", "Marcus Chen", "1.0", "active", "Machine-readable marking of synthetic outputs and explicit user disclosure of AI interaction.", "Newly scoped — control mapping pending design."),
     ]
     for o in obligations:
@@ -41,16 +41,16 @@ def seed_obligations(conn: sqlite3.Connection, now: str) -> None:
         )
 
     applicability_rows = [
-        ("APP-001", "OBL-001", "AssureIQ EU GmbH", "Customer 360", "Personal Data", "Controller", "Processes EU customer profiles for service delivery", "Dr. Henrik Lind"),
-        ("APP-002", "OBL-002", "AssureIQ EU GmbH", "Customer 360", "Personal Data", "Controller", "Security controls required across lakehouse tables", "Marcus Chen"),
-        ("APP-003", "OBL-003", "AssureIQ EU GmbH", "Customer 360", "Personal Data", "Controller", "72h notification mandate for EU data subjects", "Dr. Henrik Lind"),
-        ("APP-004", "OBL-005", "AssureIQ EU GmbH", "AI Credit & Fraud", "Personal + Behavioral", "Provider / Deployer", "High-risk AI Annex III credit scoring model training data", "Marcus Chen"),
-        ("APP-005", "OBL-006", "AssureIQ EU GmbH", "Enterprise GenAI RAG", "Internal + Personal", "Deployer", "Minimum 6-month automatic logging for high-risk AI", "Marcus Chen"),
-        ("APP-006", "OBL-007", "AssureIQ India Pvt Ltd", "Retail Banking IN", "Personal Data", "Data Fiduciary", "India Data Principals under DPDP Act 2023 & Rules 2025", "Dr. Henrik Lind"),
-        ("APP-007", "OBL-008", "AssureIQ Global Holdings", "Finance & Risk", "Financial Risk Data", "Regulated Bank", "BCBS 239 risk aggregation accuracy & timeliness", "Elena Vance"),
-        ("APP-008", "OBL-014", "AssureIQ US Inc", "Healthcare Claims", "PHI", "Business Associate", "HIPAA BAA governs claims analytics pipeline", "Dr. Henrik Lind"),
-        ("APP-009", "OBL-011", "AssureIQ US Inc", "Finance & Risk", "Financial Reporting", "SEC Registrant", "SOX 404 ICFR & COSO GenAI controls", "Elena Vance"),
-        ("APP-010", "OBL-016", "AssureIQ EU GmbH", "Enterprise GenAI RAG", "Generated Content", "Deployer", "Art. 50 transparency obligations for GenAI assistant", "Marcus Chen"),
+        ("APP-001", "OBL-001", "Pramaan EU GmbH", "Customer 360", "Personal Data", "Controller", "Processes EU customer profiles for service delivery", "Dr. Henrik Lind"),
+        ("APP-002", "OBL-002", "Pramaan EU GmbH", "Customer 360", "Personal Data", "Controller", "Security controls required across lakehouse tables", "Marcus Chen"),
+        ("APP-003", "OBL-003", "Pramaan EU GmbH", "Customer 360", "Personal Data", "Controller", "72h notification mandate for EU data subjects", "Dr. Henrik Lind"),
+        ("APP-004", "OBL-005", "Pramaan EU GmbH", "AI Credit & Fraud", "Personal + Behavioral", "Provider / Deployer", "High-risk AI Annex III credit scoring model training data", "Marcus Chen"),
+        ("APP-005", "OBL-006", "Pramaan EU GmbH", "Enterprise GenAI RAG", "Internal + Personal", "Deployer", "Minimum 6-month automatic logging for high-risk AI", "Marcus Chen"),
+        ("APP-006", "OBL-007", "Pramaan India Pvt Ltd", "Retail Banking IN", "Personal Data", "Data Fiduciary", "India Data Principals under DPDP Act 2023 & Rules 2025", "Dr. Henrik Lind"),
+        ("APP-007", "OBL-008", "Pramaan Global Holdings", "Finance & Risk", "Financial Risk Data", "Regulated Bank", "BCBS 239 risk aggregation accuracy & timeliness", "Elena Vance"),
+        ("APP-008", "OBL-014", "Pramaan US Inc", "Healthcare Claims", "PHI", "Business Associate", "HIPAA BAA governs claims analytics pipeline", "Dr. Henrik Lind"),
+        ("APP-009", "OBL-011", "Pramaan US Inc", "Finance & Risk", "Financial Reporting", "SEC Registrant", "SOX 404 ICFR & COSO GenAI controls", "Elena Vance"),
+        ("APP-010", "OBL-016", "Pramaan EU GmbH", "Enterprise GenAI RAG", "Generated Content", "Deployer", "Art. 50 transparency obligations for GenAI assistant", "Marcus Chen"),
     ]
     conn.executemany(
         """INSERT INTO applicability (id, obligation_id, legal_entity, domain, data_category, role, rationale, approver)

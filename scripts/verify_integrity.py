@@ -26,7 +26,7 @@ from app.services.evidence_service import verify_all_evidence
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Verify AssureIQ audit hash-chain & WORM evidence SHA-256 integrity.")
+    parser = argparse.ArgumentParser(description="Verify Pramaan audit hash-chain & WORM evidence SHA-256 integrity.")
     parser.add_argument("--db", type=Path, default=None, help="Override SQLite database path")
     parser.add_argument("--json", action="store_true", dest="as_json", help="Emit machine-readable JSON output")
     return parser.parse_args(argv)
@@ -56,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.as_json:
         print(json.dumps(report, indent=2))
     else:
-        print(f"[AssureIQ Integrity Check] Database: {report['database']}")
+        print(f"[Pramaan Integrity Check] Database: {report['database']}")
         print(f"  M15 Audit Hash Chain : {'PASS' if audit_chain['verified'] else 'FAIL'} ({audit_chain['total_entries']} entries)")
         tampered_cnt = len(evidence_check["tampered_ids"])
         print(

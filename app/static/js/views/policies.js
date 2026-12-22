@@ -184,7 +184,7 @@ export async function renderPolicies(container) {
         if (p === "purpose_block") runEval({ policy_id: "POL-002", asset: "customer_profiles_curated", param: "unauthorized_marketing_ai", dry_run: false });
         if (p === "rag_block") runEval({ policy_id: "POL-004", asset: "unapproved_hr_export_tmp", param: "", dry_run: false });
         if (p === "dq_fail") runEval({ policy_id: "POL-003", asset: "bcbs_risk_agg_gold", dq_score: 94.2, criticality: "critical", dry_run: false });
-        if (p === "dlp_block") runEval({ policy_id: "POL-007", asset: "assure_assistant_gw", param: "Summarize account IBAN DE89370400440532013000", dry_run: false });
+        if (p === "dlp_block") runEval({ policy_id: "POL-007", asset: "pramaan_assistant_gw", param: "Summarize account IBAN DE89370400440532013000", dry_run: false });
       });
     });
 

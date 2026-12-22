@@ -1,4 +1,4 @@
-"""Modular Enterprise Seed Orchestrator for AssureIQ EDP Compliance Platform."""
+"""Modular Enterprise Seed Orchestrator for Pramaan EDP Compliance Platform."""
 
 from __future__ import annotations
 

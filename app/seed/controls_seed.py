@@ -120,12 +120,12 @@ def seed_controls_and_policies(conn: sqlite3.Connection, now: str) -> None:
 
 def seed_gate_decisions(conn: sqlite3.Connection) -> None:
     decisions = [
-        ("GD-001", "POL-001", "2.1", "Catalog / Grants", "analyst_eu@assureiq.io", "customer_profiles_curated", "ALLOW", "Dynamic masking applied to PII columns (email, national_id) for non-privileged role", None, 0, 6.4, "EVD-002", utc_offset_iso(hours=-1)),
+        ("GD-001", "POL-001", "2.1", "Catalog / Grants", "analyst_eu@pramaan.io", "customer_profiles_curated", "ALLOW", "Dynamic masking applied to PII columns (email, national_id) for non-privileged role", None, 0, 6.4, "EVD-002", utc_offset_iso(hours=-1)),
         ("GD-002", "POL-004", "2.0", "AI / Context Ingestion", "rag_indexer_svc", "unapproved_hr_export_tmp", "BLOCK", "Source lacks AI context approval and contains Special Category unclassified columns", None, 0, 9.1, "EVD-005", utc_offset_iso(hours=-2)),
         ("GD-003", "POL-002", "1.4", "Data Sharing", "marketing_ml_team", "customer_profiles_curated", "BLOCK", "Requested purpose 'cross_sell_ai' not present in GDPR Art. 5(1)(b) purpose registry", None, 0, 5.2, "EVD-002", utc_offset_iso(hours=-3)),
         ("GD-004", "POL-003", "1.5", "Pipeline Orchestration", "pipe_bcbs_risk_agg_t1", "bcbs_risk_agg_gold", "ALLOW", "All critical DQ expectations passed (99.94% >= 99.0%)", None, 0, 11.8, "EVD-004", utc_offset_iso(hours=-5)),
         ("GD-005", "POL-005", "1.1", "CI/CD (Pipelines & Schemas)", "pr_4812_data_eng", "credit_bureau_features_gold", "BLOCK", "Breaking column removal 'debt_to_income_ratio' impacts downstream High-Risk AI model credit_risk_xgb_v4", None, 0, 14.3, "EVD-006", utc_offset_iso(hours=-7)),
-        ("GD-006", "POL-007", "1.4", "AI / Context Ingestion", "support_agent_eu", "assure_assistant_gw", "QUARANTINE", "DLP filter quarantined prompt containing unmasked EU IBAN before LLM inference", None, 0, 7.9, "EVD-003", utc_offset_iso(hours=-9)),
+        ("GD-006", "POL-007", "1.4", "AI / Context Ingestion", "support_agent_eu", "pramaan_assistant_gw", "QUARANTINE", "DLP filter quarantined prompt containing unmasked EU IBAN before LLM inference", None, 0, 7.9, "EVD-003", utc_offset_iso(hours=-9)),
         ("GD-007", "POL-006", "1.2", "Data Sharing", "bi_export_us", "customer_profiles_curated", "BLOCK", "Cross-border transfer EU-West -> US-East blocked under CloudLake DPA & GDPR Ch. V policy", None, 0, 4.8, "EVD-001", utc_offset_iso(hours=-11)),
     ]
     conn.executemany(

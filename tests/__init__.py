@@ -1,1 +1,1 @@
-"""Modular Enterprise Test Suite for AssureIQ EDP Compliance Platform."""
+"""Modular Enterprise Test Suite for Pramaan EDP Compliance Platform."""

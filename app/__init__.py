@@ -1,1 +1,1 @@
-"""AssureIQ Enterprise Data Platform Compliance Engine."""
+"""Pramaan Enterprise Data Platform Compliance Engine."""

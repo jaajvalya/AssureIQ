@@ -7,6 +7,7 @@ export const NAV_GROUPS = [
   {
     label: "Overview",
     items: [
+      { id: "home", label: "Home", icon: "home", badgeKey: null },
       { id: "executive", label: "Executive Posture", icon: "dashboard", badgeKey: null },
       { id: "edp-areas", label: "EDP Areas (A01–A10)", icon: "layers", badgeKey: "areas" },
     ],

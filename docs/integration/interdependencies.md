@@ -12,7 +12,7 @@ Governance, Risk, Compliance, Audit and Privacy are five views of **the same obj
 - A **dataset** (Governance) holds **personal data** (Privacy), carries **risks** (Risk), is protected by **controls** that satisfy **regulations** (Compliance), and is **audited** (Audit).
 - An **AI model** cannot go live until Governance gates pass, and those gates depend on a risk assessment (Risk), a DPIA (Privacy) and mapped controls (Compliance). Every approval is recorded in the trail (Audit).
 
-If the modules are separate, the same information is entered several times, statuses contradict each other, and nobody can answer "are we compliant right now?". AssureIQ connects them through:
+If the modules are separate, the same information is entered several times, statuses contradict each other, and nobody can answer "are we compliant right now?". Pramaan connects them through:
 
 1. **One shared object model** with a single owner for each entity (§2–3).
 2. **A dependency contract** between modules (§4).
@@ -215,7 +215,7 @@ Events are published to Kafka using the transactional outbox pattern (see [Build
   "tenant_id": "t_acme",
   "occurred_at": "2026-11-28T10:15:30Z",
   "actor": { "type": "user|service", "id": "u_123" },
-  "subject_urn": "urn:aiq:t_acme:dataset:snowflake.sales.customers",
+  "subject_urn": "urn:pramaan:t_acme:dataset:snowflake.sales.customers",
   "correlation_id": "wf_ai_onboarding_8842",
   "payload": {
     "added_tags": ["PII", "EU_RESIDENT"],

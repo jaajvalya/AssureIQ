@@ -18,7 +18,7 @@ from app.api.routes.risks_routes import register_risks_routes
 
 
 def build_api_router() -> Router:
-    """Create and populate the complete AssureIQ REST API router."""
+    """Create and populate the complete Pramaan REST API router."""
     router = Router()
     register_dashboard_routes(router)
     register_obligations_routes(router)

@@ -75,6 +75,24 @@ class TestHttpApiAndUat(HttpApiTestCase):
         self.assertEqual(uat["passed"], 15, f"Failed UAT scenarios: {[s for s in uat['results'] if not s['passed']]}")
 
     def test_all_12_frontend_view_endpoints_return_expected_contracts(self) -> None:
+        st, dash = self.request_json("GET", "/api/dashboard")
+        self.assertEqual(st, 200)
+        for key in (
+            "overall_status",
+            "controls_breakdown",
+            "gate_summary",
+            "issues_breakdown",
+            "risk_summary",
+            "element_status",
+            "framework_coverage",
+            "posture_trend",
+            "action_queue",
+            "integrations_summary",
+        ):
+            self.assertIn(key, dash)
+        self.assertGreaterEqual(len(dash["posture_trend"]), 2)
+        self.assertIn("history", dash["measures_snapshot"][0])
+
         st, edp = self.request_json("GET", "/api/edp-areas")
         self.assertEqual(st, 200)
         self.assertEqual(len(edp["elements"]), 45)

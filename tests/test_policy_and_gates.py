@@ -61,7 +61,7 @@ class TestPolicyAndGates(ComplianceTestCase):
             self.conn,
             PERSONAS["compliance"],
             "POL-007",
-            {"asset": "assure_assistant_gw", "prompt_text": "Please summarize IBAN DE89370400440532013000"},
+            {"asset": "pramaan_assistant_gw", "prompt_text": "Please summarize IBAN DE89370400440532013000"},
         )
         self.assertEqual(res["outcome"], "QUARANTINE")
 

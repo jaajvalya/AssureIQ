@@ -1,4 +1,4 @@
-/** AssureIQ Main Application Bootstrap — Persona RBAC, Global Search, Audit Pack & Router. */
+/** Pramaan Main Application Bootstrap — Persona RBAC, Global Search, Audit Pack & Router. */
 import { apiGet } from "./core/api.js";
 import { navigate } from "./core/router.js";
 import { ROLE_META, state } from "./core/state.js";
@@ -40,12 +40,14 @@ async function bootstrap() {
     // Handled inside active view
   }
 
+  document.querySelector(".brand-header")?.addEventListener("click", () => navigate("home"));
+
   window.addEventListener("hashchange", () => {
-    const next = (window.location.hash || "#executive").replace("#", "");
+    const next = (window.location.hash || "#home").replace("#", "");
     if (next !== state.route) navigate(next);
   });
 
-  const initial = (window.location.hash || "#executive").replace("#", "");
+  const initial = (window.location.hash || "#home").replace("#", "");
   navigate(initial);
 }
 

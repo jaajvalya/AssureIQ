@@ -9,7 +9,7 @@ def build_openapi_spec() -> dict[str, Any]:
     return {
         "openapi": "3.1.0",
         "info": {
-            "title": "AssureIQ — Enterprise Data Platform Compliance Management API",
+            "title": "Pramaan — Enterprise Data Platform Compliance Management API",
             "version": "2.0.0",
             "description": (
                 "API-first Enterprise Data Platform (EDP) Compliance Management Platform covering "

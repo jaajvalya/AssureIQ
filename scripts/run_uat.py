@@ -26,7 +26,7 @@ from app.services.uat_service import run_uat_verification_suite
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Execute AssureIQ 15-scenario automated UAT verification suite.")
+    parser = argparse.ArgumentParser(description="Execute Pramaan 15-scenario automated UAT verification suite.")
     parser.add_argument("--db", type=Path, default=None, help="Override SQLite database path")
     parser.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output")
     return parser.parse_args(argv)
@@ -56,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.as_json:
         print(json.dumps(payload, indent=2))
     else:
-        print(f"[AssureIQ UAT Suite] {payload['passed']}/{payload['total']} scenarios PASSED ({payload['verified_at']})")
+        print(f"[Pramaan UAT Suite] {payload['passed']}/{payload['total']} scenarios PASSED ({payload['verified_at']})")
         print("-" * 88)
         for item in scenarios:
             badge = "PASS" if item["passed"] else "FAIL"

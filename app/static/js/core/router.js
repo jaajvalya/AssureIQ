@@ -3,6 +3,7 @@ import { esc } from "./formatters.js";
 import { state } from "./state.js";
 import { renderSidebar } from "../components/sidebar.js";
 
+import { renderHome } from "../views/home.js";
 import { renderExecutive } from "../views/executive.js";
 import { renderEdpAreas } from "../views/edp_areas.js";
 import { renderObligations } from "../views/obligations.js";
@@ -17,6 +18,7 @@ import { renderAssurance } from "../views/assurance.js";
 import { renderGovernance } from "../views/governance.js";
 
 export const VIEW_MAP = {
+  home: renderHome,
   executive: renderExecutive,
   "edp-areas": renderEdpAreas,
   obligations: renderObligations,
@@ -32,7 +34,7 @@ export const VIEW_MAP = {
 };
 
 export async function navigate(routeId) {
-  const id = VIEW_MAP[routeId] ? routeId : "executive";
+  const id = VIEW_MAP[routeId] ? routeId : "home";
   state.route = id;
   if (window.location.hash !== `#${id}`) {
     window.history.replaceState(null, "", `#${id}`);

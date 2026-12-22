@@ -24,7 +24,7 @@ from app.services.assurance_service import build_audit_pack_dict, build_audit_pa
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Export AssureIQ M13 Tamper-Evident Audit Pack.")
+    parser = argparse.ArgumentParser(description="Export Pramaan M13 Tamper-Evident Audit Pack.")
     parser.add_argument("--period", default="2026-Q4", help="Audit period label (default: 2026-Q4)")
     parser.add_argument("--scope", default="Enterprise Data Platform (A01-A10)", help="Audit scope label")
     parser.add_argument("--format", choices=("zip", "json"), default="zip", dest="fmt", help="Output format")
@@ -40,7 +40,7 @@ def main(argv: list[str] | None = None) -> int:
     seed_database(force=False)
 
     ext = "zip" if args.fmt == "zip" else "json"
-    out_path = args.output or (SETTINGS.data_dir / f"AssureIQ_Audit_Pack_{args.period}.{ext}")
+    out_path = args.output or (SETTINGS.data_dir / f"Pramaan_Audit_Pack_{args.period}.{ext}")
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     conn = get_conn()
@@ -57,7 +57,7 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         conn.close()
 
-    print(f"[AssureIQ Audit Pack] Exported {args.fmt.upper()} ({size:,} bytes) -> {out_path}")
+    print(f"[Pramaan Audit Pack] Exported {args.fmt.upper()} ({size:,} bytes) -> {out_path}")
     return 0
 
 

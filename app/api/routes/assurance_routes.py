@@ -67,7 +67,7 @@ def register_assurance_routes(router: Router) -> None:
             return BinaryResponse(
                 payload=zip_bytes,
                 content_type="application/zip",
-                filename=f"AssureIQ_Audit_Pack_{period}.zip",
+                filename=f"Pramaan_Audit_Pack_{period}.zip",
             )
         return JsonResponse(build_audit_pack_dict(ctx.conn, scope=scope, period=period))
 

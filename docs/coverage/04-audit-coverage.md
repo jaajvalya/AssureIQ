@@ -7,7 +7,7 @@
 
 ## 1. Purpose and outcomes
 
-Audit provides **independent assurance** (the 3rd line) that data and AI governance, risk management and controls are designed well and work. It also provides the **platform-wide audit trail**: an immutable record of every material action in AssureIQ and in connected AI systems.
+Audit provides **independent assurance** (the 3rd line) that data and AI governance, risk management and controls are designed well and work. It also provides the **platform-wide audit trail**: an immutable record of every material action in Pramaan and in connected AI systems.
 
 The module has two parts:
 1. **Audit management.** Plan, execute and report on audits; manage findings. Used by Internal Audit and external auditors.
@@ -99,7 +99,7 @@ The module has two parts:
 
 | Capability | Description | Priority |
 |------------|-------------|----------|
-| Immutable activity log | Every create, update, delete, approve and export in AssureIQ: who, what, when, before/after values | MVP |
+| Immutable activity log | Every create, update, delete, approve and export in Pramaan: who, what, when, before/after values | MVP |
 | Tamper evidence | Hash-chained (Merkle) log segments; periodic anchoring; WORM storage (S3 Object Lock / Azure immutable blob) | MVP |
 | Approval provenance | Full chain of approvals for stage gates, risk acceptances, policy versions | MVP |
 | Search and export | Search by object, user, time; export for regulators with integrity proof | MVP |
