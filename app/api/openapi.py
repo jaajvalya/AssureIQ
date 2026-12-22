@@ -20,6 +20,13 @@ def build_openapi_spec() -> dict[str, Any]:
         "servers": [{"url": "http://127.0.0.1:8787", "description": "Local Enterprise Runtime"}],
         "paths": {
             "/api/dashboard": {"get": {"summary": "Executive Compliance Posture, Trends, Risks & Area Health (M12, RPT-01..15)"}},
+            "/api/compliance-config": {
+                "get": {"summary": "Enterprise Compliance Framework Configuration (Pillars A, B, C — 12 Domains)"},
+                "post": {"summary": "Create Custom Compliance Framework Configuration Rule"},
+            },
+            "/api/compliance-config/{id}/toggle": {"post": {"summary": "Toggle Configuration Rule Enabled/Disabled State"}},
+            "/api/compliance-config/{id}/update": {"post": {"summary": "Update Configuration Rule Mode, Scope, Owner & Parameters"}},
+            "/api/compliance-config/pillar/{pillar_code}/mode": {"post": {"summary": "Bulk Update Enforcement Mode Across a Compliance Pillar (A/B/C)"}},
             "/api/search": {"get": {"summary": "Global Cross-Entity Search (obligations, controls, policies, assets, issues, evidence, incidents)"}},
             "/api/personas": {"get": {"summary": "Three Lines RBAC Persona Directory (M15)"}},
             "/api/obligations": {

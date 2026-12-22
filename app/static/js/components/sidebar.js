@@ -10,6 +10,7 @@ export const NAV_GROUPS = [
       { id: "home", label: "Home", icon: "home", badgeKey: null },
       { id: "executive", label: "Executive Posture", icon: "dashboard", badgeKey: null },
       { id: "edp-areas", label: "EDP Areas (A01–A10)", icon: "layers", badgeKey: "areas" },
+      { id: "configuration", label: "Compliance Config", icon: "sliders", badgeKey: "framework" },
     ],
   },
   {
@@ -41,6 +42,7 @@ export function renderSidebar(onNavigate) {
   const badgeVal = (key) => {
     if (!k || !key) return "";
     if (key === "areas") return `<span class="nav-badge">10</span>`;
+    if (key === "framework") return `<span class="nav-badge">12</span>`;
     if (key === "obligations") return `<span class="nav-badge">${k.total_obligations}</span>`;
     if (key === "controls") return `<span class="nav-badge">${k.total_controls}</span>`;
     if (key === "stale_evidence" && k.stale_evidence > 0) return `<span class="nav-badge alert">${k.stale_evidence}</span>`;

@@ -8,6 +8,7 @@ from app.db.connection import get_conn
 
 # Ordered in reverse foreign-key dependency order for clean truncation/reset
 ALL_TABLES: tuple[str, ...] = (
+    "compliance_framework_config",
     "board_reports",
     "integrations",
     "edp_area_elements",
@@ -441,6 +442,27 @@ CREATE TABLE IF NOT EXISTS board_reports (
     generated_at TEXT NOT NULL,
     posture_score REAL NOT NULL,
     summary_json TEXT NOT NULL
+);
+
+-- Enterprise Compliance Framework Configuration (Pillars A, B, C)
+CREATE TABLE IF NOT EXISTS compliance_framework_config (
+    id TEXT PRIMARY KEY,
+    pillar_code TEXT NOT NULL CHECK (pillar_code IN ('A', 'B', 'C')),
+    pillar_name TEXT NOT NULL,
+    domain_key TEXT NOT NULL,
+    domain_name TEXT NOT NULL,
+    item_code TEXT NOT NULL,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL,
+    enabled INTEGER NOT NULL DEFAULT 1,
+    enforcement_mode TEXT NOT NULL DEFAULT 'enforced' CHECK (enforcement_mode IN ('enforced', 'advisory', 'audit_only', 'disabled')),
+    scope TEXT NOT NULL DEFAULT 'Enterprise-Wide',
+    owner TEXT NOT NULL,
+    review_cadence TEXT NOT NULL DEFAULT 'Quarterly',
+    settings_json TEXT NOT NULL DEFAULT '{}',
+    linked_route TEXT NOT NULL DEFAULT 'obligations',
+    updated_by TEXT NOT NULL,
+    updated_at TEXT NOT NULL
 );
 """
 

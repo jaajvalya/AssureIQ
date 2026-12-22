@@ -487,3 +487,218 @@
   .edp-bar-row { grid-template-columns: 34px 104px 1fr 42px; }
   .edp-bar-row .badge { display: none; }
 }
+
+/* ==========================================================================
+   Compliance Configuration — Pillars A, B, C & Interactive Framework Controls
+   ========================================================================== */
+
+.pillar-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 10px 12px;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.pillar-card:hover {
+  border-color: var(--blue-500);
+  box-shadow: var(--shadow-sm);
+}
+
+.pillar-card.active {
+  background: #F8FBFF;
+  border-color: var(--blue-600);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+}
+
+.pillar-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--blue-700);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.pillar-letter.lg {
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+  border-radius: 7px;
+}
+
+.pillar-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.pillar-sub {
+  font-size: 11.5px;
+  color: var(--ink-500);
+  line-height: 1.35;
+}
+
+.pillar-domain-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.pillar-domain-chip {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--ink-600);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px 6px;
+}
+
+.cfg-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.cfg-pillar-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cfg-pillar-banner {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F5F9FF 100%);
+  border: 1px solid var(--border-blue);
+  border-radius: var(--radius-lg);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cfg-item-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.cfg-item-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background 0.12s ease, opacity 0.14s ease;
+}
+
+.cfg-item-row:last-child { border-bottom: none; }
+.cfg-item-row:hover { background: #FAFCFF; }
+.cfg-item-row.cfg-disabled { opacity: 0.62; background: #FAFBFD; }
+
+.cfg-item-toggle { padding-top: 2px; flex-shrink: 0; }
+.cfg-item-main { flex: 1; min-width: 0; }
+.cfg-item-actions { flex-shrink: 0; }
+
+.cfg-item-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.cfg-item-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.cfg-item-desc {
+  font-size: 12px;
+  color: var(--ink-600);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+.cfg-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--ink-600);
+  margin-top: 5px;
+}
+
+.cfg-param-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.cfg-param-chip {
+  font-size: 11px;
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1.5px 7px;
+  color: var(--ink-900);
+}
+
+/* Enterprise Toggle Switch */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 34px;
+  height: 19px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background: #CBD5E1;
+  border-radius: 99px;
+  transition: background 0.16s ease;
+}
+
+.switch-slider::before {
+  content: "";
+  position: absolute;
+  height: 15px;
+  width: 15px;
+  left: 2px;
+  bottom: 2px;
+  background: #FFFFFF;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18);
+  transition: transform 0.16s ease;
+}
+
+.switch input:checked + .switch-slider {
+  background: var(--blue-600);
+}
+
+.switch input:checked + .switch-slider::before {
+  transform: translateX(15px);
+}

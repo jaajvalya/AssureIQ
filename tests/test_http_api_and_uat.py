@@ -147,3 +147,69 @@ class TestHttpApiAndUat(HttpApiTestCase):
         self.assertEqual(st, 200)
         self.assertIn("audit_log", gov)
         self.assertIn("chain_status", gov)
+
+    def test_compliance_configuration_pillars_crud_and_rbac(self) -> None:
+        st, cfg = self.request_json("GET", "/api/compliance-config")
+        self.assertEqual(st, 200)
+        self.assertEqual(cfg["summary"]["pillar_count"], 3)
+        self.assertEqual(cfg["summary"]["domain_count"], 12)
+        pillar_codes = [p["code"] for p in cfg["pillars"]]
+        self.assertEqual(pillar_codes, ["A", "B", "C"])
+        domain_names = [d["name"] for p in cfg["pillars"] for d in p["domains"]]
+        self.assertEqual(
+            domain_names,
+            [
+                "Regulatory requirements",
+                "Industry standards",
+                "Contractual obligations",
+                "Enterprise policies",
+                "Data governance standards",
+                "Security standards",
+                "Operational procedures",
+                "Risk assessment",
+                "Control assessment",
+                "Internal and external audits",
+                "Evidence management",
+                "Remediation and monitoring",
+            ],
+        )
+
+        # Toggle an item off and back on
+        first_id = cfg["items"][0]["id"]
+        st_tog, res_tog = self.request_json("POST", f"/api/compliance-config/{first_id}/toggle", {}, role="compliance")
+        self.assertEqual(st_tog, 200)
+        self.assertFalse(res_tog["item"]["enabled"])
+        self.assertEqual(res_tog["item"]["enforcement_mode"], "disabled")
+
+        # Update parameters and re-enable
+        st_upd, res_upd = self.request_json(
+            "POST",
+            f"/api/compliance-config/{first_id}/update",
+            {"enforcement_mode": "enforced", "enabled": True, "settings": {"breach_clock_hours": 48, "dpia_mandatory": True}},
+            role="compliance",
+        )
+        self.assertEqual(st_upd, 200)
+        self.assertTrue(res_upd["item"]["enabled"])
+        self.assertEqual(res_upd["item"]["settings"]["breach_clock_hours"], 48)
+
+        # Create a custom rule under Pillar A
+        st_add, res_add = self.request_json(
+            "POST",
+            "/api/compliance-config",
+            {
+                "pillar_code": "A",
+                "domain_key": "regulatory_requirements",
+                "item_code": "REG-DORA",
+                "name": "EU DORA Operational Resilience",
+                "description": "ICT third-party and operational resilience testing baseline.",
+                "enforcement_mode": "advisory",
+                "settings": {"rto_hours": 4},
+            },
+            role="compliance",
+        )
+        self.assertEqual(st_add, 201)
+        self.assertEqual(res_add["item"]["item_code"], "REG-DORA")
+
+        # 3rd-line auditor must be blocked (403) from mutating compliance configuration
+        st_aud, _ = self.request_json("POST", f"/api/compliance-config/{first_id}/toggle", {}, role="auditor")
+        self.assertEqual(st_aud, 403)
