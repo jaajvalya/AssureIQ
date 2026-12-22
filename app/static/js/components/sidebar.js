@@ -10,7 +10,6 @@ export const NAV_GROUPS = [
       { id: "home", label: "Home", icon: "home", badgeKey: null },
       { id: "executive", label: "Executive Posture", icon: "dashboard", badgeKey: null },
       { id: "edp-areas", label: "EDP Areas (A01–A10)", icon: "layers", badgeKey: "areas" },
-      { id: "configuration", label: "Compliance Config", icon: "sliders", badgeKey: "framework" },
     ],
   },
   {
@@ -31,6 +30,13 @@ export const NAV_GROUPS = [
       { id: "risks", label: "Risks, KRIs & Clocks", icon: "clock", badgeKey: "breaches" },
       { id: "assurance", label: "Assurance & Maturity", icon: "award", badgeKey: null },
       { id: "governance", label: "Governance & UAT", icon: "lock", badgeKey: null },
+    ],
+  },
+  {
+    label: "Administration",
+    items: [
+      { id: "configuration", label: "Compliance Config", icon: "sliders", badgeKey: "framework" },
+      { id: "admin", label: "Admin (IAM)", icon: "users", badgeKey: null },
     ],
   },
 ];

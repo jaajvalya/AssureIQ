@@ -7,6 +7,7 @@ import { renderHome } from "../views/home.js";
 import { renderExecutive } from "../views/executive.js";
 import { renderEdpAreas } from "../views/edp_areas.js";
 import { renderConfiguration } from "../views/configuration.js";
+import { renderAdmin } from "../views/admin.js";
 import { renderObligations } from "../views/obligations.js";
 import { renderControls } from "../views/controls.js";
 import { renderPolicies } from "../views/policies.js";
@@ -23,6 +24,7 @@ export const VIEW_MAP = {
   executive: renderExecutive,
   "edp-areas": renderEdpAreas,
   configuration: renderConfiguration,
+  admin: renderAdmin,
   obligations: renderObligations,
   controls: renderControls,
   policies: renderPolicies,

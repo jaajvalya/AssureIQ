@@ -5,6 +5,7 @@ from __future__ import annotations
 from app.core.crypto import utc_offset_iso
 from app.db.connection import get_conn
 from app.db.schema import ALL_TABLES, init_db
+from app.seed.admin_seed import seed_admin_iam
 from app.seed.assets_seed import seed_assets_and_edp_areas
 from app.seed.config_seed import seed_compliance_config
 from app.seed.controls_seed import seed_controls_and_policies, seed_gate_decisions
@@ -21,6 +22,7 @@ def seed_database(force: bool = False) -> bool:
         existing = conn.execute("SELECT COUNT(*) AS c FROM obligations").fetchone()["c"]
         if existing > 0 and not force:
             seed_compliance_config(conn, now)
+            seed_admin_iam(conn, now)
             conn.commit()
             return False
         if force:
@@ -34,6 +36,7 @@ def seed_database(force: bool = False) -> bool:
         seed_gate_decisions(conn)
         seed_operations_and_governance(conn, now)
         seed_compliance_config(conn, now)
+        seed_admin_iam(conn, now)
         conn.commit()
         return True
     finally:

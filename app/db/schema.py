@@ -8,6 +8,11 @@ from app.db.connection import get_conn
 
 # Ordered in reverse foreign-key dependency order for clean truncation/reset
 ALL_TABLES: tuple[str, ...] = (
+    "admin_user_groups",
+    "admin_users",
+    "admin_groups",
+    "admin_personas",
+    "admin_roles",
     "compliance_framework_config",
     "board_reports",
     "integrations",
@@ -463,6 +468,80 @@ CREATE TABLE IF NOT EXISTS compliance_framework_config (
     linked_route TEXT NOT NULL DEFAULT 'obligations',
     updated_by TEXT NOT NULL,
     updated_at TEXT NOT NULL
+);
+
+-- Admin IAM: Roles, Personas, User Groups & Users
+CREATE TABLE IF NOT EXISTS admin_roles (
+    id TEXT PRIMARY KEY,
+    code TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    line_of_defense TEXT NOT NULL,
+    description TEXT NOT NULL,
+    readonly_management INTEGER NOT NULL DEFAULT 0,
+    can_approve_second_line INTEGER NOT NULL DEFAULT 0,
+    can_approve_high_risk_exception INTEGER NOT NULL DEFAULT 0,
+    can_write_auditor_findings INTEGER NOT NULL DEFAULT 0,
+    can_manage_admin INTEGER NOT NULL DEFAULT 0,
+    permissions_json TEXT NOT NULL DEFAULT '[]',
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS admin_personas (
+    id TEXT PRIMARY KEY,
+    key TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    title TEXT NOT NULL,
+    line_of_defense TEXT NOT NULL,
+    default_role_id TEXT REFERENCES admin_roles(id),
+    accent_color TEXT NOT NULL DEFAULT '#2563EB',
+    landing_route TEXT NOT NULL DEFAULT 'home',
+    description TEXT NOT NULL DEFAULT '',
+    is_system INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS admin_groups (
+    id TEXT PRIMARY KEY,
+    code TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL,
+    group_type TEXT NOT NULL DEFAULT 'Functional',
+    default_role_id TEXT REFERENCES admin_roles(id),
+    owner TEXT NOT NULL,
+    edp_scope TEXT NOT NULL DEFAULT 'All Areas (A01-A10)',
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS admin_users (
+    id TEXT PRIMARY KEY,
+    username TEXT NOT NULL UNIQUE,
+    full_name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    job_title TEXT NOT NULL,
+    department TEXT NOT NULL,
+    persona_id TEXT REFERENCES admin_personas(id),
+    role_id TEXT REFERENCES admin_roles(id),
+    mfa_enabled INTEGER NOT NULL DEFAULT 1,
+    sso_provider TEXT NOT NULL DEFAULT 'Okta SAML',
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'suspended', 'offboarded')),
+    last_login_at TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS admin_user_groups (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL REFERENCES admin_users(id) ON DELETE CASCADE,
+    group_id TEXT NOT NULL REFERENCES admin_groups(id) ON DELETE CASCADE,
+    added_by TEXT NOT NULL,
+    added_at TEXT NOT NULL,
+    UNIQUE(user_id, group_id)
 );
 """
 

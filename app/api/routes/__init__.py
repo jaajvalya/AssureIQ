@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from app.api.router import Router
+from app.api.routes.admin_routes import register_admin_routes
 from app.api.routes.assurance_routes import register_assurance_routes
 from app.api.routes.config_routes import register_config_routes
 from app.api.routes.controls_routes import register_controls_routes
@@ -23,6 +24,7 @@ def build_api_router() -> Router:
     router = Router()
     register_dashboard_routes(router)
     register_config_routes(router)
+    register_admin_routes(router)
     register_obligations_routes(router)
     register_controls_routes(router)
     register_policies_routes(router)

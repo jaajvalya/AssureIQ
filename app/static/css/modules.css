@@ -702,3 +702,34 @@
 .switch input:checked + .switch-slider::before {
   transform: translateX(15px);
 }
+
+/* Admin IAM Checkbox Matrix */
+.adm-check-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.adm-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #FAFBFD;
+  font-size: 11.5px;
+  color: var(--ink-700);
+  cursor: pointer;
+}
+
+.adm-check-item:hover {
+  border-color: var(--blue-500);
+  background: var(--blue-50);
+}
+
+.adm-check-item input[type="checkbox"] {
+  margin-top: 2px;
+  accent-color: var(--blue-700);
+  flex-shrink: 0;
+}

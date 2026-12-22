@@ -213,3 +213,95 @@ class TestHttpApiAndUat(HttpApiTestCase):
         # 3rd-line auditor must be blocked (403) from mutating compliance configuration
         st_aud, _ = self.request_json("POST", f"/api/compliance-config/{first_id}/toggle", {}, role="auditor")
         self.assertEqual(st_aud, 403)
+
+    def test_admin_iam_personas_groups_users_roles_and_rbac(self) -> None:
+        st, adm = self.request_json("GET", "/api/admin")
+        self.assertEqual(st, 200)
+        self.assertGreaterEqual(adm["summary"]["personas_total"], 5)
+        self.assertGreaterEqual(adm["summary"]["groups_total"], 6)
+        self.assertGreaterEqual(adm["summary"]["users_total"], 8)
+        self.assertGreaterEqual(adm["summary"]["roles_total"], 6)
+
+        # 4. Create custom RBAC Role
+        st_r, res_r = self.request_json(
+            "POST",
+            "/api/admin/roles",
+            {
+                "code": "ROLE-STEWARD",
+                "name": "Regional Data Steward",
+                "line_of_defense": "First Line",
+                "description": "Manages regional catalog metadata and evidence.",
+                "permissions": ["dashboard:read", "evidence:write"],
+            },
+            role="compliance",
+        )
+        self.assertEqual(st_r, 201)
+        role_id = res_r["id"]
+
+        # 1. Create custom Persona linked to the new role
+        st_p, res_p = self.request_json(
+            "POST",
+            "/api/admin/personas",
+            {
+                "key": "regional_steward",
+                "name": "Regional Steward",
+                "title": "EU Domain Data Steward",
+                "line_of_defense": "First Line",
+                "default_role_id": role_id,
+                "landing_route": "edp-areas",
+            },
+            role="compliance",
+        )
+        self.assertEqual(st_p, 201)
+        persona_id = res_p["id"]
+
+        # 2. Create User Group
+        st_g, res_g = self.request_json(
+            "POST",
+            "/api/admin/groups",
+            {
+                "code": "GRP-EU-STEW",
+                "name": "EU Data Stewards",
+                "group_type": "Domain",
+                "default_role_id": role_id,
+                "edp_scope": "A01, A07",
+            },
+            role="compliance",
+        )
+        self.assertEqual(st_g, 201)
+        group_id = res_g["id"]
+
+        # 3. Provision User assigned to Persona, Role, and Group
+        st_u, res_u = self.request_json(
+            "POST",
+            "/api/admin/users",
+            {
+                "full_name": "Meera Krishnan",
+                "email": "meera.krishnan@pramaan.io",
+                "job_title": "EU Data Steward",
+                "department": "Customer 360",
+                "persona_id": persona_id,
+                "role_id": role_id,
+                "group_ids": [group_id],
+            },
+            role="compliance",
+        )
+        self.assertEqual(st_u, 201)
+        user_id = res_u["id"]
+
+        # Verify directory reflects the full linkage
+        st2, adm2 = self.request_json("GET", "/api/admin")
+        self.assertEqual(st2, 200)
+        created_user = next(u for u in adm2["users"] if u["id"] == user_id)
+        self.assertEqual(created_user["role_name"], "Regional Data Steward")
+        self.assertEqual(created_user["persona_name"], "Regional Steward")
+        self.assertIn(group_id, created_user["group_ids"])
+
+        # 3rd-line auditor must be blocked (403) from Admin IAM mutations
+        st_aud, _ = self.request_json(
+            "POST",
+            f"/api/admin/users/{user_id}/update",
+            {"status": "suspended"},
+            role="auditor",
+        )
+        self.assertEqual(st_aud, 403)
