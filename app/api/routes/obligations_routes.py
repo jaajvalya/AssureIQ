@@ -19,6 +19,9 @@ def register_obligations_routes(router: Router) -> None:
         ob_type = ctx.q("type")
         status = ctx.q("status")
         q = ctx.q("q")
+        legal_entity = ctx.q("legal_entity")
+        domain = ctx.q("domain")
+        role = ctx.q("role")
 
         sql = "SELECT * FROM obligations WHERE 1=1"
         params: list[str] = []
@@ -32,6 +35,18 @@ def register_obligations_routes(router: Router) -> None:
             sql += " AND (LOWER(title) LIKE ? OR LOWER(source_document) LIKE ? OR LOWER(id) LIKE ?)"
             like = f"%{q.lower()}%"
             params.extend([like, like, like])
+        if legal_entity or domain or role:
+            sub = "SELECT DISTINCT obligation_id FROM applicability WHERE 1=1"
+            if legal_entity:
+                sub += " AND legal_entity = ?"
+                params.append(legal_entity)
+            if domain:
+                sub += " AND domain = ?"
+                params.append(domain)
+            if role:
+                sub += " AND role = ?"
+                params.append(role)
+            sql += f" AND id IN ({sub})"
         sql += " ORDER BY id"
 
         obligations = rows_to_list(ctx.conn.execute(sql, params).fetchall())
@@ -50,9 +65,20 @@ def register_obligations_routes(router: Router) -> None:
                     (ob["id"],),
                 ).fetchall()
             )
+
         applicability = rows_to_list(ctx.conn.execute("SELECT * FROM applicability ORDER BY id").fetchall())
         contracts = rows_to_list(ctx.conn.execute("SELECT * FROM contract_obligations ORDER BY expiry_date").fetchall())
-        return JsonResponse({"obligations": obligations, "applicability": applicability, "contracts": contracts})
+        filter_options = {
+            "legal_entities": sorted({a["legal_entity"] for a in applicability}),
+            "domains": sorted({a["domain"] for a in applicability}),
+            "roles": sorted({a["role"] for a in applicability}),
+        }
+        return JsonResponse({
+            "obligations": obligations,
+            "applicability": applicability,
+            "contracts": contracts,
+            "filter_options": filter_options,
+        })
 
     @router.post("/api/obligations")
     def create_obligation(ctx: RequestContext) -> JsonResponse:
@@ -101,10 +127,8 @@ def register_obligations_routes(router: Router) -> None:
             {"title": title, "type": b.get("obligation_type") or "regulatory"},
         )
         ctx.conn.commit()
-        return JsonResponse(
-            {"obligation": row_to_dict(ctx.conn.execute("SELECT * FROM obligations WHERE id = ?", (oid,)).fetchone())},
-            status=201,
-        )
+        ob = row_to_dict(ctx.conn.execute("SELECT * FROM obligations WHERE id = ?", (oid,)).fetchone())
+        return JsonResponse({"id": oid, "obligation": ob}, status=201)
 
     @router.post("/api/obligations/{id}/amend")
     def amend_obligation(ctx: RequestContext) -> JsonResponse:
@@ -159,7 +183,12 @@ def register_obligations_routes(router: Router) -> None:
             {"version": new_ver, "flagged_controls": mapped_ids, "change_summary": notes},
         )
         ctx.conn.commit()
-        return JsonResponse({"obligation_id": oid, "new_version": new_ver, "flagged_controls": mapped_ids})
+        return JsonResponse({
+            "obligation_id": oid,
+            "version": new_ver,
+            "new_version": new_ver,
+            "flagged_controls": mapped_ids,
+        })
 
     @router.post("/api/obligations/bulk-import")
     def bulk_import_obligations(ctx: RequestContext) -> JsonResponse:
@@ -174,10 +203,12 @@ def register_obligations_routes(router: Router) -> None:
             raise ValidationError("Provide 'csv_text', 'csv', or 'records' array for bulk import")
 
         imported: list[str] = []
+        rejected: list[dict[str, str]] = []
         now = utc_now_iso()
-        for rec in records:
+        for idx, rec in enumerate(records, start=1):
             title = (rec.get("title") or "").strip()
             if not title:
+                rejected.append({"row": str(idx), "reason": "Missing required title"})
                 continue
             oid = (rec.get("id") or "").strip() or new_id("OBL")
             ctx.conn.execute(
@@ -210,7 +241,10 @@ def register_obligations_routes(router: Router) -> None:
             "obligation",
             "BULK",
             None,
-            {"count": len(imported), "ids": imported},
+            {"count": len(imported), "ids": imported, "rejected": len(rejected)},
         )
         ctx.conn.commit()
-        return JsonResponse({"imported_count": len(imported), "ids": imported}, status=201)
+        return JsonResponse(
+            {"imported_count": len(imported), "ids": imported, "created": imported, "rejected": rejected},
+            status=201,
+        )

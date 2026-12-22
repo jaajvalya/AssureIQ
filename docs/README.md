@@ -1,6 +1,6 @@
-# AssureIQ — Enterprise Data & AI Governance Platform
+# Pramaan — Enterprise Data & AI Governance Platform
 
-AssureIQ is one platform for **Governance, Risk, Compliance, Audit and Privacy (GRCAP)** across enterprise **data and AI**. Each solution is its own page (module) in the platform. All five share one asset inventory, one control library, one evidence store and one workflow engine, so a change in one module shows up in the others.
+Pramaan is one platform for **Governance, Risk, Compliance, Audit and Privacy (GRCAP)** across enterprise **data and AI**. Each solution is its own page (module) in the platform. All five share one asset inventory, one control library, one evidence store and one workflow engine, so a change in one module shows up in the others.
 
 ---
 

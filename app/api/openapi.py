@@ -9,7 +9,7 @@ def build_openapi_spec() -> dict[str, Any]:
     return {
         "openapi": "3.1.0",
         "info": {
-            "title": "AssureIQ — Enterprise Data Platform Compliance Management API",
+            "title": "Pramaan — Enterprise Data Platform Compliance Management API",
             "version": "2.0.0",
             "description": (
                 "API-first Enterprise Data Platform (EDP) Compliance Management Platform covering "
@@ -20,6 +20,22 @@ def build_openapi_spec() -> dict[str, Any]:
         "servers": [{"url": "http://127.0.0.1:8787", "description": "Local Enterprise Runtime"}],
         "paths": {
             "/api/dashboard": {"get": {"summary": "Executive Compliance Posture, Trends, Risks & Area Health (M12, RPT-01..15)"}},
+            "/api/compliance-config": {
+                "get": {"summary": "Enterprise Compliance Framework Configuration (Pillars A, B, C — 12 Domains)"},
+                "post": {"summary": "Create Custom Compliance Framework Configuration Rule"},
+            },
+            "/api/compliance-config/{id}/toggle": {"post": {"summary": "Toggle Configuration Rule Enabled/Disabled State"}},
+            "/api/compliance-config/{id}/update": {"post": {"summary": "Update Configuration Rule Mode, Scope, Owner & Parameters"}},
+            "/api/compliance-config/pillar/{pillar_code}/mode": {"post": {"summary": "Bulk Update Enforcement Mode Across a Compliance Pillar (A/B/C)"}},
+            "/api/admin": {"get": {"summary": "Admin IAM Directory — Personas, User Groups, Users & RBAC Roles"}},
+            "/api/admin/personas": {"post": {"summary": "Create Compliance Persona"}},
+            "/api/admin/personas/{id}/update": {"post": {"summary": "Update Compliance Persona"}},
+            "/api/admin/groups": {"post": {"summary": "Create User Group & Initial Membership"}},
+            "/api/admin/groups/{id}/update": {"post": {"summary": "Update User Group & Sync Members"}},
+            "/api/admin/users": {"post": {"summary": "Provision Enterprise User Account"}},
+            "/api/admin/users/{id}/update": {"post": {"summary": "Update User Role, Persona, Groups, MFA & Status"}},
+            "/api/admin/roles": {"post": {"summary": "Define Custom RBAC Role & Three-Lines Guardrails"}},
+            "/api/admin/roles/{id}/update": {"post": {"summary": "Update RBAC Role Permissions & Guardrails"}},
             "/api/search": {"get": {"summary": "Global Cross-Entity Search (obligations, controls, policies, assets, issues, evidence, incidents)"}},
             "/api/personas": {"get": {"summary": "Three Lines RBAC Persona Directory (M15)"}},
             "/api/obligations": {
@@ -66,6 +82,12 @@ def build_openapi_spec() -> dict[str, Any]:
             "/api/maturity/{area_code}": {"post": {"summary": "Update NIST CSF 2.0 Maturity Tier Assessment (M14)"}},
             "/api/reports/board": {"post": {"summary": "Generate Executive Board Compliance Summary Report (RPT-01, M12)"}},
             "/api/governance": {"get": {"summary": "Audit Trail Hash-Chain Verification, 14 Integrations, RACI & UAT Suite (M15)"}},
+            "/api/edp-governance": {"get": {"summary": "EDP Data Governance Controls, Councils, Domain Stewardship & Board Decisions"}},
+            "/api/edp-governance/controls": {"post": {"summary": "Create an EDP Governance Control (ISO/IEC 38505-1 / DAMA-DMBOK)"}},
+            "/api/edp-governance/councils": {"post": {"summary": "Create an EDP Governance Council Charter"}},
+            "/api/edp-governance/councils/{council_id}/update": {"post": {"summary": "Update an EDP Governance Council Charter"}},
+            "/api/edp-governance/domains/{domain_id}/update": {"post": {"summary": "Update EDP Domain Stewardship, Ownership & Attestation"}},
+            "/api/edp-governance/decisions": {"post": {"summary": "Record an EDP Governance Council Decision"}},
             "/api/uat/run": {"post": {"summary": "Execute Full 15-Scenario Automated UAT Verification Suite (UAT-01..UAT-15)"}},
             "/api/openapi.json": {"get": {"summary": "OpenAPI 3.1 Specification Document (NFR-15)"}},
         },

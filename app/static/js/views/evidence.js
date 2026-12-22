@@ -20,7 +20,7 @@ export async function renderEvidence(container) {
     </div>
 
     ${data.stale_count > 0 ? `
-      <div class="card" style="margin-bottom:18px;border-color:#FDE68A;background:#FFFBEB;">
+      <div class="card" style="margin-bottom:10px;border-color:#FDE68A;background:#FFFBEB;">
         <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
           <div style="color:#92400E;font-size:13px;">
             <strong>Stale Evidence Alert (FR-029):</strong> ${data.stale_count} evidence record(s) have exceeded their control freshness cycle and require re-collection before the next audit window.

@@ -30,7 +30,7 @@ export async function renderRisks(container) {
     </div>
 
     <!-- M11 Incidents & Live 72h Breach Clocks -->
-    <div class="card" style="margin-bottom:20px;">
+    <div class="card" style="margin-bottom:10px;">
       <div class="card-header">
         <div>
           <h2 class="card-title">Incidents &amp; Statutory Breach Notification Clocks (M11 · RPT-08)</h2>
@@ -39,7 +39,7 @@ export async function renderRisks(container) {
       </div>
       <div class="card-body stack-16">
         ${data.incidents.map((inc) => `
-          <div style="border:1px solid ${inc.personal_data_breach && inc.status !== "closed" ? "#FECACA" : "#E2E8F0"};border-radius:12px;padding:16px 18px;background:${inc.personal_data_breach && inc.status !== "closed" ? "#FFFBFB" : "#FFFFFF"};">
+          <div style="border:1px solid ${inc.personal_data_breach && inc.status !== "closed" ? "#FECACA" : "#E2E8F0"};border-radius:8px;padding:10px 12px;background:${inc.personal_data_breach && inc.status !== "closed" ? "#FFFBFB" : "#FFFFFF"};">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
               <div style="max-width:720px;">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">

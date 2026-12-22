@@ -1,7 +1,7 @@
 /** Centralized application state & Three Lines persona metadata. */
 
 export const state = {
-  route: "executive",
+  route: "home",
   role: "compliance",
   dashboardCache: null,
   selectedEdpArea: "A01",

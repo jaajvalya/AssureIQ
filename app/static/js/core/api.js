@@ -4,7 +4,7 @@ import { toast } from "../components/toast.js";
 
 async function request(method, url, body = null) {
   const headers = {
-    "X-AssureIQ-Role": state.role,
+    "X-Pramaan-Role": state.role,
   };
   if (body !== null) {
     headers["Content-Type"] = "application/json";

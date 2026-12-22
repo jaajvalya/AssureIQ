@@ -52,7 +52,7 @@ def run_control_test(
     )
     conn.execute(
         """INSERT INTO control_tests (id, control_id, test_type, tester, tested_at, result, summary, evidence_refs, sample_size, telemetry_source)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'AssureIQ CCM Engine')""",
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pramaan CCM Engine')""",
         (tst_id, control_id, test_type, persona["name"], now, result, summary, evd_id, int(payload.get("sample_size", 50))),
     )
     effectiveness = "effective" if result == "effective" else ("partially_effective" if result == "warning" else "deficient")

@@ -19,7 +19,7 @@ export async function renderExceptions(container) {
       </div>
     </div>
 
-    <div class="card" style="margin-bottom:18px;border-color:#BFDBFE;background:#EFF6FF;">
+    <div class="card" style="margin-bottom:10px;border-color:#BFDBFE;background:#EFF6FF;">
       <div class="card-body" style="font-size:12.5px;color:#1E3A8A;">
         <strong>Live Segregation of Duties Demo (UAT-12):</strong> Try switching the top-right persona to <strong>Priya Nair (1st Line Data Owner)</strong> and clicking <em>Approve</em> on <span class="mono">EXC-002</span> (which Priya requested). The backend actively blocks self-approval (<span class="mono">403 SOD_VIOLATION</span>) and records the attempt in the immutable audit log. Switch to <strong>Elena Vance (Executive / CDO)</strong> to approve high-risk exceptions per the Delegated Authority Matrix.
       </div>

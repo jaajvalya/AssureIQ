@@ -1,4 +1,4 @@
-"""Thin Runtime Entrypoint for AssureIQ EDP Compliance Platform.
+"""Thin Runtime Entrypoint for Pramaan EDP Compliance Platform.
 
 Usage:
     python3 -m app.server

@@ -3,8 +3,12 @@ import { esc } from "./formatters.js";
 import { state } from "./state.js";
 import { renderSidebar } from "../components/sidebar.js";
 
+import { renderHome } from "../views/home.js";
 import { renderExecutive } from "../views/executive.js";
 import { renderEdpAreas } from "../views/edp_areas.js";
+import { renderEdpGovernance } from "../views/edp_governance.js";
+import { renderConfiguration } from "../views/configuration.js";
+import { renderAdmin } from "../views/admin.js";
 import { renderObligations } from "../views/obligations.js";
 import { renderControls } from "../views/controls.js";
 import { renderPolicies } from "../views/policies.js";
@@ -17,8 +21,14 @@ import { renderAssurance } from "../views/assurance.js";
 import { renderGovernance } from "../views/governance.js";
 
 export const VIEW_MAP = {
+  home: renderHome,
   executive: renderExecutive,
   "edp-areas": renderEdpAreas,
+  "edp-governance": (main, nav) => renderEdpGovernance(main, nav, "controls"),
+  "gov-councils": (main, nav) => renderEdpGovernance(main, nav, "councils"),
+  "gov-domains": (main, nav) => renderEdpGovernance(main, nav, "domains"),
+  configuration: renderConfiguration,
+  admin: renderAdmin,
   obligations: renderObligations,
   controls: renderControls,
   policies: renderPolicies,
@@ -32,7 +42,7 @@ export const VIEW_MAP = {
 };
 
 export async function navigate(routeId) {
-  const id = VIEW_MAP[routeId] ? routeId : "executive";
+  const id = VIEW_MAP[routeId] ? routeId : "home";
   state.route = id;
   if (window.location.hash !== `#${id}`) {
     window.history.replaceState(null, "", `#${id}`);
@@ -40,7 +50,7 @@ export async function navigate(routeId) {
   renderSidebar(navigate);
   const main = document.getElementById("main-content");
   if (!main) return;
-  main.innerHTML = `<div style="padding:48px 0;text-align:center;color:#64748B;">Loading workspace…</div>`;
+  main.innerHTML = `<div style="padding:24px 0;text-align:center;color:#64748B;">Loading workspace…</div>`;
   try {
     await VIEW_MAP[id](main, navigate);
     renderSidebar(navigate);

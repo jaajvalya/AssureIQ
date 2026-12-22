@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 from app.api.router import Router
+from app.api.routes.admin_routes import register_admin_routes
 from app.api.routes.assurance_routes import register_assurance_routes
+from app.api.routes.config_routes import register_config_routes
 from app.api.routes.controls_routes import register_controls_routes
 from app.api.routes.dashboard_routes import register_dashboard_routes
 from app.api.routes.edp_areas_routes import register_edp_areas_routes
+from app.api.routes.edp_governance_routes import register_edp_governance_routes
 from app.api.routes.evidence_routes import register_evidence_routes
 from app.api.routes.exceptions_routes import register_exceptions_routes
 from app.api.routes.governance_routes import register_governance_routes
@@ -18,9 +21,11 @@ from app.api.routes.risks_routes import register_risks_routes
 
 
 def build_api_router() -> Router:
-    """Create and populate the complete AssureIQ REST API router."""
+    """Create and populate the complete Pramaan REST API router."""
     router = Router()
     register_dashboard_routes(router)
+    register_config_routes(router)
+    register_admin_routes(router)
     register_obligations_routes(router)
     register_controls_routes(router)
     register_policies_routes(router)
@@ -30,6 +35,7 @@ def build_api_router() -> Router:
     register_issues_routes(router)
     register_risks_routes(router)
     register_edp_areas_routes(router)
+    register_edp_governance_routes(router)
     register_assurance_routes(router)
     register_governance_routes(router)
     return router

@@ -8,6 +8,15 @@ from app.db.connection import get_conn
 
 # Ordered in reverse foreign-key dependency order for clean truncation/reset
 ALL_TABLES: tuple[str, ...] = (
+    "edp_governance_decisions",
+    "edp_governance_domains",
+    "edp_governance_councils",
+    "admin_user_groups",
+    "admin_users",
+    "admin_groups",
+    "admin_personas",
+    "admin_roles",
+    "compliance_framework_config",
     "board_reports",
     "integrations",
     "edp_area_elements",
@@ -103,6 +112,8 @@ CREATE TABLE IF NOT EXISTS controls (
     frequency TEXT NOT NULL,
     test_procedure TEXT NOT NULL,
     platform_area TEXT NOT NULL,
+    control_category TEXT NOT NULL DEFAULT 'compliance' CHECK (control_category IN ('governance', 'compliance')),
+    governance_pillar TEXT NOT NULL DEFAULT '',
     status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'review_required', 'pending_approval', 'draft', 'retired')),
     effectiveness TEXT NOT NULL DEFAULT 'effective' CHECK (effectiveness IN ('effective', 'partially_effective', 'deficient', 'not_tested')),
     version TEXT NOT NULL DEFAULT '1.0',
@@ -442,6 +453,148 @@ CREATE TABLE IF NOT EXISTS board_reports (
     posture_score REAL NOT NULL,
     summary_json TEXT NOT NULL
 );
+
+-- Enterprise Compliance Framework Configuration (Pillars A, B, C)
+CREATE TABLE IF NOT EXISTS compliance_framework_config (
+    id TEXT PRIMARY KEY,
+    pillar_code TEXT NOT NULL CHECK (pillar_code IN ('A', 'B', 'C')),
+    pillar_name TEXT NOT NULL,
+    domain_key TEXT NOT NULL,
+    domain_name TEXT NOT NULL,
+    item_code TEXT NOT NULL,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL,
+    enabled INTEGER NOT NULL DEFAULT 1,
+    enforcement_mode TEXT NOT NULL DEFAULT 'enforced' CHECK (enforcement_mode IN ('enforced', 'advisory', 'audit_only', 'disabled')),
+    scope TEXT NOT NULL DEFAULT 'Enterprise-Wide',
+    owner TEXT NOT NULL,
+    review_cadence TEXT NOT NULL DEFAULT 'Quarterly',
+    settings_json TEXT NOT NULL DEFAULT '{}',
+    linked_route TEXT NOT NULL DEFAULT 'obligations',
+    updated_by TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+-- Admin IAM: Roles, Personas, User Groups & Users
+CREATE TABLE IF NOT EXISTS admin_roles (
+    id TEXT PRIMARY KEY,
+    code TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    line_of_defense TEXT NOT NULL,
+    description TEXT NOT NULL,
+    readonly_management INTEGER NOT NULL DEFAULT 0,
+    can_approve_second_line INTEGER NOT NULL DEFAULT 0,
+    can_approve_high_risk_exception INTEGER NOT NULL DEFAULT 0,
+    can_write_auditor_findings INTEGER NOT NULL DEFAULT 0,
+    can_manage_admin INTEGER NOT NULL DEFAULT 0,
+    permissions_json TEXT NOT NULL DEFAULT '[]',
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS admin_personas (
+    id TEXT PRIMARY KEY,
+    key TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    title TEXT NOT NULL,
+    line_of_defense TEXT NOT NULL,
+    default_role_id TEXT REFERENCES admin_roles(id),
+    accent_color TEXT NOT NULL DEFAULT '#2563EB',
+    landing_route TEXT NOT NULL DEFAULT 'home',
+    description TEXT NOT NULL DEFAULT '',
+    is_system INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS admin_groups (
+    id TEXT PRIMARY KEY,
+    code TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL,
+    group_type TEXT NOT NULL DEFAULT 'Functional',
+    default_role_id TEXT REFERENCES admin_roles(id),
+    owner TEXT NOT NULL,
+    edp_scope TEXT NOT NULL DEFAULT 'All Areas (A01-A10)',
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS admin_users (
+    id TEXT PRIMARY KEY,
+    username TEXT NOT NULL UNIQUE,
+    full_name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    job_title TEXT NOT NULL,
+    department TEXT NOT NULL,
+    persona_id TEXT REFERENCES admin_personas(id),
+    role_id TEXT REFERENCES admin_roles(id),
+    mfa_enabled INTEGER NOT NULL DEFAULT 1,
+    sso_provider TEXT NOT NULL DEFAULT 'Okta SAML',
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'suspended', 'offboarded')),
+    last_login_at TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS admin_user_groups (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL REFERENCES admin_users(id) ON DELETE CASCADE,
+    group_id TEXT NOT NULL REFERENCES admin_groups(id) ON DELETE CASCADE,
+    added_by TEXT NOT NULL,
+    added_at TEXT NOT NULL,
+    UNIQUE(user_id, group_id)
+);
+
+-- EDP Data Governance: Councils, Domains & Board Decisions
+CREATE TABLE IF NOT EXISTS edp_governance_councils (
+    id TEXT PRIMARY KEY,
+    code TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    mandate TEXT NOT NULL,
+    chair TEXT NOT NULL,
+    cadence TEXT NOT NULL,
+    quorum_rule TEXT NOT NULL,
+    edp_scope TEXT NOT NULL,
+    members_json TEXT NOT NULL DEFAULT '[]',
+    last_session_at TEXT,
+    next_session_at TEXT,
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS edp_governance_domains (
+    id TEXT PRIMARY KEY,
+    domain_name TEXT NOT NULL UNIQUE,
+    executive_sponsor TEXT NOT NULL,
+    data_owner TEXT NOT NULL,
+    data_steward TEXT NOT NULL,
+    compliance_liaison TEXT NOT NULL,
+    edp_areas TEXT NOT NULL,
+    certification_status TEXT NOT NULL DEFAULT 'certified' CHECK (certification_status IN ('certified', 'provisional', 'at_risk')),
+    stewardship_sla_hours INTEGER NOT NULL DEFAULT 24,
+    data_products_count INTEGER NOT NULL DEFAULT 1,
+    last_attested_at TEXT,
+    notes TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS edp_governance_decisions (
+    id TEXT PRIMARY KEY,
+    council_id TEXT NOT NULL REFERENCES edp_governance_councils(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    decision_type TEXT NOT NULL,
+    edp_area TEXT NOT NULL,
+    owner TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'approved' CHECK (status IN ('approved', 'in_review', 'deferred')),
+    effective_date TEXT NOT NULL,
+    rationale TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 """
 
 
@@ -449,6 +602,15 @@ def init_db(db_path: Path | None = None) -> None:
     conn = get_conn(db_path)
     try:
         conn.executescript(SCHEMA_SQL)
+        cols = {row["name"] for row in conn.execute("PRAGMA table_info(controls)").fetchall()}
+        if "control_category" not in cols:
+            conn.execute(
+                "ALTER TABLE controls ADD COLUMN control_category TEXT NOT NULL DEFAULT 'compliance'"
+            )
+        if "governance_pillar" not in cols:
+            conn.execute(
+                "ALTER TABLE controls ADD COLUMN governance_pillar TEXT NOT NULL DEFAULT ''"
+            )
         conn.commit()
     finally:
         conn.close()

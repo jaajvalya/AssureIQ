@@ -1,4 +1,4 @@
-"""Enterprise Threaded HTTP Server & Static Asset Dispatcher for AssureIQ."""
+"""Enterprise Threaded HTTP Server & Static Asset Dispatcher for Pramaan."""
 
 from __future__ import annotations
 
@@ -17,10 +17,10 @@ from app.db.connection import get_db_path
 from app.seed import seed_database
 
 
-class AssureIQHandler(BaseHTTPRequestHandler):
+class PramaanHandler(BaseHTTPRequestHandler):
     """HTTP Request Handler delegating /api/* to Router and static files to SETTINGS.static_dir."""
 
-    server_version = "AssureIQ-Compliance-Platform/2.0"
+    server_version = "Pramaan-Compliance-Platform/2.0"
     api_router: Router = build_api_router()
     static_dir: Path = SETTINGS.static_dir
     quiet_logs: bool = SETTINGS.quiet_logs
@@ -30,7 +30,7 @@ class AssureIQHandler(BaseHTTPRequestHandler):
             super().log_message(format, *args)
 
     def _persona_key(self) -> str:
-        header_val = self.headers.get("X-AssureIQ-Role") or self.headers.get("X-AssureIQ-Persona") or "compliance"
+        header_val = self.headers.get("X-Pramaan-Role") or self.headers.get("X-Pramaan-Persona") or "compliance"
         return header_val.strip().lower()
 
     def _read_json_body(self) -> dict[str, Any]:
@@ -128,7 +128,7 @@ def create_server(
     bind_host = host if host is not None else settings.host
     bind_port = port if port is not None else settings.port
 
-    class ConfiguredHandler(AssureIQHandler):
+    class ConfiguredHandler(PramaanHandler):
         api_router = build_api_router()
         static_dir = settings.static_dir
         quiet_logs = settings.quiet_logs
@@ -142,7 +142,7 @@ def run_server(
     reseed: bool = False,
     quiet: bool = False,
 ) -> None:
-    """Start the AssureIQ Enterprise HTTP server and block until KeyboardInterrupt."""
+    """Start the Pramaan Enterprise HTTP server and block until KeyboardInterrupt."""
     settings = Settings(
         repo_root=SETTINGS.repo_root,
         data_dir=SETTINGS.data_dir,
@@ -153,10 +153,10 @@ def run_server(
         quiet_logs=quiet or SETTINGS.quiet_logs,
     )
     httpd = create_server(host=settings.host, port=settings.port, settings=settings, reseed=reseed)
-    print(f"AssureIQ EDP Compliance Platform running at http://{settings.host}:{settings.port}")
+    print(f"Pramaan EDP Compliance Platform running at http://{settings.host}:{settings.port}")
     print(f"SQLite Database: {get_db_path()}")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
-        print("\nShutting down AssureIQ server...")
+        print("\nShutting down Pramaan server...")
         httpd.server_close()

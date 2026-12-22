@@ -1,1 +1,1 @@
-"""HTTP API package for AssureIQ EDP Compliance Platform."""
+"""HTTP API package for Pramaan EDP Compliance Platform."""

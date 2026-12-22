@@ -22,7 +22,7 @@ export async function renderPolicies(container) {
       </div>
 
       <!-- Interactive Policy Simulator & Enforcement Workbench -->
-      <div class="card" style="margin-bottom:20px;">
+      <div class="card" style="margin-bottom:10px;">
         <div class="card-header">
           <div>
             <h2 class="card-title">Interactive Policy-as-Code Evaluator &amp; Dry-Run Simulator (FR-011..013)</h2>
@@ -31,7 +31,7 @@ export async function renderPolicies(container) {
           <span class="badge badge-blue">Inline Latency &lt; 10ms</span>
         </div>
         <div class="card-body">
-          <div class="form-grid" style="margin-bottom:14px;">
+          <div class="form-grid" style="margin-bottom:10px;">
             <div class="form-field">
               <label>Select Policy (M03)</label>
               <select class="select" id="sim-policy">
@@ -67,7 +67,7 @@ export async function renderPolicies(container) {
           </div>
 
           ${lastEval ? `
-            <div style="margin-top:16px;padding:14px 16px;border-radius:10px;border:1px solid #BFDBFE;background:#F8FAFC;">
+            <div style="margin-top:10px;padding:9px 12px;border-radius:8px;border:1px solid #BFDBFE;background:#F8FAFC;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
                 <div>
                   <span class="mono" style="font-weight:700;">${esc(lastEval.decision_id)}</span> ·
@@ -89,7 +89,7 @@ export async function renderPolicies(container) {
       </div>
 
       <!-- Machine-Readable Policy Library -->
-      <div class="grid-2" style="margin-bottom:20px;">
+      <div class="grid-2" style="margin-bottom:10px;">
         ${data.policies.map((p) => `
           <div class="card">
             <div class="card-header">
@@ -184,7 +184,7 @@ export async function renderPolicies(container) {
         if (p === "purpose_block") runEval({ policy_id: "POL-002", asset: "customer_profiles_curated", param: "unauthorized_marketing_ai", dry_run: false });
         if (p === "rag_block") runEval({ policy_id: "POL-004", asset: "unapproved_hr_export_tmp", param: "", dry_run: false });
         if (p === "dq_fail") runEval({ policy_id: "POL-003", asset: "bcbs_risk_agg_gold", dq_score: 94.2, criticality: "critical", dry_run: false });
-        if (p === "dlp_block") runEval({ policy_id: "POL-007", asset: "assure_assistant_gw", param: "Summarize account IBAN DE89370400440532013000", dry_run: false });
+        if (p === "dlp_block") runEval({ policy_id: "POL-007", asset: "pramaan_assistant_gw", param: "Summarize account IBAN DE89370400440532013000", dry_run: false });
       });
     });
 

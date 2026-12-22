@@ -57,10 +57,8 @@ def register_risks_routes(router: Router) -> None:
             {"personal_data_breach": bool(is_breach), "authority_deadline": deadline},
         )
         ctx.conn.commit()
-        return JsonResponse(
-            {"incident": row_to_dict(ctx.conn.execute("SELECT * FROM incidents WHERE id = ?", (inc_id,)).fetchone())},
-            status=201,
-        )
+        inc = row_to_dict(ctx.conn.execute("SELECT * FROM incidents WHERE id = ?", (inc_id,)).fetchone())
+        return JsonResponse({"id": inc_id, "authority_deadline": deadline, "incident": inc}, status=201)
 
     @router.post("/api/incidents/{id}/notify")
     def notify_incident(ctx: RequestContext) -> JsonResponse:
@@ -83,6 +81,5 @@ def register_risks_routes(router: Router) -> None:
             "incident", inc_id, None, {"target": target, "notified_at": now},
         )
         ctx.conn.commit()
-        return JsonResponse(
-            {"incident": row_to_dict(ctx.conn.execute("SELECT * FROM incidents WHERE id = ?", (inc_id,)).fetchone())}
-        )
+        inc = row_to_dict(ctx.conn.execute("SELECT * FROM incidents WHERE id = ?", (inc_id,)).fetchone())
+        return JsonResponse({"notified_at": now, "incident": inc})

@@ -72,10 +72,8 @@ def register_exceptions_routes(router: Router) -> None:
             None, {"scope": scope, "residual_risk": residual, "expiry": expiry},
         )
         ctx.conn.commit()
-        return JsonResponse(
-            {"exception": row_to_dict(ctx.conn.execute("SELECT * FROM exceptions WHERE id = ?", (ex_id,)).fetchone())},
-            status=201,
-        )
+        ex = row_to_dict(ctx.conn.execute("SELECT * FROM exceptions WHERE id = ?", (ex_id,)).fetchone())
+        return JsonResponse({"id": ex_id, "required_approver_role": required_role, "exception": ex}, status=201)
 
     @router.post("/api/exceptions/{id}/decision")
     def decide_exception(ctx: RequestContext) -> JsonResponse:

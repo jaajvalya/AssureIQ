@@ -22,7 +22,7 @@ class ComplianceTestCase(unittest.TestCase):
 
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
-        self.db_file = Path(self._tmp.name) / "test_assureiq.db"
+        self.db_file = Path(self._tmp.name) / "test_pramaan.db"
         set_db_path(self.db_file)
         seed_database(force=True)
         self.conn = get_conn()
@@ -66,7 +66,7 @@ class HttpApiTestCase(ComplianceTestCase):
         role: str = "compliance",
     ) -> tuple[int, dict[str, Any]]:
         data = json.dumps(body).encode("utf-8") if body is not None else None
-        headers = {"X-AssureIQ-Role": role}
+        headers = {"X-Pramaan-Role": role}
         if data is not None:
             headers["Content-Type"] = "application/json"
         req = Request(f"{self.base_url}{path}", data=data, headers=headers, method=method)
@@ -78,6 +78,6 @@ class HttpApiTestCase(ComplianceTestCase):
             return err.code, json.loads(raw) if raw else {}
 
     def request_raw(self, path: str, role: str = "compliance") -> tuple[int, bytes, str]:
-        req = Request(f"{self.base_url}{path}", headers={"X-AssureIQ-Role": role}, method="GET")
+        req = Request(f"{self.base_url}{path}", headers={"X-Pramaan-Role": role}, method="GET")
         with urlopen(req, timeout=5) as resp:
             return resp.status, resp.read(), resp.headers.get("Content-Type", "")

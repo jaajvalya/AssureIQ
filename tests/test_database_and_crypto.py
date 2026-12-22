@@ -15,7 +15,14 @@ from tests.base import ComplianceTestCase
 class TestDatabaseAndCrypto(ComplianceTestCase):
     def test_seed_populates_all_enterprise_entities(self) -> None:
         self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM obligations").fetchone()[0], 16)
-        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM controls").fetchone()[0], 17)
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM controls").fetchone()[0], 25)
+        self.assertEqual(
+            self.conn.execute("SELECT COUNT(*) FROM controls WHERE control_category = 'governance'").fetchone()[0],
+            8,
+        )
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM edp_governance_councils").fetchone()[0], 4)
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM edp_governance_domains").fetchone()[0], 6)
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM edp_governance_decisions").fetchone()[0], 5)
         self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM policies").fetchone()[0], 7)
         self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM edp_area_elements").fetchone()[0], 45)
         self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM maturity_assessments").fetchone()[0], 10)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start the AssureIQ Enterprise HTTP Server with CLI overrides.
+"""Start the Pramaan Enterprise HTTP Server with CLI overrides.
 
 Usage:
     python3 scripts/start_server.py --host 127.0.0.1 --port 8787
@@ -22,7 +22,7 @@ from app.db.connection import set_db_path
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Start the AssureIQ EDP Compliance Platform HTTP server.")
+    parser = argparse.ArgumentParser(description="Start the Pramaan EDP Compliance Platform HTTP server.")
     parser.add_argument("--host", default=SETTINGS.host, help=f"Bind host (default: {SETTINGS.host})")
     parser.add_argument("--port", type=int, default=SETTINGS.port, help=f"Bind port (default: {SETTINGS.port})")
     parser.add_argument("--db", type=Path, default=None, help="Override SQLite database path")

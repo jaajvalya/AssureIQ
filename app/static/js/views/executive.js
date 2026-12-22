@@ -35,7 +35,7 @@ export async function renderExecutive(container, navigate) {
     </div>
 
     ${activeBreach ? `
-      <div class="breach-banner" style="margin-bottom:20px;">
+      <div class="breach-banner" style="margin-bottom:10px;">
         <div>
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
             <span class="badge badge-rose">GDPR Art. 33 Statutory 72-Hour Breach Clock</span>
@@ -55,7 +55,7 @@ export async function renderExecutive(container, navigate) {
     ` : ""}
 
     <!-- Executive KPI Row -->
-    <div class="grid-4" style="margin-bottom:20px;">
+    <div class="grid-4" style="margin-bottom:10px;">
       <div class="kpi-card">
         <div class="kpi-top">
           <span class="kpi-label">Obligation Coverage (M01/M02)</span>
@@ -93,7 +93,7 @@ export async function renderExecutive(container, navigate) {
       </div>
     </div>
 
-    <div class="grid-12" style="margin-bottom:20px;">
+    <div class="grid-12" style="margin-bottom:10px;">
       <!-- Left: 10 EDP Areas Posture Matrix -->
       <div class="card span-8">
         <div class="card-header">
@@ -104,13 +104,13 @@ export async function renderExecutive(container, navigate) {
           <span class="badge badge-blue">45 Elements Monitored</span>
         </div>
         <div class="card-body">
-          <div style="display:flex;align-items:center;gap:24px;margin-bottom:18px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;flex-wrap:wrap;">
             ${renderPostureGauge(data.posture_score, "EDP Posture")}
             <div style="flex:1;min-width:240px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
               ${Object.entries(data.obligations_by_type).map(([type, stat]) => {
                 const pct = Math.round((stat.mapped / Math.max(1, stat.total)) * 100);
                 return `
-                  <div style="padding:10px 12px;border:1px solid #E2E8F0;border-radius:9px;background:#FAFBFD;">
+                  <div style="padding:7px 9px;border:1px solid #E2E8F0;border-radius:7px;background:#FAFBFD;">
                     <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;text-transform:capitalize;margin-bottom:6px;">
                       <span>${esc(type)}</span>
                       <span class="text-blue tnum">${stat.mapped}/${stat.total} (${pct}%)</span>
@@ -156,7 +156,7 @@ export async function renderExecutive(container, navigate) {
           <div class="card-body flush">
             <div style="divide-y:1px solid #EDF2F7;">
               ${data.recent_decisions.slice(0, 6).map((d) => `
-                <div style="padding:11px 16px;border-bottom:1px solid #EDF2F7;">
+                <div style="padding:8px 12px;border-bottom:1px solid #EDF2F7;">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                     <span class="mono" style="font-weight:600;color:#0F172A;">${esc(d.object_asset)}</span>
                     ${statusBadge(d.outcome)}
@@ -178,7 +178,7 @@ export async function renderExecutive(container, navigate) {
           </div>
           <div class="card-body flush">
             ${data.board_reports.slice(0, 4).map((r) => `
-              <div style="padding:11px 16px;border-bottom:1px solid #EDF2F7;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              <div style="padding:8px 12px;border-bottom:1px solid #EDF2F7;display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <div>
                   <div style="font-size:12.5px;font-weight:600;color:#0F172A;">${esc(r.title)}</div>
                   <div style="font-size:11px;color:#64748B;">${esc(r.generated_by)} · ${fmtDateTime(r.generated_at)}</div>
