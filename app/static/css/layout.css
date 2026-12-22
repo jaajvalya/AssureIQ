@@ -24,12 +24,21 @@
 
 .brand-header {
   height: var(--topbar-h);
-  padding: 0 12px;
+  padding: 3px 12px;
   display: flex;
   align-items: center;
-  gap: 8px;
   border-bottom: 1px solid var(--border-subtle);
   cursor: pointer;
+}
+
+.brand-logo {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  max-height: 44px;
+  height: auto;
+  object-fit: contain;
+  object-position: left center;
 }
 
 .brand-mark {
@@ -209,6 +218,27 @@
 
 .topbar-left { flex: 1; max-width: 440px; min-width: 200px; }
 .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+.partner-brand {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 10px;
+  margin-left: 2px;
+  border-left: 1px solid var(--border);
+  height: 30px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.14s ease;
+}
+.partner-brand:hover { opacity: 0.85; }
+
+.partner-logo {
+  display: block;
+  height: 30px;
+  width: auto;
+  max-width: 112px;
+  object-fit: contain;
+}
 
 .search-box { position: relative; display: flex; align-items: center; }
 
