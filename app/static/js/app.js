@@ -1,36 +1,27 @@
-/** Pramaan Main Application Bootstrap — Persona RBAC, Global Search, Audit Pack & Router. */
+/** Pramaan Main Application Bootstrap — Signed-in User, Global Search, Audit Pack & Router. */
 import { apiGet } from "./core/api.js";
 import { navigate } from "./core/router.js";
-import { ROLE_META, state } from "./core/state.js";
+import { state } from "./core/state.js";
+import { initAccountMenu } from "./components/account_menu.js";
 import { initGlobalSearch } from "./components/search.js";
 import { toast } from "./components/toast.js";
 
-function syncPersonaUI() {
-  const meta = ROLE_META[state.role] || ROLE_META.compliance;
-  const dot = document.getElementById("persona-dot");
-  if (dot) dot.style.background = meta.color;
-  const banner = document.getElementById("readonly-banner");
-  if (banner) banner.classList.toggle("hidden", !meta.readonly);
-}
-
 async function bootstrap() {
-  const personaSelect = document.getElementById("persona-select");
-  if (personaSelect) {
-    personaSelect.value = state.role;
-    personaSelect.addEventListener("change", () => {
-      state.role = personaSelect.value;
-      syncPersonaUI();
-      toast(`Switched active persona to ${ROLE_META[state.role].label}`, "info");
-      navigate(state.route);
-    });
+  // Redirects to the sign-in page when nobody is signed in.
+  ({ user: state.user } = await apiGet("/api/auth/me"));
+  if (state.user.must_change_password) {
+    window.location.replace("/login.html");
+    return;
   }
+  initAccountMenu();
+  document.getElementById("readonly-banner")?.classList.toggle("hidden", !state.user.readonly_management);
+  document.getElementById("app-shell").classList.remove("hidden");
 
   document.getElementById("btn-export-pack")?.addEventListener("click", () => {
     window.location.href = "/api/assurance/audit-pack?format=zip&period=2026-Q4";
     toast("Generating & downloading RPT-15 Audit Pack ZIP…", "success");
   });
 
-  syncPersonaUI();
   initGlobalSearch(navigate);
 
   // Preload dashboard KPIs for sidebar badges
@@ -50,5 +41,10 @@ async function bootstrap() {
   const initial = (window.location.hash || "#home").replace("#", "");
   navigate(initial);
 }
+
+// Browsers can restore a page from memory after sign-out; reload so the session is checked again.
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) window.location.reload();
+});
 
 bootstrap();

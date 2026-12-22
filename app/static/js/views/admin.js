@@ -231,7 +231,7 @@ export async function renderAdmin(container, navigate) {
               <tr>
                 <td>
                   <span class="cell-title">${esc(u.full_name)}</span>
-                  <span class="cell-sub mono">${esc(u.email)}</span>
+                  <span class="cell-sub mono">${esc(u.username)} · ${esc(u.email)}</span>
                   <span class="cell-sub">${esc(u.job_title)} · ${esc(u.department)}</span>
                 </td>
                 <td>
@@ -258,6 +258,7 @@ export async function renderAdmin(container, navigate) {
                 <td>
                   ${statusBadge(u.status)}
                   <span class="cell-sub">${u.last_login_at ? fmtDateTime(u.last_login_at) : "Never logged in"}</span>
+                  ${u.has_password ? "" : `<span class="badge badge-slate" style="margin-top:3px;">No password set</span>`}
                 </td>
                 <td><button class="btn btn-secondary btn-xs" data-edit-user="${esc(u.id)}">Edit</button></td>
               </tr>
@@ -650,6 +651,10 @@ export async function renderAdmin(container, navigate) {
               <option value="false" ${existing?.mfa_enabled === false ? "selected" : ""}>MFA Exempt (Not Recommended)</option>
             </select>
           </div>
+          <div class="form-field full">
+            <label for="au-password">${existing?.has_password ? "Reset Password (leave blank to keep the current one)" : "Temporary Password (needed before this user can sign in)"}</label>
+            <input class="input" id="au-password" type="password" autocomplete="new-password" maxlength="128" placeholder="At least 10 characters; the user must replace it at first sign-in" />
+          </div>
           ${isEdit ? `
             <div class="form-field full">
               <label>Account Status</label>
@@ -693,6 +698,8 @@ export async function renderAdmin(container, navigate) {
             mfa_enabled: document.getElementById("au-mfa").value === "true",
             group_ids,
           };
+          const password = document.getElementById("au-password").value;
+          if (password) payload.password = password;
           if (isEdit) {
             payload.status = document.getElementById("au-status").value;
             await apiPost(`/api/admin/users/${existing.id}/update`, payload);

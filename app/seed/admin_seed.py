@@ -25,6 +25,31 @@ ALL_PERMISSIONS: list[str] = [
 ]
 
 
+PLATFORM_ADMIN_USERNAME = "pramaan"
+
+
+def ensure_platform_admin(conn: sqlite3.Connection, now: str) -> None:
+    """Create the platform admin account if it is missing. Its password is set separately, never in code."""
+    conn.execute(
+        """INSERT OR IGNORE INTO admin_personas (
+               id, key, name, title, line_of_defense, default_role_id, accent_color,
+               landing_route, description, is_system, status, created_at, updated_at
+           ) VALUES ('PER-006', 'platform_admin', 'Platform Administrator', 'Platform Administrator',
+                     'Platform Admin', 'ROL-006', '#1E3A8A', 'admin',
+                     'Manages users, roles and access for this platform.', 1, 'active', ?, ?)""",
+        (now, now),
+    )
+    conn.execute(
+        """INSERT OR IGNORE INTO admin_users (
+               id, username, full_name, email, job_title, department, persona_id, role_id,
+               mfa_enabled, sso_provider, status, last_login_at, created_at, updated_at
+           ) SELECT 'USR-ADMIN', ?, 'Pramaan Administrator', 'pramaan@pramaan.io', 'Platform Administrator',
+                    'Platform', id, 'ROL-006', 0, 'Local', 'active', NULL, ?, ?
+             FROM admin_personas WHERE key = 'platform_admin'""",
+        (PLATFORM_ADMIN_USERNAME, now, now),
+    )
+
+
 def seed_admin_iam(conn: sqlite3.Connection, now: str) -> None:
     """Populate default Three Lines Roles, Personas, User Groups, and Users if empty."""
     existing = conn.execute("SELECT COUNT(*) AS c FROM admin_roles").fetchone()["c"]

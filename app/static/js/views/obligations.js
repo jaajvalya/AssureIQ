@@ -267,7 +267,7 @@ export async function renderObligations(container) {
           document.getElementById("csv-run").onclick = async () => {
             const res = await apiPost("/api/obligations/bulk-import", { csv: document.getElementById("csv-input").value });
             closeModal();
-            toast(`Bulk import completed: ${res.created.length} created, ${res.rejected.length} rejected.`, res.rejected.length ? "warning" : "success");
+            toast(`Bulk import completed: ${res.created.length} created, ${res.rejected.length} rejected.${res.rejected.length ? ` Row ${res.rejected[0].row}: ${res.rejected[0].reason}` : ""}`, res.rejected.length ? "warning" : "success");
             loadAndDraw();
           };
         },

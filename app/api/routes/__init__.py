@@ -1,10 +1,11 @@
-"""Route Registry — Wires all 12 domain route modules into the enterprise HTTP Router."""
+"""Route Registry — Wires every domain route module into the enterprise HTTP Router."""
 
 from __future__ import annotations
 
 from app.api.router import Router
 from app.api.routes.admin_routes import register_admin_routes
 from app.api.routes.assurance_routes import register_assurance_routes
+from app.api.routes.auth_routes import register_auth_routes
 from app.api.routes.config_routes import register_config_routes
 from app.api.routes.controls_routes import register_controls_routes
 from app.api.routes.dashboard_routes import register_dashboard_routes
@@ -23,6 +24,7 @@ from app.api.routes.risks_routes import register_risks_routes
 def build_api_router() -> Router:
     """Create and populate the complete Pramaan REST API router."""
     router = Router()
+    register_auth_routes(router)
     register_dashboard_routes(router)
     register_config_routes(router)
     register_admin_routes(router)

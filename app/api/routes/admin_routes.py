@@ -10,10 +10,11 @@ from typing import Any
 from app.api.router import JsonResponse, RequestContext, Router
 from app.core.crypto import new_id, utc_now_iso
 from app.core.errors import NotFoundError, ValidationError
-from app.core.rbac import require_management_write
+from app.core.rbac import require_admin, require_admin_write
 from app.db.audit_log import append_audit_log
 from app.db.connection import row_to_dict, rows_to_list
 from app.seed.admin_seed import ALL_PERMISSIONS, seed_admin_iam
+from app.services.auth_service import ensure_admin_remains, set_password
 
 
 def _slug(val: str) -> str:
@@ -29,6 +30,7 @@ def _build_admin_payload(conn: sqlite3.Connection) -> dict[str, Any]:
     groups_raw = rows_to_list(conn.execute("SELECT * FROM admin_groups ORDER BY id ASC").fetchall())
     users_raw = rows_to_list(conn.execute("SELECT * FROM admin_users ORDER BY id ASC").fetchall())
     memberships = rows_to_list(conn.execute("SELECT * FROM admin_user_groups").fetchall())
+    users_with_password = {r["user_id"] for r in conn.execute("SELECT user_id FROM auth_credentials").fetchall()}
 
     role_by_id = {r["id"]: r for r in roles_raw}
     persona_by_id = {p["id"]: p for p in personas_raw}
@@ -102,6 +104,7 @@ def _build_admin_payload(conn: sqlite3.Connection) -> dict[str, Any]:
         item["group_ids"] = g_ids
         item["group_names"] = [group_by_id[gid]["name"] for gid in g_ids if gid in group_by_id]
         item["mfa_enabled"] = bool(item["mfa_enabled"])
+        item["has_password"] = item["id"] in users_with_password
         users.append(item)
 
     active_users = [u for u in users if u["status"] == "active"]
@@ -132,12 +135,13 @@ def _build_admin_payload(conn: sqlite3.Connection) -> dict[str, Any]:
 def register_admin_routes(router: Router) -> None:
     @router.get("/api/admin")
     def get_admin_directory(ctx: RequestContext) -> JsonResponse:
+        require_admin(ctx.persona)
         return JsonResponse(_build_admin_payload(ctx.conn))
 
     # --- 1. Persona ---
     @router.post("/api/admin/personas")
     def create_persona(ctx: RequestContext) -> JsonResponse:
-        require_management_write(ctx.persona, ctx.conn, "CREATE_PERSONA", "PER")
+        require_admin_write(ctx.persona, ctx.conn, "CREATE_PERSONA", "PER")
         b = ctx.body
         name = (b.get("name") or "").strip()
         title = (b.get("title") or "").strip()
@@ -181,7 +185,7 @@ def register_admin_routes(router: Router) -> None:
     @router.post("/api/admin/personas/{persona_id}/update")
     def update_persona(ctx: RequestContext) -> JsonResponse:
         persona_id = ctx.params["persona_id"]
-        require_management_write(ctx.persona, ctx.conn, "UPDATE_PERSONA", persona_id)
+        require_admin_write(ctx.persona, ctx.conn, "UPDATE_PERSONA", persona_id)
         existing = row_to_dict(ctx.conn.execute("SELECT * FROM admin_personas WHERE id = ?", (persona_id,)).fetchone())
         if not existing:
             raise NotFoundError(f"Persona '{persona_id}' not found")
@@ -210,6 +214,7 @@ def register_admin_routes(router: Router) -> None:
                 persona_id,
             ),
         )
+        ensure_admin_remains(ctx.conn)
         append_audit_log(
             ctx.conn, ctx.persona["name"], ctx.persona["role"], "ADMIN_PERSONA_UPDATED",
             "persona", persona_id, {"status": existing["status"]}, {"status": status, "name": b.get("name") or existing["name"]},
@@ -221,7 +226,7 @@ def register_admin_routes(router: Router) -> None:
     # --- 2. User Group ---
     @router.post("/api/admin/groups")
     def create_group(ctx: RequestContext) -> JsonResponse:
-        require_management_write(ctx.persona, ctx.conn, "CREATE_USER_GROUP", "GRP")
+        require_admin_write(ctx.persona, ctx.conn, "CREATE_USER_GROUP", "GRP")
         b = ctx.body
         name = (b.get("name") or "").strip()
         if not name:
@@ -268,7 +273,7 @@ def register_admin_routes(router: Router) -> None:
     @router.post("/api/admin/groups/{group_id}/update")
     def update_group(ctx: RequestContext) -> JsonResponse:
         group_id = ctx.params["group_id"]
-        require_management_write(ctx.persona, ctx.conn, "UPDATE_USER_GROUP", group_id)
+        require_admin_write(ctx.persona, ctx.conn, "UPDATE_USER_GROUP", group_id)
         existing = row_to_dict(ctx.conn.execute("SELECT * FROM admin_groups WHERE id = ?", (group_id,)).fetchone())
         if not existing:
             raise NotFoundError(f"User group '{group_id}' not found")
@@ -315,7 +320,7 @@ def register_admin_routes(router: Router) -> None:
     # --- 3. Users ---
     @router.post("/api/admin/users")
     def create_user(ctx: RequestContext) -> JsonResponse:
-        require_management_write(ctx.persona, ctx.conn, "CREATE_USER", "USR")
+        require_admin_write(ctx.persona, ctx.conn, "CREATE_USER", "USR")
         b = ctx.body
         full_name = (b.get("full_name") or "").strip()
         email = (b.get("email") or "").strip().lower()
@@ -355,9 +360,14 @@ def register_admin_routes(router: Router) -> None:
                 "INSERT OR IGNORE INTO admin_user_groups (user_id, group_id, added_by, added_at) VALUES (?, ?, ?, ?)",
                 (uid, gid, ctx.persona["name"], now),
             )
+        if b.get("password"):
+            set_password(ctx.conn, uid, b["password"], must_change=True)
         append_audit_log(
-            ctx.conn, ctx.persona["name"], ctx.persona["role"], "ADMIN_USER_PROVISIONED",
-            "user", uid, None, {"email": email, "role_id": b.get("role_id"), "persona_id": b.get("persona_id")},
+            ctx.conn, ctx.persona["name"], ctx.persona["role"], "ADMIN_USER_PROVISIONED", "user", uid, None,
+            {
+                "email": email, "role_id": b.get("role_id"), "persona_id": b.get("persona_id"),
+                "password_set": bool(b.get("password")),
+            },
         )
         ctx.conn.commit()
         created = row_to_dict(ctx.conn.execute("SELECT * FROM admin_users WHERE id = ?", (uid,)).fetchone())
@@ -366,7 +376,7 @@ def register_admin_routes(router: Router) -> None:
     @router.post("/api/admin/users/{user_id}/update")
     def update_user(ctx: RequestContext) -> JsonResponse:
         user_id = ctx.params["user_id"]
-        require_management_write(ctx.persona, ctx.conn, "UPDATE_USER", user_id)
+        require_admin_write(ctx.persona, ctx.conn, "UPDATE_USER", user_id)
         existing = row_to_dict(ctx.conn.execute("SELECT * FROM admin_users WHERE id = ?", (user_id,)).fetchone())
         if not existing:
             raise NotFoundError(f"User '{user_id}' not found")
@@ -402,11 +412,18 @@ def register_admin_routes(router: Router) -> None:
                     "INSERT OR IGNORE INTO admin_user_groups (user_id, group_id, added_by, added_at) VALUES (?, ?, ?, ?)",
                     (user_id, gid, ctx.persona["name"], now),
                 )
+        if b.get("password"):
+            if user_id == ctx.persona["user_id"]:
+                raise ValidationError("Use Change password in the top-right menu to change your own password")
+            set_password(ctx.conn, user_id, b["password"], must_change=True)
+        if status != "active":
+            ctx.conn.execute("DELETE FROM auth_sessions WHERE user_id = ?", (user_id,))
+        ensure_admin_remains(ctx.conn)
         append_audit_log(
             ctx.conn, ctx.persona["name"], ctx.persona["role"], "ADMIN_USER_UPDATED",
             "user", user_id,
             {"role_id": existing["role_id"], "status": existing["status"]},
-            {"role_id": b.get("role_id", existing["role_id"]), "status": status},
+            {"role_id": b.get("role_id", existing["role_id"]), "status": status, "password_reset": bool(b.get("password"))},
         )
         ctx.conn.commit()
         updated = row_to_dict(ctx.conn.execute("SELECT * FROM admin_users WHERE id = ?", (user_id,)).fetchone())
@@ -415,7 +432,7 @@ def register_admin_routes(router: Router) -> None:
     # --- 4. Role ---
     @router.post("/api/admin/roles")
     def create_role(ctx: RequestContext) -> JsonResponse:
-        require_management_write(ctx.persona, ctx.conn, "CREATE_ROLE", "ROL")
+        require_admin_write(ctx.persona, ctx.conn, "CREATE_ROLE", "ROL")
         b = ctx.body
         name = (b.get("name") or "").strip()
         if not name:
@@ -463,7 +480,7 @@ def register_admin_routes(router: Router) -> None:
     @router.post("/api/admin/roles/{role_id}/update")
     def update_role(ctx: RequestContext) -> JsonResponse:
         role_id = ctx.params["role_id"]
-        require_management_write(ctx.persona, ctx.conn, "UPDATE_ROLE", role_id)
+        require_admin_write(ctx.persona, ctx.conn, "UPDATE_ROLE", role_id)
         existing = row_to_dict(ctx.conn.execute("SELECT * FROM admin_roles WHERE id = ?", (role_id,)).fetchone())
         if not existing:
             raise NotFoundError(f"Role '{role_id}' not found")
@@ -497,6 +514,7 @@ def register_admin_routes(router: Router) -> None:
                 role_id,
             ),
         )
+        ensure_admin_remains(ctx.conn)
         append_audit_log(
             ctx.conn, ctx.persona["name"], ctx.persona["role"], "ADMIN_ROLE_UPDATED",
             "role", role_id,

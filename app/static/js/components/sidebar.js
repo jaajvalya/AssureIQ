@@ -117,9 +117,11 @@ export function renderSidebar(onNavigate) {
         </div>
       `;
     }).join("")}
-    <div class="nav-bottom-group">
-      ${NAV_PLATFORM.map(renderItem).join("")}
-    </div>
+    ${state.user?.can_manage_admin ? `
+      <div class="nav-bottom-group">
+        ${NAV_PLATFORM.map(renderItem).join("")}
+      </div>
+    ` : ""}
   `;
 
   nav.querySelectorAll("[data-route]").forEach((btn) => {

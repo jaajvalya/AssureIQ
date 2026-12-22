@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pramaan</title>
+  <link rel="icon" type="image/png" href="/img/pramaan-favicon.png" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/login.css" />
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <img class="login-logo" src="/img/pramaan-logo.png" alt="Pramaan — Data governance, risk, compliance and audit" />
+
+    <form id="login-form" method="post" action="/login.html" novalidate>
+      <h1 class="login-title">Sign in</h1>
+      <p class="login-error hidden" id="login-error" role="alert"></p>
+      <div class="login-field">
+        <label for="login-username">Username or email</label>
+        <input class="input" id="login-username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" required autofocus />
+      </div>
+      <div class="login-field">
+        <label for="login-password">Password</label>
+        <div class="login-password-wrap">
+          <input class="input" id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" required />
+          <button class="login-reveal" id="login-reveal" type="button" aria-controls="login-password" aria-pressed="false">Show</button>
+        </div>
+      </div>
+      <button class="btn btn-primary login-submit" type="submit">Sign in</button>
+      <p class="login-help">Forgot your password? Ask your Pramaan administrator to reset it.</p>
+    </form>
+
+    <form id="change-form" class="hidden" method="post" action="/login.html" novalidate>
+      <h1 class="login-title">Choose a new password</h1>
+      <p class="login-help">Your current password is temporary. Choose your own to continue. It must be at least 10 characters long.</p>
+      <p class="login-error hidden" id="change-error" role="alert"></p>
+      <div class="login-field">
+        <label for="change-current">Temporary password</label>
+        <input class="input" id="change-current" type="password" autocomplete="current-password" maxlength="128" required />
+      </div>
+      <div class="login-field">
+        <label for="change-new">New password</label>
+        <input class="input" id="change-new" type="password" autocomplete="new-password" minlength="10" maxlength="128" required />
+      </div>
+      <div class="login-field">
+        <label for="change-repeat">Repeat new password</label>
+        <input class="input" id="change-repeat" type="password" autocomplete="new-password" minlength="10" maxlength="128" required />
+      </div>
+      <button class="btn btn-primary login-submit" type="submit">Save and continue</button>
+    </form>
+  </main>
+
+  <footer class="login-footer">
+    <img src="/img/acl-digital-logo.png" alt="ACL Digital — an ALTEN group company" />
+  </footer>
+
+  <script type="module" src="/js/login.js"></script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 /** EDP Data Governance — Governance Controls, Councils, Domain Stewardship & Board Decisions. */
 import { apiGet, apiPost } from "../core/api.js";
 import { esc, fmtDate, fmtDateTime, statusBadge } from "../core/formatters.js";
+import { openControlTestModal } from "../components/control_test_modal.js";
 import { closeModal, openModal } from "../components/modal.js";
 import { toast } from "../components/toast.js";
 
@@ -710,18 +711,9 @@ export async function renderEdpGovernance(container, onNavigate, initialTab = "c
       });
     });
     container.querySelectorAll("[data-test-ctl]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const cid = btn.dataset.testCtl;
-        try {
-          await apiPost(`/api/controls/${cid}/run-test`, {
-            result: "pass",
-            notes: "EDP Governance Control verification passed during governance review.",
-          });
-          toast(`Control test recorded for ${cid} (Pass).`, "success");
-          await reload();
-        } catch (err) {
-          toast(err.message, "error");
-        }
+      btn.addEventListener("click", () => {
+        const control = data.governance_controls.find((c) => c.id === btn.dataset.testCtl);
+        if (control) openControlTestModal({ controls: [control], testType: "separate", onDone: reload });
       });
     });
 

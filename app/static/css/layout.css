@@ -386,37 +386,51 @@
 }
 .search-result-item:hover { background: var(--blue-50); }
 
-.persona-control { display: flex; align-items: center; gap: 6px; }
-.persona-label { font-size: 11px; font-weight: 500; color: var(--ink-500); }
-
-.persona-select-wrap {
+.account-menu { position: relative; }
+.account-menu summary {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  height: 30px;
+  padding: 0 10px;
   background: #FFFFFF;
   border: 1px solid var(--border);
   border-radius: 7px;
-  padding: 0 8px;
-  height: 30px;
-}
-
-.persona-select-wrap:focus-within {
-  border-color: var(--blue-500);
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.10);
-}
-
-.persona-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue-600); }
-
-.persona-select-wrap select {
-  border: none;
-  background: transparent;
-  font-family: inherit;
   font-size: 12px;
-  font-weight: 500;
-  color: var(--ink-900);
   cursor: pointer;
-  outline: none;
+  list-style: none;
 }
+.account-menu summary::-webkit-details-marker { display: none; }
+.account-menu summary:hover { background: var(--bg-hover); }
+.account-menu summary:focus-visible { outline: 2px solid var(--blue-500); outline-offset: 1px; }
+.persona-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue-600); }
+.account-name { font-weight: 600; color: var(--ink-900); }
+.account-role { color: var(--ink-500); }
+
+.account-panel {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  min-width: 170px;
+  padding: 5px;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+.account-panel button {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-900);
+  font: 500 12.5px var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.account-panel button:hover, .account-panel button:focus-visible { background: var(--blue-50); outline: none; }
 
 .readonly-banner {
   background: var(--blue-50);
@@ -495,7 +509,7 @@
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .area-pill-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .span-8, .span-7, .span-5, .span-4, .span-6 { grid-column: span 12; }
-  .persona-label { display: none; }
+  .account-role { display: none; }
 }
 
 @media (max-width: 860px) {

@@ -18,7 +18,15 @@ def build_openapi_spec() -> dict[str, Any]:
             ),
         },
         "servers": [{"url": "http://127.0.0.1:8787", "description": "Local Enterprise Runtime"}],
+        "components": {
+            "securitySchemes": {"session": {"type": "apiKey", "in": "cookie", "name": "pramaan_session"}},
+        },
+        "security": [{"session": []}],
         "paths": {
+            "/api/auth/login": {"post": {"summary": "Sign In with a Username or Email and Password", "security": []}},
+            "/api/auth/logout": {"post": {"summary": "Sign Out and End the Session", "security": []}},
+            "/api/auth/me": {"get": {"summary": "Signed-In User, Persona & Capabilities"}},
+            "/api/auth/change-password": {"post": {"summary": "Change Your Own Password"}},
             "/api/dashboard": {"get": {"summary": "Executive Compliance Posture, Trends, Risks & Area Health (M12, RPT-01..15)"}},
             "/api/compliance-config": {
                 "get": {"summary": "Enterprise Compliance Framework Configuration (Pillars A, B, C — 12 Domains)"},

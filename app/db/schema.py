@@ -8,6 +8,9 @@ from app.db.connection import get_conn
 
 # Ordered in reverse foreign-key dependency order for clean truncation/reset
 ALL_TABLES: tuple[str, ...] = (
+    "auth_login_attempts",
+    "auth_sessions",
+    "auth_credentials",
     "edp_governance_decisions",
     "edp_governance_domains",
     "edp_governance_councils",
@@ -547,6 +550,27 @@ CREATE TABLE IF NOT EXISTS admin_user_groups (
     added_by TEXT NOT NULL,
     added_at TEXT NOT NULL,
     UNIQUE(user_id, group_id)
+);
+
+-- Sign-in: password hashes, sessions (token hashes only) & failed-attempt counters
+CREATE TABLE IF NOT EXISTS auth_credentials (
+    user_id TEXT PRIMARY KEY REFERENCES admin_users(id) ON DELETE CASCADE,
+    password_hash TEXT NOT NULL,
+    must_change_password INTEGER NOT NULL DEFAULT 0,
+    password_changed_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS auth_sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES admin_users(id) ON DELETE CASCADE,
+    created_at INTEGER NOT NULL,
+    last_seen_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS auth_login_attempts (
+    login_key TEXT PRIMARY KEY,
+    failed_count INTEGER NOT NULL,
+    last_attempt_at INTEGER NOT NULL
 );
 
 -- EDP Data Governance: Councils, Domains & Board Decisions

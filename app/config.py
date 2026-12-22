@@ -18,6 +18,8 @@ class Settings:
     quiet_logs: bool
     ai_deployer_min_retention_days: int = 180
     gdpr_breach_clock_hours: int = 72
+    allowed_hosts: tuple[str, ...] = ()
+    cookie_secure: bool = False
 
 
 def load_settings() -> Settings:
@@ -33,6 +35,12 @@ def load_settings() -> Settings:
         host=os.environ.get("PRAMAAN_HOST", "127.0.0.1"),
         port=int(os.environ.get("PORT", os.environ.get("PRAMAAN_PORT", "8787"))),
         quiet_logs=os.environ.get("PRAMAAN_QUIET", "0") == "1",
+        # Set to 1 when served over HTTPS, so browsers never send the session cookie unencrypted.
+        cookie_secure=os.environ.get("PRAMAAN_COOKIE_SECURE", "0") == "1",
+        # Extra DNS names this server is reached by; localhost and IP addresses always work.
+        allowed_hosts=tuple(
+            h.strip().lower() for h in os.environ.get("PRAMAAN_ALLOWED_HOSTS", "").split(",") if h.strip()
+        ),
     )
 
 
