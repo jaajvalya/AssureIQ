@@ -42,7 +42,7 @@ NUMBER_FIELDS: dict[str, tuple[float, float]] = {
 BOOLEAN_FIELDS = frozenset({
     "ai_context_approved", "attest_now", "breaking_change", "can_approve_high_risk_exception",
     "can_approve_second_line", "can_manage_admin", "can_write_auditor_findings", "create_gap_issue",
-    "dry_run", "enabled", "generate_gap_plan", "mfa_enabled", "personal_data_breach",
+    "dry_run", "enabled", "favourite", "generate_gap_plan", "mfa_enabled", "personal_data_breach",
     "readonly_management", "retest_passed",
 })
 

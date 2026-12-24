@@ -1,4 +1,4 @@
-"""Sign-in, sign-out, current user & password change routes."""
+"""Sign-in, sign-out, current user, favourites & password change routes."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from app.api.router import JsonResponse, RequestContext, Router
 from app.config import SETTINGS
 from app.core.errors import ValidationError
 from app.services.auth_service import SESSION_MAX_SECONDS, change_own_password, sign_in, sign_out
+from app.services.favourites_service import list_favourites, set_favourite
 from app.services.workspace_service import get_workspace
 
 SESSION_COOKIE = "pramaan_session"
@@ -47,8 +48,16 @@ def register_auth_routes(router: Router) -> None:
         workspace = get_workspace(ctx.conn)
         return JsonResponse({
             **_user_payload(ctx.persona),
+            "favourites": list_favourites(ctx.conn, ctx.persona),
             "workspace": {"name": workspace["name"], "sample_data": workspace["sample_data"]},
         })
+
+    @router.post("/api/auth/favourites")
+    def update_favourite(ctx: RequestContext) -> JsonResponse:
+        favourite = ctx.body.get("favourite")
+        if not isinstance(favourite, bool):
+            raise ValidationError("favourite must be true or false")
+        return JsonResponse({"favourites": set_favourite(ctx.conn, ctx.persona, ctx.body.get("page") or "", favourite)})
 
     @router.post("/api/auth/change-password", access="password_change")
     def change_password(ctx: RequestContext) -> JsonResponse:

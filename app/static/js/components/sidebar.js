@@ -1,6 +1,7 @@
 /** Sidebar navigation component with top-level GRCA menus (Governance, Compliance, Risk, Audit) and live KPI badges. */
 import { esc } from "../core/formatters.js";
 import { state } from "../core/state.js";
+import { starButton } from "./favourites.js";
 import { ICONS } from "./icons.js";
 
 const CHEVRON_SVG = `<svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
@@ -160,6 +161,8 @@ export function renderSidebar(onNavigate) {
     </button>
   `;
 
+  const renderPage = (it) => `<div class="nav-row">${renderItem(it)}${starButton(it)}</div>`;
+
   const renderBranch = (key, className, heading, children) => `
     <li class="${className} ${collapsed.has(key) ? "collapsed" : ""}">
       <button class="${className}-toggle" type="button" data-toggle-branch="${esc(key)}" aria-expanded="${!collapsed.has(key)}">
@@ -172,7 +175,7 @@ export function renderSidebar(onNavigate) {
 
   const renderSection = (g, section) => renderBranch(
     branchKey(g, section), "nav-section", `<span>${esc(section.label)}</span>`,
-    section.items.map((it) => `<li>${renderItem(it)}</li>`).join(""),
+    section.items.map((it) => `<li>${renderPage(it)}</li>`).join(""),
   );
 
   const renderGroup = (g) => renderBranch(
@@ -180,14 +183,23 @@ export function renderSidebar(onNavigate) {
     g.sections.map((section) => renderSection(g, section)).join(""),
   );
 
+  const pages = [...NAV_GROUPS.flatMap(pagesIn), ...NAV_PLATFORM];
+  const favourites = state.favourites.map((id) => pages.find((it) => it.id === id)).filter(Boolean);
+  const favouritesBranch = renderBranch(
+    "favourites", "nav-group", `<span class="nav-group-icon">${ICONS.star}</span><span>Favourites</span>`,
+    favourites.map((it) => `<li>${renderPage(it)}</li>`).join("")
+      || `<li class="nav-hint">Select the star on a page to keep it here.</li>`,
+  );
+
   nav.innerHTML = `
     <div class="nav-top-group">
       ${NAV_TOP.map(renderItem).join("")}
+      <ul class="nav-groups nav-favourites">${favouritesBranch}</ul>
     </div>
     <ul class="nav-groups">${NAV_GROUPS.map(renderGroup).join("")}</ul>
     ${state.user?.can_manage_admin ? `
       <div class="nav-bottom-group">
-        ${NAV_PLATFORM.map(renderItem).join("")}
+        ${NAV_PLATFORM.map(renderPage).join("")}
       </div>
     ` : ""}
   `;
