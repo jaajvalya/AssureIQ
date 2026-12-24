@@ -28,6 +28,7 @@
   /* Borders */
   --border: #E2E8F0;
   --border-subtle: #EDF2F7;
+  --border-strong: #CBD5E1;
   --border-blue: #BFDBFE;
 
   /* Semantic Status (Refined, Low-Saturation Enterprise Tints) */
@@ -46,6 +47,13 @@
   --rose-50: #FEF2F2;
   --rose-border: #FECACA;
 
+  /* Heatmaps: solid red, amber and green, with text that stays readable on each */
+  --heat-red: #C62828;
+  --heat-amber: #FFB300;
+  --heat-green: #2E7D32;
+  --heat-on-dark: #FFFFFF;
+  --heat-on-amber: #1F2937;
+
   /* Radii & Shadows */
   --radius-sm: 5px;
   --radius-md: 8px;
@@ -59,6 +67,6 @@
   --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Shell Dimensions */
-  --sidebar-w: 252px;
+  --sidebar-w: 284px;
   --topbar-h: 58px;
 }

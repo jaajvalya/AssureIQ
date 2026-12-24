@@ -2,13 +2,16 @@
 import { esc } from "../core/formatters.js";
 import { NAV_GROUPS, NAV_PLATFORM, NAV_TOP, pagesIn } from "./sidebar.js";
 
-/** The path to a page as [label, route]. A menu such as Audit opens its first page. */
+/** The path to a page as [label, route]. A menu such as Audit, or a group inside it, opens its first page. */
 function trailTo(route) {
   const home = NAV_TOP[0];
   const trail = [[home.label, home.id]];
   if (route === home.id) return trail;
   const group = NAV_GROUPS.find((g) => pagesIn(g).some((it) => it.id === route));
-  if (group) trail.push([group.label, pagesIn(group)[0].id]);
+  if (group) {
+    const section = group.sections.find((sec) => sec.items.some((it) => it.id === route));
+    trail.push([group.label, pagesIn(group)[0].id], [section.label, section.items[0].id]);
+  }
   const page = [...NAV_TOP, ...NAV_PLATFORM, ...(group ? pagesIn(group) : [])].find((it) => it.id === route);
   if (page) trail.push([page.label, page.id]);
   return trail;

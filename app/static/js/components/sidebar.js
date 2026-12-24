@@ -109,7 +109,10 @@ export const NAV_GROUPS = [
 /** Every page in a menu, in the order shown. */
 export const pagesIn = (group) => group.sections.flatMap((section) => section.items);
 
-const collapsedGroups = new Set();
+/** Closed branches: a menu by its key, a group inside it by branchKey(). */
+const collapsed = new Set();
+const branchKey = (group, section) => `${group.key}/${section.label}`;
+let shownRoute = null;
 
 export const NAV_PLATFORM = [
   { id: "admin", label: "Admin (IAM)", icon: "users", badgeKey: null },
@@ -140,45 +143,48 @@ export function renderSidebar(onNavigate) {
     return "";
   };
 
-  // Ensure the group containing the active route is always expanded
-  for (const g of NAV_GROUPS) {
-    if (pagesIn(g).some((it) => it.id === state.route)) {
-      collapsedGroups.delete(g.key);
+  // Open the branches leading to a page when it is first shown; they can still be closed afterwards.
+  if (state.route !== shownRoute) {
+    shownRoute = state.route;
+    for (const g of NAV_GROUPS) {
+      const section = g.sections.find((sec) => sec.items.some((it) => it.id === state.route));
+      if (section) [g.key, branchKey(g, section)].forEach((key) => collapsed.delete(key));
     }
   }
 
   const renderItem = (it) => `
-    <button class="nav-item ${state.route === it.id ? "active" : ""}" data-route="${it.id}">
+    <button class="nav-item ${state.route === it.id ? "active" : ""}" data-route="${it.id}" ${state.route === it.id ? `aria-current="page"` : ""}>
       ${ICONS[it.icon] || ""}
       <span>${esc(it.label)}</span>
       ${badgeVal(it.badgeKey)}
     </button>
   `;
 
+  const renderBranch = (key, className, heading, children) => `
+    <li class="${className} ${collapsed.has(key) ? "collapsed" : ""}">
+      <button class="${className}-toggle" type="button" data-toggle-branch="${esc(key)}" aria-expanded="${!collapsed.has(key)}">
+        ${heading}
+        ${CHEVRON_SVG}
+      </button>
+      <ul class="nav-tree">${children}</ul>
+    </li>
+  `;
+
+  const renderSection = (g, section) => renderBranch(
+    branchKey(g, section), "nav-section", `<span>${esc(section.label)}</span>`,
+    section.items.map((it) => `<li>${renderItem(it)}</li>`).join(""),
+  );
+
+  const renderGroup = (g) => renderBranch(
+    g.key, "nav-group", `<span class="nav-group-icon">${ICONS[g.icon] || ""}</span><span>${esc(g.label)}</span>`,
+    g.sections.map((section) => renderSection(g, section)).join(""),
+  );
+
   nav.innerHTML = `
     <div class="nav-top-group">
       ${NAV_TOP.map(renderItem).join("")}
     </div>
-    ${NAV_GROUPS.map((g) => {
-      const isCollapsed = collapsedGroups.has(g.key);
-      return `
-        <div class="nav-group ${isCollapsed ? "collapsed" : ""}" data-group="${g.key}">
-          <button class="nav-group-toggle" type="button" data-toggle-group="${g.key}" aria-expanded="${!isCollapsed}">
-            <span class="nav-group-icon">${ICONS[g.icon] || ""}</span>
-            <span>${esc(g.label)}</span>
-            ${CHEVRON_SVG}
-          </button>
-          <div class="nav-group-items">
-            ${g.sections.map((section) => `
-              <div class="nav-section" role="group" aria-label="${esc(section.label)}">
-                <div class="nav-section-label" aria-hidden="true">${esc(section.label)}</div>
-                ${section.items.map(renderItem).join("")}
-              </div>
-            `).join("")}
-          </div>
-        </div>
-      `;
-    }).join("")}
+    <ul class="nav-groups">${NAV_GROUPS.map(renderGroup).join("")}</ul>
     ${state.user?.can_manage_admin ? `
       <div class="nav-bottom-group">
         ${NAV_PLATFORM.map(renderItem).join("")}
@@ -190,12 +196,12 @@ export function renderSidebar(onNavigate) {
     btn.addEventListener("click", () => onNavigate(btn.dataset.route));
   });
 
-  nav.querySelectorAll("[data-toggle-group]").forEach((btn) => {
+  nav.querySelectorAll("[data-toggle-branch]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const key = btn.dataset.toggleGroup;
-      if (collapsedGroups.has(key)) collapsedGroups.delete(key);
-      else collapsedGroups.add(key);
-      renderSidebar(onNavigate);
+      const isCollapsed = btn.parentElement.classList.toggle("collapsed");
+      btn.setAttribute("aria-expanded", String(!isCollapsed));
+      if (isCollapsed) collapsed.add(btn.dataset.toggleBranch);
+      else collapsed.delete(btn.dataset.toggleBranch);
     });
   });
 }
