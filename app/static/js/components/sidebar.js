@@ -7,7 +7,6 @@ const CHEVRON_SVG = `<svg class="nav-group-chevron" viewBox="0 0 24 24" fill="no
 
 export const NAV_TOP = [
   { id: "home", label: "Home", icon: "home", badgeKey: null },
-  { id: "executive", label: "Executive Posture", icon: "dashboard", badgeKey: null },
 ];
 
 export const NAV_GROUPS = [

@@ -203,7 +203,7 @@ def seed_admin_iam(conn: sqlite3.Connection, now: str) -> None:
         ("USR-003", "pnair", "Priya Nair", "priya.nair@pramaan.io", "Domain Data Owner", "Data Platform Engineering", "PER-003", "ROL-003", 1, "Okta SAML", "active", utc_offset_iso(hours=-2), now, now),
         ("USR-004", "hlind", "Dr. Henrik Lind", "henrik.lind@pramaan.io", "Data Protection Officer", "Legal & Privacy", "PER-004", "ROL-004", 1, "Entra ID OIDC", "active", utc_offset_iso(hours=-3), now, now),
         ("USR-005", "salmansoor", "Sarah Al-Mansoor", "sarah.almansoor@pramaan.io", "Director of Internal Audit", "Internal Audit (3rd Line)", "PER-005", "ROL-005", 1, "Entra ID OIDC", "active", utc_offset_iso(hours=-4), now, now),
-        ("USR-006", "arao", "Ananya Rao", "ananya.rao@pramaan.io", "Senior Data Steward", "Customer & Warranty Domain", "PER-003", "ROL-003", 1, "Okta SAML", "active", utc_offset_iso(hours=-6), now, now),
+        ("USR-006", "arao", "Ananya Rao", "ananya.rao@pramaan.io", "Senior Data Steward", "Homeowner & Warranty Domain", "PER-003", "ROL-003", 1, "Okta SAML", "active", utc_offset_iso(hours=-6), now, now),
         ("USR-007", "dkim", "David Kim", "david.kim@pramaan.io", "Lead AI Governance Engineer", "AI & GenAI Platform", "PER-003", "ROL-003", 1, "Okta SAML", "active", utc_offset_iso(hours=-5), now, now),
         ("USR-008", "loconnor", "Liam O'Connor", "liam.oconnor@pramaan.io", "Product Compliance Steward", "Product Compliance", "PER-003", "ROL-006", 1, "Entra ID OIDC", "active", utc_offset_iso(hours=-12), now, now),
     ]

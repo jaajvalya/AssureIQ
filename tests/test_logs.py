@@ -12,7 +12,7 @@ from app.seed import empty_workspace, seed_database
 from tests.base import HttpApiTestCase
 
 PAGE_APIS = (
-    "/api/dashboard", "/api/obligations", "/api/controls", "/api/policies", "/api/monitoring", "/api/evidence",
+    "/api/dashboard", "/api/overview", "/api/obligations", "/api/controls", "/api/policies", "/api/monitoring", "/api/evidence",
     "/api/exceptions", "/api/issues", "/api/risks", "/api/incidents", "/api/edp-areas", "/api/assurance", "/api/audit", "/api/audit/heatmap", "/api/governance",
     "/api/edp-governance", "/api/compliance-config", "/api/connectors", "/api/logs",
 )
@@ -73,7 +73,6 @@ class WorkspaceTests(HttpApiTestCase):
 
         _, dash = self.request_json("GET", "/api/dashboard")
         self.assertEqual(dash["overall_status"]["label"], "Not Set Up")
-        self.assertEqual([p["label"] for p in dash["posture_trend"]], ["Live"])  # No invented history.
         _, areas = self.request_json("GET", "/api/edp-areas")
         self.assertEqual(areas["lineage_edges"], [])  # The page shows its empty state from this.
         self.assertEqual(self.conn.execute("SELECT base_url FROM connectors WHERE id = 'jira'").fetchone()[0], "https://acme.atlassian.net")

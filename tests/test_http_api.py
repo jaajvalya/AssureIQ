@@ -69,6 +69,20 @@ class TestHttpApi(HttpApiTestCase):
         with zipfile.ZipFile(io.BytesIO(payload), "r") as zf:
             self.assertIn("manifest.json", zf.namelist())
 
+    def test_overview_rates_obligations_by_their_weakest_control(self) -> None:
+        def readiness() -> dict[str, str]:
+            return {o["id"]: o["readiness"] for o in self.request_json("GET", "/api/overview")[1]["compliance"]["obligations"]}
+
+        before = readiness()
+        self.assertEqual((before["OBL-016"], before["OBL-008"], before["OBL-012"]), ("gap", "at_risk", "watch"))
+        self.assertEqual(next(iter(before)), "OBL-016")  # Worst first.
+        self.conn.execute("UPDATE controls SET effectiveness = 'effective'")
+        self.conn.commit()
+        self.assertEqual(readiness()["OBL-008"], "on_track")
+        self.conn.execute("UPDATE controls SET status = 'retired'")
+        self.conn.commit()
+        self.assertEqual(set(readiness().values()), {"gap"})
+
     def test_all_12_frontend_view_endpoints_return_expected_contracts(self) -> None:
         st, dash = self.request_json("GET", "/api/dashboard")
         self.assertEqual(st, 200)
@@ -80,12 +94,10 @@ class TestHttpApi(HttpApiTestCase):
             "risk_summary",
             "element_status",
             "framework_coverage",
-            "posture_trend",
             "action_queue",
             "integrations_summary",
         ):
             self.assertIn(key, dash)
-        self.assertGreaterEqual(len(dash["posture_trend"]), 2)
         self.assertIn("history", dash["measures_snapshot"][0])
 
         st, edp = self.request_json("GET", "/api/edp-areas")

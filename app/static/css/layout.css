@@ -444,6 +444,23 @@
   gap: 8px;
 }
 
+/* Breadcrumbs: stay in view below the top bar */
+.breadcrumbs {
+  position: sticky;
+  top: var(--topbar-h);
+  z-index: 15;
+  padding: 6px 14px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 12px;
+}
+
+.breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; }
+.breadcrumbs li + li::before { content: "›"; margin: 0 7px; color: var(--ink-400); }
+.breadcrumbs button { padding: 0; border: none; background: none; color: var(--blue-700); font: inherit; cursor: pointer; }
+.breadcrumbs button:hover { text-decoration: underline; }
+.breadcrumbs [aria-current] { font-weight: 600; color: var(--ink-900); }
+
 /* Main Content Area & Grids */
 .main-content {
   padding: 12px 14px 18px;
