@@ -27,8 +27,8 @@ def build_openapi_spec() -> dict[str, Any]:
             "/api/auth/logout": {"post": {"summary": "Sign Out and End the Session", "security": []}},
             "/api/auth/me": {"get": {"summary": "Signed-In User, Persona & Capabilities"}},
             "/api/auth/change-password": {"post": {"summary": "Change Your Own Password"}},
-            "/api/dashboard": {"get": {"summary": "Figures for the GRC Overview, Menu Badges & Board Report"}},
-            "/api/overview": {"get": {"summary": "Governance, Compliance & Audit Records for the GRC Overview"}},
+            "/api/dashboard": {"get": {"summary": "Figures for the Home Page, Menu Badges & Board Report"}},
+            "/api/overview": {"get": {"summary": "Governance, Compliance & Audit Records for the Home Page"}},
             "/api/compliance-config": {
                 "get": {"summary": "Enterprise Compliance Framework Configuration (Pillars A, B, C — 12 Domains)"},
                 "post": {"summary": "Create Custom Compliance Framework Configuration Rule"},

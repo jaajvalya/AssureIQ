@@ -17,7 +17,7 @@ def _today_iso() -> str:
 
 
 def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
-    """Current figures for the GRC Overview, the menu badges and the board report."""
+    """Current figures for the Home page, the menu badges and the board report."""
     expire_stale_waivers(conn)
     conn.commit()
 

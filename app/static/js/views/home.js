@@ -1,4 +1,4 @@
-/** GRC Overview: what leaders need to see across Governance, Risk, Compliance and Audit. */
+/** Home, titled Executive Posture: what leaders need to see across Governance, Risk, Compliance and Audit. */
 import { apiGet, apiPost } from "../core/api.js";
 import { esc, fmtDate, fmtDateTime, statusBadge } from "../core/formatters.js";
 import { state } from "../core/state.js";
@@ -267,7 +267,7 @@ export async function renderHome(container, navigate) {
           <span class="home-status-pill status-hero-${esc(status.level)}">${esc(status.label)}</span>
           <span class="muted" style="font-size:11.5px;">Water heaters · HVAC · Connected products</span>
         </div>
-        <h1 class="page-title" style="margin-top:4px;">GRC Overview</h1>
+        <h1 class="page-title" style="margin-top:4px;">Executive Posture</h1>
         <p class="page-subtitle">${esc(status.summary)}</p>
       </div>
     </div>

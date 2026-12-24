@@ -18,7 +18,7 @@ const LINES = [
 ];
 
 const LANDING_ROUTES = [
-  ["home", "GRC Overview"],
+  ["home", "Home"],
   ["edp-areas", "EDP Areas (A01–A10)"],
   ["configuration", "Compliance Config"],
   ["obligations", "Obligations Register"],

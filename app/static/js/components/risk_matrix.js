@@ -1,4 +1,4 @@
-/** The likelihood and impact grid for open risks, shared by the Risk Register and the GRC Overview. */
+/** The likelihood and impact grid for open risks, shared by the Risk Register and the Home page. */
 import { esc } from "../core/formatters.js";
 
 export const LIKELIHOOD = ["Rare", "Unlikely", "Possible", "Likely", "Almost certain"];

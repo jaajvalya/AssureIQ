@@ -1,4 +1,4 @@
-"""GRC Overview: the governance, compliance and audit records that the dashboard payload does not hold."""
+"""Home page: the governance, compliance and audit records that the dashboard payload does not hold."""
 
 from __future__ import annotations
 
