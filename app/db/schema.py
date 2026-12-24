@@ -537,9 +537,23 @@ CREATE TABLE IF NOT EXISTS app_logs (
     path TEXT,
     status_code INTEGER,
     duration_ms REAL,
-    username TEXT
+    username TEXT,
+    ip_address TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_app_logs_created ON app_logs (created_at);
+
+-- How far each log has been copied to MongoDB
+CREATE TABLE IF NOT EXISTS log_export_positions (
+    stream TEXT PRIMARY KEY,
+    position INTEGER NOT NULL
+);
+
+-- Rows changed since they were last copied to MongoDB, noted by triggers while copying is on
+CREATE TABLE IF NOT EXISTS mirror_changes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    table_name TEXT NOT NULL,
+    row_key TEXT NOT NULL
+);
 
 -- Workspace-level facts such as its name and whether it holds sample data
 CREATE TABLE IF NOT EXISTS platform_settings (
@@ -754,6 +768,8 @@ def init_db(db_path: Path | None = None) -> None:
             # Incidents and breach clocks moved from the risks page to their own page.
             conn.execute("UPDATE compliance_framework_config SET linked_route = 'incidents' WHERE item_code = 'SOP-BREACH'")
             conn.execute("UPDATE admin_personas SET landing_route = 'incidents' WHERE landing_route = 'risks'")
+        if "ip_address" not in {row["name"] for row in conn.execute("PRAGMA table_info(app_logs)").fetchall()}:
+            conn.execute("ALTER TABLE app_logs ADD COLUMN ip_address TEXT")
         cols = {row["name"] for row in conn.execute("PRAGMA table_info(controls)").fetchall()}
         if "control_category" not in cols:
             conn.execute(

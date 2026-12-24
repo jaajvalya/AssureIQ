@@ -22,9 +22,10 @@ from app.api.routes import build_api_router
 from app.api.routes.auth_routes import SESSION_COOKIE
 from app.config import SETTINGS, Settings
 from app.core.errors import ComplianceError, ValidationError
-from app.core.logs import current_user, log_request, start_logging
+from app.core.logs import current_ip, current_user, log_request, start_logging
 from app.db.connection import get_conn, get_db_path
 from app.seed import seed_database
+from app.services.log_export import EXPORTER
 from app.services.scheduler import start_scheduler
 from app.services.upload_service import MAX_UPLOAD_BYTES
 
@@ -201,6 +202,7 @@ class PramaanHandler(BaseHTTPRequestHandler):
         self.request_id = uuid.uuid4().hex[:12]
         self.sent_status = 0
         current_user.set("")
+        current_ip.set(self.client_address[0])
         try:
             self._answer_api(method)
         finally:
@@ -309,6 +311,8 @@ def run_server(
     print(f"Logs: {settings.log_dir / 'pramaan.log'}")
     stop_logging = start_logging(settings.log_dir)
     stop_scheduler = start_scheduler(settings.log_retention_days)
+    # A database opened with --db is a copy or a test, so it must not overwrite the real one in MongoDB.
+    stop_export = EXPORTER.start(settings.mongodb_uri if get_db_path() == SETTINGS.db_path else "", settings.mongodb_database)
     logger.info("Server started", extra={"category": "server"})
     try:
         httpd.serve_forever()
@@ -318,4 +322,5 @@ def run_server(
     finally:
         stop_scheduler()
         logger.info("Server stopped", extra={"category": "server"})
+        stop_export()
         stop_logging()

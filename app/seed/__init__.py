@@ -41,6 +41,8 @@ def _clear(conn: sqlite3.Connection, tables: list[str]) -> None:
         conn.execute(f"DELETE FROM {table}")
     # The evidence and records are gone, so the next sync must save them again.
     conn.execute("UPDATE connectors SET last_evidence_hash = ''")
+    # Row numbers of policy decisions start again, so the copy to MongoDB must too.
+    conn.execute("DELETE FROM log_export_positions WHERE stream = 'gate_decisions'")
 
 
 def _ensure_setup(conn: sqlite3.Connection, now: str) -> None:

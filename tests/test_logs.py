@@ -19,11 +19,12 @@ PAGE_APIS = (
 
 
 class LogTests(HttpApiTestCase):
-    def test_requests_are_logged_without_query_or_routine_reads(self) -> None:
+    def test_requests_are_logged_with_user_and_without_query(self) -> None:
         log_dir = Path(self._tmp.name) / "logs"
         stop = start_logging(log_dir)
         try:
-            self.request_json("GET", "/api/issues?private=secret-value")
+            self.request_json("GET", "/api/issues?private=secret-value", role="owner")
+            self.request_json("GET", "/api/issues", role=None)
             self.request_json("POST", "/api/issues", {"title": ""}, role="owner")
             logging.getLogger("pramaan").error("boom %s", "here", extra={"category": "connector"})
         finally:
@@ -31,10 +32,17 @@ class LogTests(HttpApiTestCase):
         text = (log_dir / "pramaan.log").read_text(encoding="utf-8")
         self.assertIn('"path": "/api/issues"', text)
         self.assertNotIn("secret-value", text)
-        rows = self.conn.execute("SELECT level, category, method, username, message FROM app_logs ORDER BY id").fetchall()
+        rows = self.conn.execute("SELECT level, category, method, username, ip_address, message FROM app_logs ORDER BY id").fetchall()
         self.assertEqual([(r["level"], r["category"], r["method"]) for r in rows],
-                         [("WARNING", "request", "POST"), ("ERROR", "connector", None)])
-        self.assertEqual(rows[0]["username"], "pnair")
+                         [("INFO", "view", "GET"), ("WARNING", "request", "POST"), ("ERROR", "connector", None)])
+        for row in rows[:2]:
+            self.assertEqual((row["username"], row["ip_address"]), ("pnair", "127.0.0.1"))
+
+        _, usual = self.request_json("GET", "/api/logs", role="admin")
+        self.assertNotIn("view", [log["category"] for log in usual["logs"]])
+        self.assertEqual(usual["mongodb"]["state"], "off")
+        _, views = self.request_json("GET", "/api/logs?category=view", role="admin")
+        self.assertEqual([log["path"] for log in views["logs"]], ["/api/issues"])
 
         _, found = self.request_json("GET", "/api/logs?level=error&q=boom", role="admin")
         self.assertEqual([log["message"] for log in found["logs"]], ["boom here"])
@@ -44,6 +52,7 @@ class LogTests(HttpApiTestCase):
     def test_old_entries_are_pruned(self) -> None:
         for created in ("2020-01-01T00:00:00Z", "2099-01-01T00:00:00Z"):
             self.conn.execute("INSERT INTO app_logs (created_at, level, category, message) VALUES (?, 'INFO', 'server', 'x')", (created,))
+        self.assertEqual(prune_logs(self.conn, 90, last_copied_id=0), 0)  # Not copied to MongoDB yet.
         self.assertEqual(prune_logs(self.conn, 90), 1)
 
 
