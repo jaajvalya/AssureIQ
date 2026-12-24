@@ -110,8 +110,8 @@ export const NAV_GROUPS = [
 /** Every page in a menu, in the order shown. */
 export const pagesIn = (group) => group.sections.flatMap((section) => section.items);
 
-/** Closed branches: a menu by its key, a group inside it by branchKey(). */
-const collapsed = new Set();
+/** Closed branches: a menu by its key, a group inside it by branchKey(). The menus start closed. */
+const collapsed = new Set(NAV_GROUPS.map((group) => group.key));
 const branchKey = (group, section) => `${group.key}/${section.label}`;
 let shownRoute = null;
 
