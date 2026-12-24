@@ -19,6 +19,10 @@ import { renderIssues } from "../views/issues.js";
 import { renderIncidents } from "../views/incidents.js";
 import { renderRisks } from "../views/risks.js";
 import { renderAssurance } from "../views/assurance.js";
+import { renderAuditFindings } from "../views/audit_findings.js";
+import { renderAuditFlow } from "../views/audit_flow.js";
+import { renderAuditHeatmap } from "../views/audit_heatmap.js";
+import { renderAuditReport } from "../views/audit_report.js";
 import { renderGovernance } from "../views/governance.js";
 import { renderConnectors } from "../views/connectors.js";
 import { renderLogs } from "../views/logs.js";
@@ -41,6 +45,11 @@ export const VIEW_MAP = {
   issues: renderIssues,
   risks: renderRisks,
   incidents: renderIncidents,
+  "audit-flow": renderAuditFlow,
+  "audit-findings": renderAuditFindings,
+  "audit-heatmap": renderAuditHeatmap,
+  "audit-report-executive": (main) => renderAuditReport(main, "executive"),
+  "audit-report-technology": (main) => renderAuditReport(main, "technology"),
   assurance: renderAssurance,
   governance: renderGovernance,
   connectors: renderConnectors,

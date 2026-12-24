@@ -13,7 +13,7 @@ from tests.base import HttpApiTestCase
 
 PAGE_APIS = (
     "/api/dashboard", "/api/obligations", "/api/controls", "/api/policies", "/api/monitoring", "/api/evidence",
-    "/api/exceptions", "/api/issues", "/api/risks", "/api/incidents", "/api/edp-areas", "/api/assurance", "/api/governance",
+    "/api/exceptions", "/api/issues", "/api/risks", "/api/incidents", "/api/edp-areas", "/api/assurance", "/api/audit", "/api/audit/heatmap", "/api/governance",
     "/api/edp-governance", "/api/compliance-config", "/api/connectors", "/api/logs",
 )
 

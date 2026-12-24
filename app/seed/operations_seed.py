@@ -150,10 +150,29 @@ def seed_operations_and_governance(conn: sqlite3.Connection, now: str) -> None:
         ("AUD-F-002", "FY26 Q4 Independent EDP Compliance Assurance", "CTL-A09-01", "GenAI Context Layer Entitlement Isolation Verified Effective", "satisfactory", "WP-2026-A09-01", "Independent red-team sampling of 40 cross-department prompts confirmed Unity Catalog ABAC filters accurately restrict RAG retrieval chunks.", "Sarah Al-Mansoor (Internal Audit)", utc_offset_iso(days=-2)),
         ("AUD-F-003", "FY26 Q4 Independent EDP Compliance Assurance", "CTL-A05-01", "AI Dataset Check Not Refreshed on Time", "needs_improvement", "WP-2026-A05-02", "Second-line control review cycle fell behind; recommend tying dataset check expiry directly to training pipeline gates.", "Sarah Al-Mansoor (Internal Audit)", utc_offset_iso(days=-1)),
     ]
+    recommendations = {
+        "AUD-F-001": "Link Legal's hold list to the deletion job, so each overdue table is either deleted or shown as on hold.",
+        "AUD-F-003": "Stop model training automatically when the dataset check has expired.",
+    }
     conn.executemany(
         """INSERT INTO auditor_findings (id, engagement, control_id, title, rating, workpaper_ref,
-           finding_detail, auditor, recorded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-        auditor_findings,
+           finding_detail, auditor, recorded_at, recommendation) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        [(*f, recommendations.get(f[0], "")) for f in auditor_findings],
+    )
+    conn.executemany(
+        """INSERT INTO audit_engagements (id, title, scope, lead_auditor, starts_on, ends_on, stage, stage_changed_at, created_at)
+           VALUES (?, ?, ?, 'Sarah Al-Mansoor', ?, ?, ?, ?, ?)""",
+        [
+            ("AUD-001", "FY26 Q4 Independent EDP Compliance Assurance", "Retention, AI dataset checks and the field service assistant (A05, A07, A09)",
+             utc_offset_date(-20), utc_offset_date(15), "findings", utc_offset_iso(days=-1), utc_offset_iso(days=-25)),
+            ("AUD-002", "FY27 Q1 Plant Data and Pipeline Audit", "Plant sensor feeds, pipeline quality gates and certification reports (A03, A04)",
+             utc_offset_date(25), utc_offset_date(70), "planning", utc_offset_iso(days=-2), utc_offset_iso(days=-2)),
+        ],
+    )
+    conn.execute(
+        """INSERT INTO audit_finding_responses (finding_id, action_plan, owner, due_date, responded_by, responded_at)
+           VALUES ('AUD-F-001', 'Add a legal-hold field to the retention job and clear the two overdue tables.', 'Dr. Henrik Lind', ?, 'Dr. Henrik Lind', ?)""",
+        (utc_offset_date(21), utc_offset_iso(hours=-20)),
     )
 
     maturity = [

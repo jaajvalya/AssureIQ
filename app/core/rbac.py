@@ -84,8 +84,8 @@ def require_management_write(
         conn.commit()
         raise ThreeLinesReadOnlyError(
             "Three Lines Independence Violation (FR-044 / NFR-18): Internal Audit (3rd Line) has strict "
-            "read-only access to management controls, policies, and evidence. Record independent work in "
-            "the Assurance Workspace (M13)."
+            "read-only access to management controls, policies, and evidence. Record independent work "
+            "under Audit Findings."
         )
 
 

@@ -6,6 +6,7 @@ import re
 import sqlite3
 from pathlib import Path
 
+from app.core.crypto import new_id
 from app.db.connection import get_conn
 
 # Ordered in reverse foreign-key dependency order for clean truncation/reset
@@ -25,7 +26,10 @@ ALL_TABLES: tuple[str, ...] = (
     "board_reports",
     "connector_records",
     "edp_area_elements",
+    "audit_reports",
+    "audit_finding_responses",
     "auditor_findings",
+    "audit_engagements",
     "audit_log",
     "maturity_assessments",
     "incidents",
@@ -444,7 +448,49 @@ CREATE TABLE IF NOT EXISTS auditor_findings (
     workpaper_ref TEXT NOT NULL,
     finding_detail TEXT NOT NULL,
     auditor TEXT NOT NULL,
-    recorded_at TEXT NOT NULL
+    recorded_at TEXT NOT NULL,
+    recommendation TEXT NOT NULL DEFAULT '',
+    check_note TEXT NOT NULL DEFAULT '',
+    checked_by TEXT,
+    closed_at TEXT
+);
+
+-- Audits and the stage each one has reached; auditor_findings.engagement holds the audit's title
+CREATE TABLE IF NOT EXISTS audit_engagements (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL UNIQUE,
+    scope TEXT NOT NULL,
+    lead_auditor TEXT NOT NULL,
+    starts_on TEXT,
+    ends_on TEXT,
+    stage TEXT NOT NULL DEFAULT 'planning' CHECK (stage IN ('planning', 'fieldwork', 'findings', 'reporting', 'follow_up', 'closed')),
+    stage_changed_at TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+-- What management will do about a finding, kept apart from the auditor's own record (NFR-18)
+CREATE TABLE IF NOT EXISTS audit_finding_responses (
+    finding_id TEXT PRIMARY KEY REFERENCES auditor_findings(id),
+    action_plan TEXT NOT NULL,
+    owner TEXT NOT NULL,
+    due_date TEXT NOT NULL,
+    responded_by TEXT NOT NULL,
+    responded_at TEXT NOT NULL,
+    completion_note TEXT NOT NULL DEFAULT '',
+    completed_by TEXT,
+    completed_at TEXT
+);
+
+-- Issued audit reports: a frozen copy with its hash
+CREATE TABLE IF NOT EXISTS audit_reports (
+    id TEXT PRIMARY KEY,
+    engagement_id TEXT NOT NULL REFERENCES audit_engagements(id),
+    kind TEXT NOT NULL CHECK (kind IN ('executive', 'technology')),
+    opinion TEXT NOT NULL CHECK (opinion IN ('satisfactory', 'needs_improvement', 'unsatisfactory')),
+    content_json TEXT NOT NULL,
+    sha256 TEXT NOT NULL,
+    issued_by TEXT NOT NULL,
+    issued_at TEXT NOT NULL
 );
 
 -- A01-A10 EDP Area Elements (45 Elements)
@@ -758,6 +804,27 @@ def _rebuild_if_older(conn: sqlite3.Connection, table: str, newest_column: str) 
     return True
 
 
+def _upgrade_findings(conn: sqlite3.Connection) -> None:
+    """Give older findings their new columns and an audit to belong to."""
+    cols = {row["name"] for row in conn.execute("PRAGMA table_info(auditor_findings)").fetchall()}
+    for name, definition in (
+        ("recommendation", "TEXT NOT NULL DEFAULT ''"), ("check_note", "TEXT NOT NULL DEFAULT ''"),
+        ("checked_by", "TEXT"), ("closed_at", "TEXT"),
+    ):
+        if name not in cols:
+            conn.execute(f"ALTER TABLE auditor_findings ADD COLUMN {name} {definition}")
+    orphans = conn.execute(
+        """SELECT engagement, MIN(recorded_at) AS started, MAX(auditor) AS auditor FROM auditor_findings
+           WHERE engagement NOT IN (SELECT title FROM audit_engagements) GROUP BY engagement"""
+    ).fetchall()
+    for row in orphans:
+        conn.execute(
+            """INSERT INTO audit_engagements (id, title, scope, lead_auditor, starts_on, stage, stage_changed_at, created_at)
+               VALUES (?, ?, 'Not recorded', ?, ?, 'fieldwork', ?, ?)""",
+            (new_id("AUD"), row["engagement"], row["auditor"], row["started"][:10], row["started"], row["started"]),
+        )
+
+
 def init_db(db_path: Path | None = None) -> None:
     conn = get_conn(db_path)
     try:
@@ -768,6 +835,7 @@ def init_db(db_path: Path | None = None) -> None:
             # Incidents and breach clocks moved from the risks page to their own page.
             conn.execute("UPDATE compliance_framework_config SET linked_route = 'incidents' WHERE item_code = 'SOP-BREACH'")
             conn.execute("UPDATE admin_personas SET landing_route = 'incidents' WHERE landing_route = 'risks'")
+        _upgrade_findings(conn)
         if "ip_address" not in {row["name"] for row in conn.execute("PRAGMA table_info(app_logs)").fetchall()}:
             conn.execute("ALTER TABLE app_logs ADD COLUMN ip_address TEXT")
         cols = {row["name"] for row in conn.execute("PRAGMA table_info(controls)").fetchall()}

@@ -5,6 +5,7 @@ from __future__ import annotations
 from app.api.router import Router
 from app.api.routes.admin_routes import register_admin_routes
 from app.api.routes.assurance_routes import register_assurance_routes
+from app.api.routes.audit_routes import register_audit_routes
 from app.api.routes.auth_routes import register_auth_routes
 from app.api.routes.config_routes import register_config_routes
 from app.api.routes.connector_routes import register_connector_routes
@@ -44,6 +45,7 @@ def build_api_router() -> Router:
     register_incidents_routes(router)
     register_edp_areas_routes(router)
     register_edp_governance_routes(router)
+    register_audit_routes(router)
     register_assurance_routes(router)
     register_governance_routes(router)
     return router

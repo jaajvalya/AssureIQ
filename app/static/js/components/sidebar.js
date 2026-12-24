@@ -50,6 +50,11 @@ export const NAV_GROUPS = [
     label: "Audit",
     icon: "award",
     items: [
+      { id: "audit-flow", label: "Process Flow", icon: "activity", badgeKey: null },
+      { id: "audit-findings", label: "Audit Findings", icon: "alert", badgeKey: "audit_findings" },
+      { id: "audit-heatmap", label: "Heatmap", icon: "dashboard", badgeKey: null },
+      { id: "audit-report-executive", label: "Executive Report", icon: "landmark", badgeKey: null },
+      { id: "audit-report-technology", label: "Technology Report", icon: "code", badgeKey: null },
       { id: "evidence", label: "Evidence Repository", icon: "archive", badgeKey: "stale_evidence" },
       { id: "assurance", label: "Assurance & Maturity", icon: "award", badgeKey: null },
       { id: "governance", label: "Audit Trail", icon: "lock", badgeKey: null },
@@ -83,6 +88,7 @@ export function renderSidebar(onNavigate) {
     if (key === "stale_evidence" && k.stale_evidence > 0) return `<span class="nav-badge alert">${k.stale_evidence}</span>`;
     if (key === "pending_waivers" && k.pending_waivers > 0) return `<span class="nav-badge">${k.pending_waivers}</span>`;
     if (key === "open_issues" && k.open_issues > 0) return `<span class="nav-badge alert">${k.open_issues}</span>`;
+    if (key === "audit_findings" && k.open_audit_findings > 0) return `<span class="nav-badge alert">${k.open_audit_findings}</span>`;
     if (key === "breaches" && k.active_breach_clocks > 0) return `<span class="nav-badge alert">72h</span>`;
     return "";
   };
