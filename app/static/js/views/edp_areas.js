@@ -62,7 +62,7 @@ export async function renderEdpAreas(container) {
       </div>
 
       <!-- Selected Area Elements Table -->
-      <div class="card" style="margin-bottom:10px;">
+      <div class="card" style="margin-bottom:14px;">
         <div class="card-header">
           <div>
             <h2 class="card-title">${esc(activeArea)} — ${esc(areaName)}</h2>
@@ -99,7 +99,7 @@ export async function renderEdpAreas(container) {
       </div>
 
       <!-- End-to-End Lineage & Change Impact Blast Radius (A06) -->
-      <div class="card" style="margin-bottom:10px;">
+      <div class="card" style="margin-bottom:14px;">
         <div class="card-header">
           <div>
             <h2 class="card-title">End-to-End Lineage &amp; Change Impact Analyzer (A06)</h2>
@@ -129,7 +129,7 @@ export async function renderEdpAreas(container) {
       </div>
 
       <!-- Platform Asset Inventory & Retention Enforcement (A01, A07, A09) -->
-      <div class="card" style="margin-bottom:10px;">
+      <div class="card" style="margin-bottom:14px;">
         <div class="card-header">
           <div>
             <h2 class="card-title">Unified Asset Inventory, Classification &amp; Retention Enforcement (A01 / A07 / A09)</h2>

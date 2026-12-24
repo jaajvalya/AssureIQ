@@ -120,7 +120,7 @@ export async function renderAuditFindings(container) {
       </div>
       ${canAudit ? `<div class="page-actions"><button class="btn btn-primary" id="au-new" ${openAudits.length ? "" : 'disabled title="No audit has started yet"'}>Record a finding</button></div>` : ""}
     </div>
-    <div class="grid-4" style="margin-bottom:10px;">${stats.map(([label, value, tone]) => `
+    <div class="grid-4" style="margin-bottom:14px;">${stats.map(([label, value, tone]) => `
       <div class="kpi-card"><span class="kpi-label">${label}</span><span class="kpi-value tnum" ${tone && value ? `style="color:var(--${tone}-700);"` : ""}>${value}</span></div>`).join("")}</div>
     <div class="card">
       <div class="card-header">

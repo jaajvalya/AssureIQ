@@ -8,14 +8,13 @@ import { toast } from "./components/toast.js";
 
 async function bootstrap() {
   // Redirects to the sign-in page when nobody is signed in.
-  const { user, workspace } = await apiGet("/api/auth/me");
+  const { user } = await apiGet("/api/auth/me");
   state.user = user;
   if (state.user.must_change_password) {
     window.location.replace("/login.html");
     return;
   }
   initAccountMenu();
-  document.getElementById("sample-badge")?.classList.toggle("hidden", !workspace.sample_data);
   document.getElementById("readonly-banner")?.classList.toggle("hidden", !state.user.readonly_management);
   document.getElementById("app-shell").classList.remove("hidden");
 

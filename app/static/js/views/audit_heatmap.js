@@ -37,7 +37,7 @@ export async function renderAuditHeatmap(container, navigate) {
         <p class="page-subtitle">Each cell takes the colour of its worst record and shows how many need attention. Select a cell to see them.</p>
       </div>
     </div>
-    <div class="card" style="margin-bottom:10px;"><div class="card-body">${heatGrid(data, true)}</div></div>
+    <div class="card" style="margin-bottom:14px;"><div class="card-body">${heatGrid(data, true)}</div></div>
     <div class="card">
       <div class="card-header"><h2 class="card-title">What the colours mean</h2></div>
       <div class="table-wrap"><table class="data-table">

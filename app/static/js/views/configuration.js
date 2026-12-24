@@ -72,7 +72,7 @@ export async function renderConfiguration(container, navigate) {
     </div>
 
     <!-- Framework Readiness KPI Row -->
-    <div class="grid-4" style="margin-bottom:10px;">
+    <div class="grid-4" style="margin-bottom:14px;">
       <div class="kpi-card">
         <div class="kpi-top">
           <span class="kpi-label">Framework Readiness</span>
@@ -111,7 +111,7 @@ export async function renderConfiguration(container, navigate) {
     </div>
 
     <!-- Interactive 3-Pillar Overview Selector (A, B, C) -->
-    <div class="grid-3" style="margin-bottom:10px;">
+    <div class="grid-3" style="margin-bottom:14px;">
       ${pillars
         .map((p) => {
           const isSelected = activePillar === p.code;

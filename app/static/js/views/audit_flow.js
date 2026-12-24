@@ -42,7 +42,7 @@ function auditCard(audit, stages, canAudit) {
   const stage = stages[at];
   const next = stages[at + 1];
   return `
-    <div class="card" style="margin-bottom:10px;">
+    <div class="card" style="margin-bottom:14px;">
       <div class="card-header">
         <div>
           <h2 class="card-title"><span class="mono text-blue">${esc(audit.id)}</span> ${esc(audit.title)}</h2>

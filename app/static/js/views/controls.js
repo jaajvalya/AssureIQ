@@ -40,7 +40,7 @@ export async function renderControls(container) {
       </div>
 
       <!-- Coverage Gap Summary Strip (FR-007 / RPT-02) -->
-      <div class="grid-2" style="margin-bottom:10px;">
+      <div class="grid-2" style="margin-bottom:14px;">
         <div class="card">
           <div class="card-body" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
             <div>
@@ -70,7 +70,7 @@ export async function renderControls(container) {
         </div>
       </div>
 
-      <div class="tabs" style="margin-bottom:10px;">
+      <div class="tabs" style="margin-bottom:14px;">
         <button class="tab-btn ${categoryFilter === "all" ? "active" : ""}" data-cat="all">All Controls (${data.controls.length})</button>
         <button class="tab-btn ${categoryFilter === "governance" ? "active" : ""}" data-cat="governance">EDP Governance Controls (${govCount})</button>
         <button class="tab-btn ${categoryFilter === "compliance" ? "active" : ""}" data-cat="compliance">Compliance &amp; Technical (${compCount})</button>

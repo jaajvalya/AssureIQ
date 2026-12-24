@@ -30,7 +30,7 @@ export async function renderIncidents(container) {
     </div>
 
     <!-- M11 Incidents & Live 72h Breach Clocks -->
-    <div class="card" style="margin-bottom:10px;">
+    <div class="card" style="margin-bottom:14px;">
       <div class="card-header">
         <div>
           <h2 class="card-title">Incidents &amp; Statutory Breach Notification Clocks (M11 · RPT-08)</h2>

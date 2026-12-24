@@ -384,7 +384,7 @@ export async function renderEdpGovernance(container, onNavigate, initialTab = "c
       </div>
 
       <!-- 4 Governance KPI Cards -->
-      <div class="grid-4" style="margin-bottom:10px;">
+      <div class="grid-4" style="margin-bottom:14px;">
         <button class="kpi-card ${activeTab === "controls" ? "active" : ""}" data-tab-jump="controls" style="text-align:left;cursor:pointer;">
           <div class="kpi-top">
             <span class="kpi-label">EDP Governance Controls</span>

@@ -14,52 +14,100 @@ export const NAV_GROUPS = [
     key: "governance",
     label: "Governance",
     icon: "landmark",
-    items: [
-      { id: "edp-governance", label: "Governance Controls", icon: "shield", badgeKey: "governance_controls" },
-      { id: "gov-councils", label: "Councils & Charters", icon: "landmark", badgeKey: "councils" },
-      { id: "gov-domains", label: "Domain Stewardship", icon: "layers", badgeKey: "domains" },
-      { id: "edp-areas", label: "EDP Areas (A01–A10)", icon: "layers", badgeKey: "areas" },
+    sections: [
+      {
+        label: "Oversight",
+        items: [
+          { id: "edp-governance", label: "Governance Controls", icon: "shield", badgeKey: "governance_controls" },
+          { id: "gov-councils", label: "Councils & Charters", icon: "landmark", badgeKey: "councils" },
+        ],
+      },
+      {
+        label: "Data Ownership",
+        items: [
+          { id: "gov-domains", label: "Domain Stewardship", icon: "layers", badgeKey: "domains" },
+          { id: "edp-areas", label: "EDP Areas (A01–A10)", icon: "layers", badgeKey: "areas" },
+        ],
+      },
     ],
   },
   {
     key: "compliance",
     label: "Compliance",
     icon: "shield",
-    items: [
-      { id: "obligations", label: "Obligations Register", icon: "book", badgeKey: "obligations" },
-      { id: "controls", label: "Controls & Mapping", icon: "shield", badgeKey: "controls" },
-      { id: "policies", label: "Policy-as-Code & Gates", icon: "code", badgeKey: null },
-      { id: "monitoring", label: "Monitoring & Measures", icon: "activity", badgeKey: null },
-      { id: "configuration", label: "Compliance Config", icon: "sliders", badgeKey: "framework" },
+    sections: [
+      {
+        label: "Requirements & Controls",
+        items: [
+          { id: "obligations", label: "Obligations Register", icon: "book", badgeKey: "obligations" },
+          { id: "controls", label: "Controls & Mapping", icon: "shield", badgeKey: "controls" },
+        ],
+      },
+      {
+        label: "Enforcement & Monitoring",
+        items: [
+          { id: "policies", label: "Policy-as-Code & Gates", icon: "code", badgeKey: null },
+          { id: "monitoring", label: "Monitoring & Measures", icon: "activity", badgeKey: null },
+          { id: "configuration", label: "Compliance Config", icon: "sliders", badgeKey: "framework" },
+        ],
+      },
     ],
   },
   {
     key: "risk",
     label: "Risk",
     icon: "alert",
-    items: [
-      { id: "risks", label: "Risk Register", icon: "activity", badgeKey: "risks" },
-      { id: "incidents", label: "Incidents & Breaches", icon: "clock", badgeKey: "breaches" },
-      { id: "exceptions", label: "Exceptions & Waivers", icon: "key", badgeKey: "pending_waivers" },
-      { id: "issues", label: "Issues & Remediation", icon: "alert", badgeKey: "open_issues" },
+    sections: [
+      {
+        label: "Risk Decisions",
+        items: [
+          { id: "risks", label: "Risk Register", icon: "activity", badgeKey: "risks" },
+          { id: "exceptions", label: "Exceptions & Waivers", icon: "key", badgeKey: "pending_waivers" },
+        ],
+      },
+      {
+        label: "Response",
+        items: [
+          { id: "incidents", label: "Incidents & Breaches", icon: "clock", badgeKey: "breaches" },
+          { id: "issues", label: "Issues & Remediation", icon: "alert", badgeKey: "open_issues" },
+        ],
+      },
     ],
   },
   {
     key: "audit",
     label: "Audit",
     icon: "award",
-    items: [
-      { id: "audit-flow", label: "Process Flow", icon: "activity", badgeKey: null },
-      { id: "audit-findings", label: "Audit Findings", icon: "alert", badgeKey: "audit_findings" },
-      { id: "audit-heatmap", label: "Heatmap", icon: "dashboard", badgeKey: null },
-      { id: "audit-report-executive", label: "Executive Report", icon: "landmark", badgeKey: null },
-      { id: "audit-report-technology", label: "Technology Report", icon: "code", badgeKey: null },
-      { id: "evidence", label: "Evidence Repository", icon: "archive", badgeKey: "stale_evidence" },
-      { id: "assurance", label: "Assurance & Maturity", icon: "award", badgeKey: null },
-      { id: "governance", label: "Audit Trail", icon: "lock", badgeKey: null },
+    sections: [
+      {
+        label: "Audit Work",
+        items: [
+          { id: "audit-flow", label: "Process Flow", icon: "activity", badgeKey: null },
+          { id: "audit-findings", label: "Audit Findings", icon: "alert", badgeKey: "audit_findings" },
+          { id: "audit-heatmap", label: "Heatmap", icon: "dashboard", badgeKey: null },
+        ],
+      },
+      {
+        label: "Reports",
+        items: [
+          { id: "audit-report-executive", label: "Executive Report", icon: "landmark", badgeKey: null },
+          { id: "audit-report-technology", label: "Technology Report", icon: "code", badgeKey: null },
+        ],
+      },
+      {
+        label: "Evidence & Assurance",
+        items: [
+          { id: "evidence", label: "Evidence Repository", icon: "archive", badgeKey: "stale_evidence" },
+          { id: "assurance", label: "Assurance & Maturity", icon: "award", badgeKey: null },
+          { id: "governance", label: "Audit Trail", icon: "lock", badgeKey: null },
+        ],
+      },
     ],
   },
 ];
+
+/** Every page in a menu, in the order shown. */
+export const pagesIn = (group) => group.sections.flatMap((section) => section.items);
 
 const collapsedGroups = new Set();
 
@@ -94,7 +142,7 @@ export function renderSidebar(onNavigate) {
 
   // Ensure the group containing the active route is always expanded
   for (const g of NAV_GROUPS) {
-    if (g.items.some((it) => it.id === state.route)) {
+    if (pagesIn(g).some((it) => it.id === state.route)) {
       collapsedGroups.delete(g.key);
     }
   }
@@ -121,7 +169,12 @@ export function renderSidebar(onNavigate) {
             ${CHEVRON_SVG}
           </button>
           <div class="nav-group-items">
-            ${g.items.map(renderItem).join("")}
+            ${g.sections.map((section) => `
+              <div class="nav-section" role="group" aria-label="${esc(section.label)}">
+                <div class="nav-section-label" aria-hidden="true">${esc(section.label)}</div>
+                ${section.items.map(renderItem).join("")}
+              </div>
+            `).join("")}
           </div>
         </div>
       `;

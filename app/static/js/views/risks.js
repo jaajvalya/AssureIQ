@@ -250,7 +250,7 @@ export async function renderRisks(container) {
       ${canEdit ? `<div class="page-actions"><button class="btn btn-primary" id="rk-add">Add risk</button></div>` : ""}
     </div>
 
-    <div class="grid-2" style="margin-bottom:10px;">
+    <div class="grid-2" style="margin-bottom:14px;">
       <div class="card" style="margin:0;">
         <div class="card-header"><div><h2 class="card-title">Open risks with today's controls</h2><p class="card-desc">Likelihood up the side, impact along the bottom</p></div></div>
         <div class="card-body">${riskMatrix(open)}</div>

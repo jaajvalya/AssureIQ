@@ -42,9 +42,15 @@ function openChangePasswordModal() {
   });
 }
 
+/** First and last initials, leaving out a title such as "Dr." */
+function initials(name) {
+  const words = name.split(/\s+/).filter((word) => word && !word.endsWith("."));
+  return [words[0], words.length > 1 ? words.at(-1) : ""].map((word) => (word || "").charAt(0).toUpperCase()).join("");
+}
+
 export function initAccountMenu() {
   const menu = document.getElementById("account-menu");
-  document.getElementById("account-dot").style.background = state.user.accent_color;
+  document.getElementById("account-avatar").textContent = initials(state.user.name);
   document.getElementById("account-name").textContent = state.user.name;
   document.getElementById("account-role").textContent = state.user.persona_name;
 
