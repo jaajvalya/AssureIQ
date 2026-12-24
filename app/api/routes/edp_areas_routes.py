@@ -55,7 +55,7 @@ def register_edp_areas_routes(router: Router) -> None:
                classification_tags, purpose_tags, retention_days, days_past_retention, legal_hold,
                residency, zone, registered, abac_protected, dq_score, ai_context_approved, ropa_id, created_at)
                VALUES (?, ?, ?, 'Delta Table', 'A01', 'Unassigned', 'Unassigned', 'Unassigned',
-               'Unclassified, Suspected PII', 'none', 90, 0, 0, 'EU-West', 'raw', 0, 0, 68.0, 0, NULL, ?)""",
+               'Unclassified, Suspected PII', 'none', 90, 0, 0, 'Not set', 'raw', 0, 0, 68.0, 0, NULL, ?)""",
             (new_asset_id, f"urn:pramaan:edp:table:sandbox.discovered.{asset_name}", asset_name, now),
         )
         iss_id = new_id("ISS")

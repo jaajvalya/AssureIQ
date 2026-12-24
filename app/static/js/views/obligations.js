@@ -87,7 +87,7 @@ export async function renderObligations(container) {
                     </td>
                     <td>
                       ${o.mapped_controls.length
-                        ? o.mapped_controls.map((m) => `<span class="badge badge-slate mono" style="margin:0 4px 4px 0;">${esc(m.control_id)}</span>`).join("")
+                        ? o.mapped_controls.map((m) => `<span class="badge badge-slate mono" style="margin:0 4px 4px 0;">${esc(m.id)}</span>`).join("")
                         : `<span class="badge badge-rose">Unmapped Gap (FR-007)</span>`}
                     </td>
                     <td>
@@ -108,7 +108,7 @@ export async function renderObligations(container) {
           <div class="card-header">
             <div>
               <h2 class="card-title">Contractual Obligations Register (FR-004)</h2>
-              <p class="card-desc">DPAs (GDPR Art. 28), HIPAA BAAs (45 CFR 164.504(e)), Data Sharing Agreements &amp; SLAs with expiry monitoring</p>
+              <p class="card-desc">DPAs (GDPR Art. 28), Supplier Quality Agreements, Data Sharing Agreements &amp; SLAs with expiry monitoring</p>
             </div>
           </div>
           <div class="table-wrap">
@@ -163,7 +163,7 @@ export async function renderObligations(container) {
       loadAndDraw();
     });
 
-    // Amend obligation modal (FR-003 / UAT-01)
+    // Amend obligation modal (FR-003)
     container.querySelectorAll("[data-amend-obl]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const oid = btn.dataset.amendObl;
@@ -172,7 +172,7 @@ export async function renderObligations(container) {
         openModal({
           title: `Record Regulatory Amendment — ${oid}`,
           bodyHtml: `
-            <p class="muted" style="margin-top:0;">Recording an amendment creates a new version history entry and automatically flags all mapped controls as <strong>review_required</strong> (FR-003 / UAT-01).</p>
+            <p class="muted" style="margin-top:0;">Recording an amendment creates a new version history entry and automatically flags all mapped controls as <strong>review_required</strong> (FR-003).</p>
             <div class="form-grid">
               <div class="form-field">
                 <label>New Version</label>
@@ -267,7 +267,7 @@ export async function renderObligations(container) {
           document.getElementById("csv-run").onclick = async () => {
             const res = await apiPost("/api/obligations/bulk-import", { csv: document.getElementById("csv-input").value });
             closeModal();
-            toast(`Bulk import completed: ${res.created.length} created, ${res.rejected.length} rejected.`, res.rejected.length ? "warning" : "success");
+            toast(`Bulk import completed: ${res.created.length} created, ${res.rejected.length} rejected.${res.rejected.length ? ` Row ${res.rejected[0].row}: ${res.rejected[0].reason}` : ""}`, res.rejected.length ? "warning" : "success");
             loadAndDraw();
           };
         },
@@ -275,5 +275,5 @@ export async function renderObligations(container) {
     });
   };
 
-  loadAndDraw();
+  await loadAndDraw();
 }

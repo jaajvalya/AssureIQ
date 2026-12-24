@@ -1,4 +1,4 @@
-"""A06 & M11 Downstream Lineage Graph Blast-Radius Traversal Service (FR-040, FR-124, UAT-05)."""
+"""A06 & M11 Downstream Lineage Graph Blast-Radius Traversal Service (FR-040, FR-124)."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def traverse_lineage_impact(conn: sqlite3.Connection, asset_id: str) -> dict[str
                     downstream.append(node)
                     queue.append((tgt, depth + 1))
 
-    high_risk = any("AI" in a["asset_type"] or "BCBS" in a["classification_tags"] for a in downstream)
+    high_risk = any("AI" in a["asset_type"] or "DOE Certification" in a["classification_tags"] for a in downstream)
     return {
         "root_asset": dict(root),
         "downstream_count": len(downstream),

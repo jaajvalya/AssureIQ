@@ -2,7 +2,7 @@
 import { apiGet, apiPost } from "../core/api.js";
 import { esc, fmtDateTime, statusBadge } from "../core/formatters.js";
 import { renderSparkline } from "../components/charts.js";
-import { closeModal, openModal } from "../components/modal.js";
+import { openControlTestModal } from "../components/control_test_modal.js";
 import { toast } from "../components/toast.js";
 
 export async function renderMonitoring(container) {
@@ -32,7 +32,7 @@ export async function renderMonitoring(container) {
           <div class="card-header">
             <div>
               <h2 class="card-title">NIST SP 800-55v1 Measurement &amp; Metric Store (RPT-04)</h2>
-              <p class="card-desc">Every measure includes full SP 800-55 template fields, owner/collector separation (FR-025), and verifiable deterministic recomputation (NFR-10 / UAT-13)</p>
+              <p class="card-desc">Every measure includes full SP 800-55 template fields, owner/collector separation (FR-025), and verifiable deterministic recomputation (NFR-10)</p>
             </div>
           </div>
           <div class="table-wrap">
@@ -135,45 +135,7 @@ export async function renderMonitoring(container) {
     });
 
     document.getElementById("btn-run-ccm-modal")?.addEventListener("click", () => {
-      openModal({
-        title: "Execute CCM or Periodic Control Evaluation (FR-018..020)",
-        bodyHtml: `
-          <p class="muted" style="margin-top:0;">Selecting <strong>Deficient</strong> automatically logs a remediation issue in M09 and updates control health (UAT-09).</p>
-          <div class="form-grid">
-            <div class="form-field full">
-              <label>Control to Evaluate</label>
-              <select class="select" id="ct-ctl">${data.controls.map((c) => `<option value="${esc(c.id)}">${esc(c.id)} — ${esc(c.title)}</option>`).join("")}</select>
-            </div>
-            <div class="form-field">
-              <label>Evaluation Type</label>
-              <select class="select" id="ct-type"><option value="ongoing">Ongoing (Automated CCM)</option><option value="separate">Separate (Periodic Evaluation)</option></select>
-            </div>
-            <div class="form-field">
-              <label>Test Outcome</label>
-              <select class="select" id="ct-res"><option value="effective">Effective (Pass)</option><option value="warning">Warning (Partial)</option><option value="deficient">Deficient (Fail → Auto-Raise Issue)</option></select>
-            </div>
-            <div class="form-field full">
-              <label>Evaluation Findings / Telemetry Notes</label>
-              <textarea class="textarea" id="ct-sum" placeholder="Describe automated scan telemetry or sample test observations..."></textarea>
-            </div>
-          </div>
-        `,
-        footerHtml: `<button class="btn btn-secondary" id="ct-cancel">Cancel</button><button class="btn btn-primary" id="ct-run">Execute &amp; Store Evidence</button>`,
-        onMount: () => {
-          document.getElementById("ct-cancel").onclick = closeModal;
-          document.getElementById("ct-run").onclick = async () => {
-            const cid = document.getElementById("ct-ctl").value;
-            const res = await apiPost(`/api/controls/${cid}/run-test`, {
-              test_type: document.getElementById("ct-type").value,
-              result: document.getElementById("ct-res").value,
-              summary: document.getElementById("ct-sum").value || "Control evaluation executed via workbench.",
-            });
-            closeModal();
-            toast(`Test ${res.test_id} (${res.result.toUpperCase()}) logged with Evidence ${res.evidence_id}${res.created_issue_id ? ` & auto-raised Issue ${res.created_issue_id}` : ""}.`, res.result === "deficient" ? "warning" : "success");
-            renderMonitoring(container);
-          };
-        },
-      });
+      openControlTestModal({ controls: data.controls, onDone: () => renderMonitoring(container) });
     });
   };
 

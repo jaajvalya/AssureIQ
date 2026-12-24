@@ -70,7 +70,7 @@ def register_issues_routes(router: Router) -> None:
         ev_id = (b.get("retest_evidence_id") or "").strip()
         if not retest_passed or not ev_id:
             raise ValidationError(
-                "Closure blocked (FR-034 / UAT-09): A passed retest and linked WORM evidence record "
+                "Closure blocked (FR-034): A passed retest and linked WORM evidence record "
                 "are mandatory before closing a compliance issue."
             )
         if iss["owner"] == ctx.persona["name"]:

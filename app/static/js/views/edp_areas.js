@@ -1,6 +1,6 @@
 /** All 10 EDP Areas (A01–A10), 45 Elements, Assets, Lineage Impact DAG & RoPA. */
 import { apiGet, apiPost } from "../core/api.js";
-import { esc, statusBadge } from "../core/formatters.js";
+import { esc, statusBadge, fmtQuality } from "../core/formatters.js";
 import { state } from "../core/state.js";
 import { renderLineageDAG } from "../components/charts.js";
 import { toast } from "../components/toast.js";
@@ -21,8 +21,9 @@ const AREAS = [
 export async function renderEdpAreas(container) {
   const data = await apiGet("/api/edp-areas");
   let activeArea = state.selectedEdpArea || "A01";
-  let selectedLineageAsset = "AST-002";
-  let impactResult = await apiGet(`/api/assets/${selectedLineageAsset}/impact`);
+  // Start from the first linked asset; a new workspace has no lineage yet.
+  let selectedLineageAsset = data.lineage_edges[0]?.target_asset_id || null;
+  let impactResult = selectedLineageAsset ? await apiGet(`/api/assets/${selectedLineageAsset}/impact`) : null;
 
   const draw = () => {
     const areaElements = data.elements.filter((e) => e.area_code === activeArea);
@@ -37,7 +38,7 @@ export async function renderEdpAreas(container) {
           <p class="page-subtitle">Inspect all 45 compliance elements across the 10 EDP areas—each tracking enforcement point, SP 800-55 measure, and evidence—plus interactive lineage impact and retention enforcement.</p>
         </div>
         <div class="page-actions">
-          <button class="btn btn-secondary" id="btn-discovery-scan">Run Catalog Discovery Scan (UAT-14)</button>
+          <button class="btn btn-secondary" id="btn-discovery-scan">Run Catalog Discovery Scan</button>
         </div>
       </div>
 
@@ -97,18 +98,18 @@ export async function renderEdpAreas(container) {
         </div>
       </div>
 
-      <!-- End-to-End Lineage & Change Impact Blast Radius (A06 & UAT-05) -->
+      <!-- End-to-End Lineage & Change Impact Blast Radius (A06) -->
       <div class="card" style="margin-bottom:10px;">
         <div class="card-header">
           <div>
-            <h2 class="card-title">End-to-End Lineage &amp; Change Impact Analyzer (A06 / UAT-05)</h2>
-            <p class="card-desc">Click any asset node to compute downstream blast radius across curated tables, BCBS 239 marts, RAG vector indexes, and High-Risk AI models.</p>
+            <h2 class="card-title">End-to-End Lineage &amp; Change Impact Analyzer (A06)</h2>
+            <p class="card-desc">Click any asset node to compute downstream blast radius across curated tables, certification tables, RAG vector indexes, and AI models.</p>
           </div>
-          <span class="badge ${impactResult.breaking_change_risk === "HIGH" ? "badge-rose" : "badge-blue"}">
+          ${!impactResult ? "" : `<span class="badge ${impactResult.breaking_change_risk === "HIGH" ? "badge-rose" : "badge-blue"}">
             Breaking Change Risk: ${esc(impactResult.breaking_change_risk)} (${impactResult.downstream_count} downstream)
-          </span>
+          </span>`}
         </div>
-        <div class="card-body">
+        ${!impactResult ? `<div class="card-body muted">No lineage recorded yet.</div>` : `<div class="card-body">
           <div class="lineage-canvas" id="lineage-svg-wrap">
             ${renderLineageDAG(data.assets, data.lineage_edges, selectedLineageAsset)}
           </div>
@@ -124,10 +125,10 @@ export async function renderEdpAreas(container) {
               </div>
             </div>
           </div>
-        </div>
+        </div>`}
       </div>
 
-      <!-- Platform Asset Inventory & Retention Enforcement (A01, A07, A09, UAT-06) -->
+      <!-- Platform Asset Inventory & Retention Enforcement (A01, A07, A09) -->
       <div class="card" style="margin-bottom:10px;">
         <div class="card-header">
           <div>
@@ -165,7 +166,7 @@ export async function renderEdpAreas(container) {
                   </td>
                   <td>
                     <div>${esc(a.residency)}</div>
-                    <span class="cell-sub">${a.abac_protected ? "<span class='text-emerald'>ABAC Enforced</span>" : "<span class='text-rose'>No ABAC</span>"} · DQ ${a.dq_score}%</span>
+                    <span class="cell-sub">${a.abac_protected ? "<span class='text-emerald'>ABAC Enforced</span>" : "<span class='text-rose'>No ABAC</span>"} · DQ ${fmtQuality(a.dq_score)}</span>
                   </td>
                   <td>
                     ${a.ai_context_approved ? '<span class="badge badge-emerald">Approved Source</span>' : '<span class="badge badge-slate">Not Allowlisted</span>'}
@@ -181,7 +182,9 @@ export async function renderEdpAreas(container) {
                                <button class="btn btn-secondary btn-xs" data-ret-hold="${esc(a.id)}">Legal Hold</button>
                              </div>
                            </div>`
-                      : `<span class="badge badge-emerald">Within ${a.retention_days}d</span>`}
+                      : a.retention_days
+                        ? `<span class="badge badge-emerald">Within ${a.retention_days}d</span>`
+                        : `<span class="badge badge-slate">Not set</span>`}
                   </td>
                 </tr>
               `).join("")}

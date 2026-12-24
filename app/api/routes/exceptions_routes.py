@@ -92,12 +92,12 @@ def register_exceptions_routes(router: Router) -> None:
             if ex["requested_by"] == ctx.persona["name"]:
                 raise SegregationOfDutiesError(
                     "Segregation of Duties (FR-031 / FR-048): The requestor cannot approve their own exception. "
-                    "Switch persona to 2nd Line Compliance or Executive."
+                    "Ask 2nd Line Compliance or an Executive to decide."
                 )
             if ex["residual_risk"] in ("high", "critical") and not ctx.persona["can_approve_high_risk_exception"]:
                 raise AuthorityMatrixError(
                     f"Delegated Authority Matrix (FR-031): {ex['residual_risk'].upper()} residual-risk exceptions "
-                    "require Executive / CDO approval. Switch persona to Executive."
+                    "require Executive / CDO approval."
                 )
 
         ctx.conn.execute(

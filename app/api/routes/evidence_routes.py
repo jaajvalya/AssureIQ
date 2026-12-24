@@ -8,6 +8,7 @@ from app.core.rbac import require_management_write
 from app.db.audit_log import append_audit_log
 from app.db.connection import row_to_dict, rows_to_list
 from app.services.evidence_service import (
+    UPLOADED_FILE_EVIDENCE,
     create_evidence_record,
     verify_all_evidence,
     verify_evidence_integrity,
@@ -35,6 +36,8 @@ def register_evidence_routes(router: Router) -> None:
         title = (b.get("title") or "").strip()
         if not title:
             raise ValidationError("Evidence title is required")
+        if b.get("evidence_type") == UPLOADED_FILE_EVIDENCE:
+            raise ValidationError("Upload the file on the Connectors page to record this type of evidence")
         evd_id, digest = create_evidence_record(
             ctx.conn,
             title=title,

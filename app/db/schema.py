@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import re
+import sqlite3
 from pathlib import Path
 
 from app.db.connection import get_conn
 
 # Ordered in reverse foreign-key dependency order for clean truncation/reset
 ALL_TABLES: tuple[str, ...] = (
+    "auth_login_attempts",
+    "auth_sessions",
+    "auth_credentials",
     "edp_governance_decisions",
     "edp_governance_domains",
     "edp_governance_councils",
@@ -18,15 +23,17 @@ ALL_TABLES: tuple[str, ...] = (
     "admin_roles",
     "compliance_framework_config",
     "board_reports",
-    "integrations",
+    "connector_records",
     "edp_area_elements",
     "auditor_findings",
     "audit_log",
     "maturity_assessments",
     "incidents",
+    "risk_history",
     "risks_kris",
     "issues",
     "exceptions",
+    "uploaded_files",
     "evidence",
     "control_tests",
     "measure_values",
@@ -196,10 +203,11 @@ CREATE TABLE IF NOT EXISTS assets (
     zone TEXT NOT NULL DEFAULT 'curated',
     registered INTEGER NOT NULL DEFAULT 1,
     abac_protected INTEGER NOT NULL DEFAULT 1,
-    dq_score REAL NOT NULL DEFAULT 98.0,
+    dq_score REAL,
     ai_context_approved INTEGER NOT NULL DEFAULT 0,
     ropa_id TEXT,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    source TEXT NOT NULL DEFAULT 'manual'
 );
 
 -- Lineage Edges (A06 & M11 Blast Radius)
@@ -340,21 +348,44 @@ CREATE TABLE IF NOT EXISTS issues (
 CREATE TABLE IF NOT EXISTS risks_kris (
     id TEXT PRIMARY KEY,
     title TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
     category TEXT NOT NULL,
-    platform_area TEXT NOT NULL,
+    platform_area TEXT,
     owner TEXT NOT NULL,
+    inherent_likelihood INTEGER CHECK (inherent_likelihood BETWEEN 1 AND 5),
+    inherent_impact INTEGER CHECK (inherent_impact BETWEEN 1 AND 5),
+    residual_likelihood INTEGER CHECK (residual_likelihood BETWEEN 1 AND 5),
+    residual_impact INTEGER CHECK (residual_impact BETWEEN 1 AND 5),
     inherent_score INTEGER NOT NULL,
     residual_score INTEGER NOT NULL,
     appetite_threshold INTEGER NOT NULL,
-    linked_controls TEXT NOT NULL,
-    kri_name TEXT NOT NULL,
-    kri_current REAL NOT NULL,
-    kri_unit TEXT NOT NULL,
-    kri_green_max REAL NOT NULL,
-    kri_yellow_max REAL NOT NULL,
-    kri_status TEXT NOT NULL CHECK (kri_status IN ('green', 'yellow', 'red')),
+    treatment TEXT NOT NULL DEFAULT 'mitigate' CHECK (treatment IN ('mitigate', 'accept', 'transfer', 'avoid')),
+    linked_controls TEXT NOT NULL DEFAULT '',
+    kri_name TEXT,
+    kri_current REAL,
+    kri_unit TEXT NOT NULL DEFAULT '',
+    kri_green_max REAL,
+    kri_yellow_max REAL,
+    kri_status TEXT CHECK (kri_status IN ('green', 'yellow', 'red')),
     preplanned_action TEXT NOT NULL,
+    next_review_date TEXT,
+    last_reviewed_at TEXT,
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed')),
+    closure_reason TEXT,
     updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS risk_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    risk_id TEXT NOT NULL REFERENCES risks_kris(id),
+    recorded_at TEXT NOT NULL,
+    actor TEXT NOT NULL,
+    event TEXT NOT NULL CHECK (event IN ('added', 'changed', 'reviewed', 'closed', 'reopened')),
+    residual_score INTEGER NOT NULL,
+    appetite_threshold INTEGER NOT NULL,
+    kri_current REAL,
+    kri_status TEXT,
+    note TEXT NOT NULL DEFAULT ''
 );
 
 -- 17. M11 Incidents & Regulatory Clocks
@@ -431,15 +462,89 @@ CREATE TABLE IF NOT EXISTS edp_area_elements (
     score REAL NOT NULL
 );
 
--- INT-01..INT-14 Integrations
-CREATE TABLE IF NOT EXISTS integrations (
+-- Connectors: settings (never tokens), run history & the records read from each system
+CREATE TABLE IF NOT EXISTS connectors (
     id TEXT PRIMARY KEY,
-    system_name TEXT NOT NULL,
-    purpose TEXT NOT NULL,
-    interface_type TEXT NOT NULL,
-    status TEXT NOT NULL CHECK (status IN ('connected', 'degraded', 'configured')),
-    last_sync_at TEXT NOT NULL,
-    events_24h INTEGER NOT NULL DEFAULT 0
+    base_url TEXT NOT NULL DEFAULT '',
+    settings_json TEXT NOT NULL DEFAULT '{}',
+    schedule_minutes INTEGER NOT NULL DEFAULT 0,
+    control_id TEXT NOT NULL DEFAULT '',
+    last_evidence_hash TEXT NOT NULL DEFAULT '',
+    updated_by TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS connector_runs (
+    id TEXT PRIMARY KEY,
+    connector_id TEXT NOT NULL REFERENCES connectors(id),
+    run_type TEXT NOT NULL CHECK (run_type IN ('test', 'sync')),
+    trigger_type TEXT NOT NULL CHECK (trigger_type IN ('manual', 'schedule')),
+    triggered_by TEXT NOT NULL,
+    started_at TEXT NOT NULL,
+    finished_at TEXT,
+    status TEXT NOT NULL CHECK (status IN ('running', 'success', 'failed')),
+    records_read INTEGER NOT NULL DEFAULT 0,
+    records_created INTEGER NOT NULL DEFAULT 0,
+    records_updated INTEGER NOT NULL DEFAULT 0,
+    records_removed INTEGER NOT NULL DEFAULT 0,
+    message TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_connector_runs ON connector_runs (connector_id, started_at);
+
+CREATE TABLE IF NOT EXISTS connector_records (
+    connector_id TEXT NOT NULL REFERENCES connectors(id),
+    record_type TEXT NOT NULL,
+    external_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    status TEXT NOT NULL,
+    owner TEXT NOT NULL,
+    url TEXT NOT NULL,
+    source_updated_at TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    linked_type TEXT NOT NULL DEFAULT '',
+    linked_id TEXT NOT NULL DEFAULT '',
+    present INTEGER NOT NULL DEFAULT 1,
+    first_seen_at TEXT NOT NULL,
+    last_seen_at TEXT NOT NULL,
+    PRIMARY KEY (connector_id, record_type, external_id)
+);
+
+-- Files added on the Connectors page
+CREATE TABLE IF NOT EXISTS uploaded_files (
+    id TEXT PRIMARY KEY,
+    filename TEXT NOT NULL,
+    purpose TEXT NOT NULL CHECK (purpose IN ('document', 'assets', 'issues')),
+    control_id TEXT NOT NULL DEFAULT '',
+    evidence_id TEXT REFERENCES evidence(id),
+    size_bytes INTEGER NOT NULL,
+    sha256 TEXT NOT NULL,
+    content BLOB NOT NULL,
+    result TEXT NOT NULL,
+    uploaded_by TEXT NOT NULL,
+    uploaded_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_uploaded_files_evidence ON uploaded_files (evidence_id);
+
+-- Application logs shown on the Logs page
+CREATE TABLE IF NOT EXISTS app_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL,
+    level TEXT NOT NULL,
+    category TEXT NOT NULL,
+    message TEXT NOT NULL,
+    request_id TEXT,
+    method TEXT,
+    path TEXT,
+    status_code INTEGER,
+    duration_ms REAL,
+    username TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_app_logs_created ON app_logs (created_at);
+
+-- Workspace-level facts such as its name and whether it holds sample data
+CREATE TABLE IF NOT EXISTS platform_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
 );
 
 -- RPT-01..RPT-15 Archived Board Reports
@@ -549,6 +654,27 @@ CREATE TABLE IF NOT EXISTS admin_user_groups (
     UNIQUE(user_id, group_id)
 );
 
+-- Sign-in: password hashes, sessions (token hashes only) & failed-attempt counters
+CREATE TABLE IF NOT EXISTS auth_credentials (
+    user_id TEXT PRIMARY KEY REFERENCES admin_users(id) ON DELETE CASCADE,
+    password_hash TEXT NOT NULL,
+    must_change_password INTEGER NOT NULL DEFAULT 0,
+    password_changed_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS auth_sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES admin_users(id) ON DELETE CASCADE,
+    created_at INTEGER NOT NULL,
+    last_seen_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS auth_login_attempts (
+    login_key TEXT PRIMARY KEY,
+    failed_count INTEGER NOT NULL,
+    last_attempt_at INTEGER NOT NULL
+);
+
 -- EDP Data Governance: Councils, Domains & Board Decisions
 CREATE TABLE IF NOT EXISTS edp_governance_councils (
     id TEXT PRIMARY KEY,
@@ -598,10 +724,36 @@ CREATE TABLE IF NOT EXISTS edp_governance_decisions (
 """
 
 
+def _rebuild_if_older(conn: sqlite3.Connection, table: str, newest_column: str) -> bool:
+    """Rebuild a table created before newest_column existed, keeping its rows."""
+    cols = [row["name"] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()]
+    if newest_column in cols:
+        return False
+    create_sql = re.search(rf"CREATE TABLE IF NOT EXISTS ({table} \(.*?\n\);)", SCHEMA_SQL, re.S).group(1)
+    names = ", ".join(cols)
+    conn.executescript(
+        f"""PRAGMA foreign_keys = OFF;
+        BEGIN;
+        CREATE TABLE new_{create_sql}
+        INSERT INTO new_{table} ({names}) SELECT {names} FROM {table};
+        DROP TABLE {table};
+        ALTER TABLE new_{table} RENAME TO {table};
+        COMMIT;
+        PRAGMA foreign_keys = ON;"""
+    )
+    return True
+
+
 def init_db(db_path: Path | None = None) -> None:
     conn = get_conn(db_path)
     try:
         conn.executescript(SCHEMA_SQL)
+        conn.execute("DROP TABLE IF EXISTS integrations")  # Held made-up connection statuses; replaced by connectors.
+        _rebuild_if_older(conn, "assets", "source")  # Older tables also require a quality score.
+        if _rebuild_if_older(conn, "risks_kris", "treatment"):
+            # Incidents and breach clocks moved from the risks page to their own page.
+            conn.execute("UPDATE compliance_framework_config SET linked_route = 'incidents' WHERE item_code = 'SOP-BREACH'")
+            conn.execute("UPDATE admin_personas SET landing_route = 'incidents' WHERE landing_route = 'risks'")
         cols = {row["name"] for row in conn.execute("PRAGMA table_info(controls)").fetchall()}
         if "control_category" not in cols:
             conn.execute(

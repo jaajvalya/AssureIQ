@@ -29,7 +29,6 @@ export async function renderExecutive(container, navigate) {
         <p class="page-subtitle">Real-time control effectiveness, obligation coverage, automated gate telemetry, and regulatory readiness across all 10 EDP areas.</p>
       </div>
       <div class="page-actions">
-        <button class="btn btn-secondary" id="btn-run-uat-quick">Verify 15 UAT Scenarios</button>
         <button class="btn btn-primary" id="btn-gen-board-report">Generate Board Report (RPT-01)</button>
       </div>
     </div>
@@ -198,7 +197,7 @@ export async function renderExecutive(container, navigate) {
           <h2 class="card-title">Data Compliance Risks &amp; Key Risk Indicators (M10)</h2>
           <p class="card-desc">Monitored against board-approved risk appetite and automated trigger actions</p>
         </div>
-        <button class="btn btn-secondary btn-sm" id="btn-goto-risks">Open Risk &amp; Incident Center</button>
+        <button class="btn btn-secondary btn-sm" id="btn-goto-risks">Open Risk Register</button>
       </div>
       <div class="table-wrap">
         <table class="data-table">
@@ -216,10 +215,10 @@ export async function renderExecutive(container, navigate) {
             ${data.top_risks.map((r) => `
               <tr>
                 <td><span class="mono muted">${esc(r.id)}</span><span class="cell-title">${esc(r.title)}</span></td>
-                <td><span class="badge badge-slate">${esc(r.platform_area)}</span></td>
+                <td>${r.platform_area ? `<span class="badge badge-slate">${esc(r.platform_area)}</span>` : "—"}</td>
                 <td class="tnum"><strong>${r.residual_score}</strong> <span class="muted">/ ${r.appetite_threshold} max</span></td>
-                <td><span class="cell-title">${esc(r.kri_name)}</span><span class="cell-sub tnum">Current: <strong>${r.kri_current} ${esc(r.kri_unit)}</strong></span></td>
-                <td>${statusBadge(r.kri_status)}</td>
+                <td>${r.kri_name ? `<span class="cell-title">${esc(r.kri_name)}</span><span class="cell-sub tnum">Current: <strong>${r.kri_current} ${esc(r.kri_unit)}</strong></span>` : "—"}</td>
+                <td>${r.kri_status ? statusBadge(r.kri_status) : "—"}</td>
                 <td style="font-size:12.5px;max-width:300px;">${esc(r.preplanned_action)}</td>
               </tr>
             `).join("")}
@@ -251,8 +250,7 @@ export async function renderExecutive(container, navigate) {
 
   document.getElementById("btn-goto-policies")?.addEventListener("click", () => navigate("policies"));
   document.getElementById("btn-goto-risks")?.addEventListener("click", () => navigate("risks"));
-  document.getElementById("btn-goto-breach")?.addEventListener("click", () => navigate("risks"));
-  document.getElementById("btn-run-uat-quick")?.addEventListener("click", () => navigate("governance"));
+  document.getElementById("btn-goto-breach")?.addEventListener("click", () => navigate("incidents"));
 
   document.getElementById("btn-gen-board-report")?.addEventListener("click", async () => {
     const res = await apiPost("/api/reports/board", {});

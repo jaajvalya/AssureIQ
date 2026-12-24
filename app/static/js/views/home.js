@@ -1,7 +1,7 @@
 /** Pramaan Home — Visual Status Command Center & Executive Dashboards. */
 import { apiGet, apiPost } from "../core/api.js";
 import { esc, fmtDateTime, statusBadge } from "../core/formatters.js";
-import { ROLE_META, state } from "../core/state.js";
+import { state } from "../core/state.js";
 import {
   renderMaturityBarChart,
   renderMiniRing,
@@ -45,26 +45,25 @@ export async function renderHome(container, navigate) {
   const ib = data.issues_breakdown || { open_total: 0, overdue: 0, by_severity: { critical: 0, high: 0, medium: 0, low: 0 } };
   const rs = data.risk_summary || { total: 0, green: 0, yellow: 0, red: 0, over_appetite: 0 };
   const es = data.element_status || { compliant: 0, attention: 0, non_compliant: 0, total: 45 };
-  const intg = data.integrations_summary || { connected: 0, degraded: 0, total: 0, events_24h: 0 };
+  const intg = data.integrations_summary || { connected: 0, failed: 0, total: 0, records: 0 };
   const chainValid = Boolean(data.chain_status?.verified);
   const chainCount = data.chain_status?.total_entries || 0;
   const activeBreach = data.active_breaches?.[0] || null;
-  const persona = ROLE_META[state.role] || ROLE_META.compliance;
 
   const totalCtls = Math.max(1, k.total_controls);
   const autoPct = Math.round((cb.by_automation.automated / totalCtls) * 100);
   const semiPct = Math.round((cb.by_automation.semi_automated / totalCtls) * 100);
-  const manualPct = Math.max(0, 100 - autoPct - semiPct);
+  const manualPct = k.total_controls ? Math.max(0, 100 - autoPct - semiPct) : 0;
 
   const elCompPct = Math.round((es.compliant / Math.max(1, es.total)) * 100);
   const elAttnPct = Math.round((es.attention / Math.max(1, es.total)) * 100);
-  const elNonPct = Math.max(0, 100 - elCompPct - elAttnPct);
+  const elNonPct = es.total ? Math.max(0, 100 - elCompPct - elAttnPct) : 0;
 
   const gateDenom = Math.max(1, gs.total);
   const gateAllowPct = Math.round((gs.allow / gateDenom) * 100);
   const gateWarnPct = Math.round((gs.warn / gateDenom) * 100);
   const gateQuarPct = Math.round((gs.quarantine / gateDenom) * 100);
-  const gateBlockPct = Math.max(0, 100 - gateAllowPct - gateWarnPct - gateQuarPct);
+  const gateBlockPct = gs.total ? Math.max(0, 100 - gateAllowPct - gateWarnPct - gateQuarPct) : 0;
 
   const maturityGaps = (data.maturity || []).filter((m) => m.current_tier < m.target_tier).length;
   const avgMaturity = data.maturity?.length
@@ -87,7 +86,7 @@ export async function renderHome(container, navigate) {
   const sevCritPct = Math.round((ib.by_severity.critical / openSevDenom) * 100);
   const sevHighPct = Math.round((ib.by_severity.high / openSevDenom) * 100);
   const sevMedPct = Math.round((ib.by_severity.medium / openSevDenom) * 100);
-  const sevLowPct = Math.max(0, 100 - sevCritPct - sevHighPct - sevMedPct);
+  const sevLowPct = ib.open_total ? Math.max(0, 100 - sevCritPct - sevHighPct - sevMedPct) : 0;
 
   container.innerHTML = `
     <!-- Executive Visual Status Hero Bar -->
@@ -98,14 +97,13 @@ export async function renderHome(container, navigate) {
             <span class="dot ${dotClass(ov.level)}"></span>
             ${esc(ov.label)}
           </span>
-          <span class="muted" style="font-size:11.5px;">Pramaan Enterprise Command · ${esc(persona.label)}</span>
+          <span class="muted" style="font-size:11.5px;">Pramaan Enterprise Command · ${esc(state.user.name)} · ${esc(state.user.persona_name)}</span>
         </div>
         <h1 class="page-title" style="margin-top:4px;">Compliance Operations Home &amp; Executive Dashboards</h1>
         <p class="page-subtitle" style="margin-top:2px;">${esc(ov.summary)} Live telemetry across 10 EDP areas, 15 compliance modules, policy gates, and immutable evidence.</p>
       </div>
       <div class="page-actions">
         <button class="btn btn-secondary btn-sm" id="home-btn-exec">Detailed Board View →</button>
-        <button class="btn btn-soft-blue btn-sm" id="home-btn-uat">Verify 15 UATs</button>
         <button class="btn btn-primary btn-sm" id="home-btn-board">Generate Board Pack (RPT-01)</button>
       </div>
     </div>
@@ -129,8 +127,8 @@ export async function renderHome(container, navigate) {
         <span><strong>WORM Vault:</strong> ${k.evidence_total} SHA-256 artifacts (${k.stale_evidence} stale)</span>
       </button>
       <button class="heartbeat-chip" data-nav="governance">
-        <span class="dot ${intg.degraded > 0 ? "dot-amber" : "dot-emerald"}"></span>
-        <span><strong>Connectors:</strong> ${intg.connected}/${intg.total} live · ${intg.events_24h.toLocaleString()} events/24h</span>
+        <span class="dot ${intg.failed > 0 ? "dot-amber" : intg.connected > 0 ? "dot-emerald" : "dot-slate"}"></span>
+        <span><strong>Connectors:</strong> ${intg.connected} of ${intg.total} connected · ${intg.records.toLocaleString()} records</span>
       </button>
     </div>
 
@@ -149,7 +147,7 @@ export async function renderHome(container, navigate) {
             <div style="font-size:10.5px;font-weight:600;text-transform:uppercase;color:#B91C1C;">Notification Deadline</div>
             <div class="clock-digits" id="home-breach-clock" data-deadline="${esc(activeBreach.authority_deadline)}">${formatCountdown(activeBreach.authority_deadline)}</div>
           </div>
-          <button class="btn btn-danger-soft btn-sm" data-nav="risks">Manage Clock →</button>
+          <button class="btn btn-danger-soft btn-sm" data-nav="incidents">Manage Clock →</button>
         </div>
       </div>
     ` : ""}
@@ -274,7 +272,7 @@ export async function renderHome(container, navigate) {
               <span style="font-size:11.5px;font-weight:600;color:#334155;">Board Reporting Trend</span>
               <span style="font-size:11px;color:#059669;font-weight:600;">Target: 95.0%</span>
             </div>
-            ${renderTrendAreaChart(data.posture_trend, 95)}
+            ${renderTrendAreaChart(data.posture_trend, 95) || `<div class="muted" style="font-size:12px;">Shown after the first board report.</div>`}
           </div>
         </div>
       </div>
@@ -342,7 +340,7 @@ export async function renderHome(container, navigate) {
                   })
                   .join("")}
               </div>`
-            : `<div style="padding:18px 8px;text-align:center;color:#059669;font-weight:600;font-size:13px;">Zero critical items in queue — all systems nominal.</div>`}
+            : `<div style="padding:18px 8px;text-align:center;color:#059669;font-weight:600;font-size:13px;">Nothing needs attention.</div>`}
         </div>
       </div>
     </div>
@@ -591,7 +589,6 @@ export async function renderHome(container, navigate) {
   });
 
   document.getElementById("home-btn-exec")?.addEventListener("click", () => navigate("executive"));
-  document.getElementById("home-btn-uat")?.addEventListener("click", () => navigate("governance"));
   document.getElementById("home-btn-board")?.addEventListener("click", async () => {
     const res = await apiPost("/api/reports/board", {});
     toast(`Board Report ${res.id} generated and archived (${res.posture_score}% posture).`, "success");

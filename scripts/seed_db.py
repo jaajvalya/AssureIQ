@@ -3,7 +3,8 @@
 
 Usage:
     python3 scripts/seed_db.py
-    python3 scripts/seed_db.py --force
+    python3 scripts/seed_db.py --force    # reset to the sample data
+    python3 scripts/seed_db.py --empty    # remove all GRC records, keep users and settings
 """
 
 from __future__ import annotations
@@ -17,12 +18,14 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from app.db.connection import get_conn, get_db_path, set_db_path
-from app.seed import seed_database
+from app.seed import empty_workspace, seed_database
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Initialize schema and seed Pramaan enterprise dataset.")
-    parser.add_argument("--force", action="store_true", help="Wipe all tables and re-seed from scratch")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--force", action="store_true", help="Wipe all records and load the sample data again")
+    mode.add_argument("--empty", action="store_true", help="Delete all GRC records, keeping users, roles and settings")
     parser.add_argument("--db", type=Path, default=None, help="Override SQLite database path")
     return parser.parse_args(argv)
 
@@ -32,7 +35,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.db:
         set_db_path(args.db)
 
-    seeded = seed_database(force=args.force)
+    seeded = False
+    if args.empty:
+        empty_workspace()
+    else:
+        seeded = seed_database(force=args.force)
     conn = get_conn()
     try:
         counts = {
@@ -47,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         conn.close()
 
-    action = "Reseeded" if (seeded and args.force) else ("Seeded" if seeded else "Verified existing")
+    action = "Emptied" if args.empty else "Reseeded" if (seeded and args.force) else ("Seeded" if seeded else "Verified existing")
     print(f"[Pramaan] {action} database at: {get_db_path()}")
     print("           " + " | ".join(f"{k}={v}" for k, v in counts.items()))
     return 0

@@ -61,11 +61,6 @@ PERSONAS: dict[str, dict[str, Any]] = {
 }
 
 
-def get_persona(role_header: str | None) -> dict[str, Any]:
-    key = (role_header or "compliance").strip().lower()
-    return PERSONAS.get(key, PERSONAS["compliance"])
-
-
 def require_management_write(
     persona: dict[str, Any],
     conn: sqlite3.Connection,
@@ -94,11 +89,31 @@ def require_management_write(
         )
 
 
+def require_admin(persona: dict[str, Any]) -> None:
+    """Only roles with the 'manage admin' capability may view or change Admin (IAM)."""
+    if not persona["can_manage_admin"]:
+        raise AuthorityMatrixError("Only administrators can manage users and access", code="ADMIN_ONLY")
+
+
+def require_admin_write(persona: dict[str, Any], conn: sqlite3.Connection, action: str, obj_id: str) -> None:
+    """Guard every Admin (IAM) change and record refused attempts."""
+    require_management_write(persona, conn, action, obj_id)
+    if not persona["can_manage_admin"]:
+        from app.db.audit_log import append_audit_log
+
+        append_audit_log(
+            conn, persona["name"], persona["role"], "BLOCKED_ADMIN_WRITE", "admin", obj_id, None,
+            {"attempted_action": action},
+        )
+        conn.commit()
+    require_admin(persona)
+
+
 def require_auditor_role(persona: dict[str, Any]) -> None:
     """Enforce NFR-18 logical separation: only 3rd-Line Internal Audit may write independent findings."""
     if not persona["can_write_auditor_findings"]:
         raise AuthorityMatrixError(
             "Independence Rule (FR-045 / NFR-18): Only Internal Audit (3rd Line) can record independent "
-            "auditor findings. Switch persona to 'Internal Auditor (3rd Line)'.",
+            "auditor findings.",
             code="AUDITOR_ONLY",
         )

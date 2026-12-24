@@ -12,15 +12,19 @@ export function esc(val) {
 export function fmtDate(iso) {
   if (!iso) return "—";
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
+  if (Number.isNaN(d.getTime())) return esc(iso);
   return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 }
 
 export function fmtDateTime(iso) {
   if (!iso) return "—";
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
+  if (Number.isNaN(d.getTime())) return esc(iso);
   return d.toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+export function fmtQuality(score) {
+  return score === null || score === undefined ? "Not measured" : `${score}%`;
 }
 
 const STATUS_BADGE_MAP = {
@@ -32,6 +36,13 @@ const STATUS_BADGE_MAP = {
   approved: ["badge-emerald", "Approved"],
   closed: ["badge-emerald", "Closed"],
   connected: ["badge-emerald", "Connected"],
+  success: ["badge-emerald", "Success"],
+  ready: ["badge-blue", "Ready"],
+  running: ["badge-blue", "Running"],
+  token_missing: ["badge-amber", "Token Missing"],
+  not_configured: ["badge-slate", "Not Configured"],
+  failed: ["badge-rose", "Failed"],
+  error: ["badge-rose", "Error"],
   satisfactory: ["badge-emerald", "Satisfactory"],
   allow: ["badge-emerald", "ALLOW"],
   green: ["badge-emerald", "Green"],

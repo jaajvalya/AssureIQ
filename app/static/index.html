@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/css/modules.css" />
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app-shell hidden" id="app-shell">
     <!-- Left Navigation Sidebar (Pure White Dominant) -->
     <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
       <div class="brand-header" title="Pramaan — Home">
@@ -48,20 +48,19 @@
         </div>
 
         <div class="topbar-right">
-          <!-- Three Lines Persona Switcher (RBAC + SoD Live Demo) -->
-          <div class="persona-control">
-            <label for="persona-select" class="persona-label">Active Persona</label>
-            <div class="persona-select-wrap">
-              <span class="persona-dot" id="persona-dot"></span>
-              <select id="persona-select" aria-label="Active Persona Role">
-                <option value="compliance">Marcus Chen · 2nd Line Compliance</option>
-                <option value="executive">Elena Vance · Executive / CDO</option>
-                <option value="owner">Priya Nair · 1st Line Data Owner</option>
-                <option value="dpo">Dr. Henrik Lind · DPO (Privacy)</option>
-                <option value="auditor">Sarah Al-Mansoor · Internal Auditor (3rd Line · Read-Only)</option>
-              </select>
+          <span class="badge badge-amber hidden" id="sample-badge" title="The records in this workspace are examples, not real company data">Sample data</span>
+          <!-- Signed-in user -->
+          <details class="account-menu" id="account-menu">
+            <summary aria-label="Account menu">
+              <span class="persona-dot" id="account-dot"></span>
+              <span class="account-name" id="account-name"></span>
+              <span class="account-role" id="account-role"></span>
+            </summary>
+            <div class="account-panel">
+              <button type="button" id="account-change-password">Change password</button>
+              <button type="button" id="account-sign-out">Sign out</button>
             </div>
-          </div>
+          </details>
 
           <button class="btn btn-secondary btn-sm" id="btn-export-pack" title="Export RPT-15 Audit Pack ZIP">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">

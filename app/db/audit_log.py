@@ -39,7 +39,14 @@ def append_audit_log(
     after: Any = None,
     timestamp: str | None = None,
 ) -> dict[str, Any]:
-    """Append an immutable, SHA-256 hash-chained entry to audit_log."""
+    """Append an immutable, SHA-256 hash-chained entry to audit_log.
+
+    The write lock is taken before reading the previous hash, so parallel requests cannot both
+    link to the same entry and fork the chain. A transaction already open here began with a write
+    and therefore holds the lock.
+    """
+    if not conn.in_transaction:
+        conn.execute("BEGIN IMMEDIATE")
     ts = timestamp or utc_now_iso()
     row = conn.execute("SELECT entry_hash FROM audit_log ORDER BY seq DESC LIMIT 1").fetchone()
     prev_hash = row["entry_hash"] if row else GENESIS_HASH

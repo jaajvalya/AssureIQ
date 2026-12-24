@@ -16,9 +16,12 @@ import { renderMonitoring } from "../views/monitoring.js";
 import { renderEvidence } from "../views/evidence.js";
 import { renderExceptions } from "../views/exceptions.js";
 import { renderIssues } from "../views/issues.js";
+import { renderIncidents } from "../views/incidents.js";
 import { renderRisks } from "../views/risks.js";
 import { renderAssurance } from "../views/assurance.js";
 import { renderGovernance } from "../views/governance.js";
+import { renderConnectors } from "../views/connectors.js";
+import { renderLogs } from "../views/logs.js";
 
 export const VIEW_MAP = {
   home: renderHome,
@@ -37,8 +40,11 @@ export const VIEW_MAP = {
   exceptions: renderExceptions,
   issues: renderIssues,
   risks: renderRisks,
+  incidents: renderIncidents,
   assurance: renderAssurance,
   governance: renderGovernance,
+  connectors: renderConnectors,
+  logs: renderLogs,
 };
 
 export async function navigate(routeId) {

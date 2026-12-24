@@ -89,9 +89,8 @@ def _hydrate_edp_governance(conn: Any) -> dict[str, Any]:
         dom["unassigned_assets"] = sum(
             1 for a in d_assets if not a["owner"] or a["owner"].lower() == "unassigned"
         )
-        dom["avg_dq_score"] = (
-            round(sum(float(a["dq_score"]) for a in d_assets) / len(d_assets), 1) if d_assets else 100.0
-        )
+        scores = [float(a["dq_score"]) for a in d_assets if a["dq_score"] is not None]
+        dom["avg_dq_score"] = round(sum(scores) / len(scores), 1) if scores else None
 
     all_obligations = rows_to_list(
         conn.execute("SELECT id, title, obligation_type FROM obligations ORDER BY id").fetchall()

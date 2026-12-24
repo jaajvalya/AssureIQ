@@ -26,7 +26,7 @@ export async function renderPolicies(container) {
         <div class="card-header">
           <div>
             <h2 class="card-title">Interactive Policy-as-Code Evaluator &amp; Dry-Run Simulator (FR-011..013)</h2>
-            <p class="card-desc">Test policies against real EDP assets, purpose tags, DQ scores, or GenAI prompts. Active waivers from M08 (e.g., <span class="mono">EXC-001</span> for <span class="mono">churn_pilot_q4</span>) are resolved automatically.</p>
+            <p class="card-desc">Test policies against real EDP assets, purpose tags, DQ scores, or GenAI prompts. Active waivers from M08 (e.g., <span class="mono">EXC-001</span> for <span class="mono">service_outreach_pilot_q4</span>) are resolved automatically.</p>
           </div>
           <span class="badge badge-blue">Inline Latency &lt; 10ms</span>
         </div>
@@ -46,7 +46,7 @@ export async function renderPolicies(container) {
             </div>
             <div class="form-field">
               <label>Purpose Tag / Prompt / Context Parameter</label>
-              <input class="input" id="sim-param" value="churn_pilot_q4" placeholder="e.g., churn_pilot_q4 (waived) or marketing_ai (blocked) or SSN prompt" />
+              <input class="input" id="sim-param" value="service_outreach_pilot_q4" placeholder="e.g., service_outreach_pilot_q4 (waived) or marketing_ai (blocked) or SSN prompt" />
             </div>
             <div class="form-field">
               <label>Execution Mode</label>
@@ -59,11 +59,11 @@ export async function renderPolicies(container) {
 
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <button class="btn btn-primary" id="btn-run-eval">Evaluate Policy</button>
-            <button class="btn btn-soft-blue btn-sm" data-preset="purpose_waiver">Preset: Purpose Waiver (UAT-04)</button>
+            <button class="btn btn-soft-blue btn-sm" data-preset="purpose_waiver">Preset: Purpose Waiver</button>
             <button class="btn btn-soft-blue btn-sm" data-preset="purpose_block">Preset: Purpose Mismatch Block</button>
-            <button class="btn btn-soft-blue btn-sm" data-preset="rag_block">Preset: Unapproved RAG Source (UAT-08)</button>
-            <button class="btn btn-soft-blue btn-sm" data-preset="dq_fail">Preset: Critical DQ Fail (UAT-03)</button>
-            <button class="btn btn-soft-blue btn-sm" data-preset="dlp_block">Preset: GenAI Prompt IBAN DLP</button>
+            <button class="btn btn-soft-blue btn-sm" data-preset="rag_block">Preset: Unapproved RAG Source</button>
+            <button class="btn btn-soft-blue btn-sm" data-preset="dq_fail">Preset: Critical DQ Fail</button>
+            <button class="btn btn-soft-blue btn-sm" data-preset="dlp_block">Preset: GenAI Prompt SSN DLP</button>
           </div>
 
           ${lastEval ? `
@@ -165,8 +165,8 @@ export async function renderPolicies(container) {
         dq_score: override?.dq_score ?? 94.5,
         criticality: override?.criticality ?? "critical",
         breaking_change: true,
-        source_region: "EU-West",
-        target_region: "US-East",
+        source_region: "US-East",
+        target_region: "EU-West",
       };
       lastEval = await apiPost("/api/policies/evaluate", payload);
       toast(`Policy ${pid} evaluated: ${lastEval.outcome}`, lastEval.outcome === "BLOCK" ? "warning" : "success");
@@ -180,11 +180,11 @@ export async function renderPolicies(container) {
     container.querySelectorAll("[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const p = btn.dataset.preset;
-        if (p === "purpose_waiver") runEval({ policy_id: "POL-002", asset: "customer_profiles_curated", param: "churn_pilot_q4", dry_run: false });
-        if (p === "purpose_block") runEval({ policy_id: "POL-002", asset: "customer_profiles_curated", param: "unauthorized_marketing_ai", dry_run: false });
-        if (p === "rag_block") runEval({ policy_id: "POL-004", asset: "unapproved_hr_export_tmp", param: "", dry_run: false });
-        if (p === "dq_fail") runEval({ policy_id: "POL-003", asset: "bcbs_risk_agg_gold", dq_score: 94.2, criticality: "critical", dry_run: false });
-        if (p === "dlp_block") runEval({ policy_id: "POL-007", asset: "pramaan_assistant_gw", param: "Summarize account IBAN DE89370400440532013000", dry_run: false });
+        if (p === "purpose_waiver") runEval({ policy_id: "POL-002", asset: "product_registrations_curated", param: "service_outreach_pilot_q4", dry_run: false });
+        if (p === "purpose_block") runEval({ policy_id: "POL-002", asset: "product_registrations_curated", param: "unauthorized_marketing_ai", dry_run: false });
+        if (p === "rag_block") runEval({ policy_id: "POL-004", asset: "unapproved_supplier_export_tmp", param: "", dry_run: false });
+        if (p === "dq_fail") runEval({ policy_id: "POL-003", asset: "doe_efficiency_cert_gold", dq_score: 94.2, criticality: "critical", dry_run: false });
+        if (p === "dlp_block") runEval({ policy_id: "POL-007", asset: "service_assistant_gw", param: "Summarize warranty case for SSN 000-00-0000", dry_run: false });
       });
     });
 
@@ -201,7 +201,7 @@ export async function renderPolicies(container) {
             </div>
             <div class="form-field">
               <label>Target Asset</label>
-              <input class="input" id="bg-asset" value="bcbs_risk_agg_gold" />
+              <input class="input" id="bg-asset" value="doe_efficiency_cert_gold" />
             </div>
             <div class="form-field full">
               <label>Authorizing Approver (Cannot be yourself — SoD)</label>

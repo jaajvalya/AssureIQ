@@ -26,6 +26,11 @@ class NotFoundError(ComplianceError):
         super().__init__(message, status_code=404, code="NOT_FOUND")
 
 
+class ConflictError(ComplianceError):
+    def __init__(self, message: str) -> None:
+        super().__init__(message, status_code=409, code="CONFLICT")
+
+
 class ThreeLinesReadOnlyError(ComplianceError):
     def __init__(self, message: str) -> None:
         super().__init__(message, status_code=403, code="THREE_LINES_READONLY")

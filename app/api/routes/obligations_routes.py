@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import csv
 import io
+import sqlite3
 
 from app.api.router import JsonResponse, RequestContext, Router
 from app.core.crypto import new_id, utc_now_iso, utc_today_str
 from app.core.errors import NotFoundError, ValidationError
 from app.core.rbac import require_management_write
+from app.core.validation import validate_fields
 from app.db.audit_log import append_audit_log
 from app.db.connection import row_to_dict, rows_to_list
+from app.db.integrity import to_domain_error
 
 
 def register_obligations_routes(router: Router) -> None:
@@ -206,31 +209,40 @@ def register_obligations_routes(router: Router) -> None:
         rejected: list[dict[str, str]] = []
         now = utc_now_iso()
         for idx, rec in enumerate(records, start=1):
+            try:
+                validate_fields({k: v for k, v in rec.items() if k is not None})
+            except ValidationError as exc:
+                rejected.append({"row": str(idx), "reason": exc.message})
+                continue
             title = (rec.get("title") or "").strip()
             if not title:
                 rejected.append({"row": str(idx), "reason": "Missing required title"})
                 continue
             oid = (rec.get("id") or "").strip() or new_id("OBL")
-            ctx.conn.execute(
-                """INSERT OR REPLACE INTO obligations (id, title, source_document, clause, obligation_type,
-                   jurisdiction, effective_date, expiry_date, applicability_criteria, owner, version,
-                   status, summary, amendment_notes, created_at, updated_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, '1.0', 'active', ?, 'Bulk imported', ?, ?)""",
-                (
-                    oid,
-                    title,
-                    rec.get("source_document") or "Bulk Imported Feed",
-                    rec.get("clause") or "N/A",
-                    rec.get("obligation_type") or "regulatory",
-                    rec.get("jurisdiction") or "Global",
-                    rec.get("effective_date") or utc_today_str(),
-                    rec.get("applicability_criteria") or "Enterprise Data Platform",
-                    rec.get("owner") or ctx.persona["name"],
-                    rec.get("summary") or title,
-                    now,
-                    now,
-                ),
-            )
+            try:
+                ctx.conn.execute(
+                    """INSERT INTO obligations (id, title, source_document, clause, obligation_type,
+                       jurisdiction, effective_date, expiry_date, applicability_criteria, owner, version,
+                       status, summary, amendment_notes, created_at, updated_at)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, '1.0', 'active', ?, 'Bulk imported', ?, ?)""",
+                    (
+                        oid,
+                        title,
+                        rec.get("source_document") or "Bulk Imported Feed",
+                        rec.get("clause") or "N/A",
+                        rec.get("obligation_type") or "regulatory",
+                        rec.get("jurisdiction") or "Global",
+                        rec.get("effective_date") or utc_today_str(),
+                        rec.get("applicability_criteria") or "Enterprise Data Platform",
+                        rec.get("owner") or ctx.persona["name"],
+                        rec.get("summary") or title,
+                        now,
+                        now,
+                    ),
+                )
+            except sqlite3.IntegrityError as exc:
+                rejected.append({"row": str(idx), "reason": to_domain_error(exc).message})
+                continue
             imported.append(oid)
 
         append_audit_log(

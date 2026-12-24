@@ -31,8 +31,8 @@ export async function renderAssurance(container) {
           <h2 class="card-title">Independent 3rd-Line Auditor Findings &amp; Workpapers (M13 · FR-045 / NFR-18)</h2>
           <p class="card-desc">Stored in a logically separated, auditor-owned table. Only <strong>Internal Auditor (3rd Line)</strong> persona can record findings here; management roles have read-only visibility.</p>
         </div>
-        <span class="badge ${state.role === "auditor" ? "badge-emerald" : "badge-slate"}">
-          ${state.role === "auditor" ? "Auditor Write Enabled (3rd Line)" : "Switch Persona to Auditor to Add Findings"}
+        <span class="badge ${state.user.can_write_auditor_findings ? "badge-emerald" : "badge-slate"}">
+          ${state.user.can_write_auditor_findings ? "Auditor Write Enabled (3rd Line)" : "Only Internal Audit Can Add Findings"}
         </span>
       </div>
       <div class="table-wrap">
@@ -66,7 +66,7 @@ export async function renderAssurance(container) {
       </div>
     </div>
 
-    <!-- M14 NIST CSF 2.0 Maturity Heatmap (FR-046 / RPT-14 / UAT-15) -->
+    <!-- M14 NIST CSF 2.0 Maturity Heatmap (FR-046 / RPT-14) -->
     <div class="card">
       <div class="card-header">
         <div>
@@ -120,7 +120,7 @@ export async function renderAssurance(container) {
     openModal({
       title: "Record Independent Auditor Finding (M13 · 3rd Line Only)",
       bodyHtml: `
-        <p class="muted" style="margin-top:0;">Enforces NFR-18 logical separation: this endpoint only accepts writes when the active persona is <strong>Internal Auditor (3rd Line)</strong>.</p>
+        <p class="muted" style="margin-top:0;">Enforces NFR-18 logical separation: this endpoint only accepts writes from users whose role is <strong>Internal Auditor (3rd Line)</strong>.</p>
         <div class="form-grid">
           <div class="form-field full"><label>Finding Title</label><input class="input" id="af-title" placeholder="e.g., Independent sampling identified delayed access recertification" /></div>
           <div class="form-field"><label>Control Tested</label><select class="select" id="af-ctl">${data.controls.map((c) => `<option value="${esc(c.id)}">${esc(c.id)} — ${esc(c.title.slice(0, 34))}</option>`).join("")}</select></div>
@@ -155,7 +155,7 @@ export async function renderAssurance(container) {
       const tgt = Number(btn.dataset.tgt);
       const gaps = btn.dataset.gaps;
       openModal({
-        title: `Maturity Assessment & Gap Action Plan — ${area} (UAT-15)`,
+        title: `Maturity Assessment & Gap Action Plan — ${area}`,
         bodyHtml: `
           <div class="form-grid">
             <div class="form-field"><label>Current CSF 2.0 Tier</label><select class="select" id="mt-cur">${[1,2,3,4].map((t)=>`<option value="${t}" ${t===cur?"selected":""}>${TIER_LABELS[t]}</option>`).join("")}</select></div>
