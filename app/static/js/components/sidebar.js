@@ -39,7 +39,8 @@ export const NAV_GROUPS = [
     label: "Risk",
     icon: "alert",
     items: [
-      { id: "risks", label: "Risks, KRIs & Clocks", icon: "clock", badgeKey: "breaches" },
+      { id: "risks", label: "Risk Register", icon: "activity", badgeKey: "risks" },
+      { id: "incidents", label: "Incidents & Breaches", icon: "clock", badgeKey: "breaches" },
       { id: "exceptions", label: "Exceptions & Waivers", icon: "key", badgeKey: "pending_waivers" },
       { id: "issues", label: "Issues & Remediation", icon: "alert", badgeKey: "open_issues" },
     ],
@@ -51,7 +52,7 @@ export const NAV_GROUPS = [
     items: [
       { id: "evidence", label: "Evidence Repository", icon: "archive", badgeKey: "stale_evidence" },
       { id: "assurance", label: "Assurance & Maturity", icon: "award", badgeKey: null },
-      { id: "governance", label: "Audit Trail & UAT", icon: "lock", badgeKey: null },
+      { id: "governance", label: "Audit Trail", icon: "lock", badgeKey: null },
     ],
   },
 ];
@@ -78,6 +79,7 @@ export function renderSidebar(onNavigate) {
     if (key === "domains") return `<span class="nav-badge">${k.domains}</span>`;
     if (key === "obligations") return `<span class="nav-badge">${k.total_obligations}</span>`;
     if (key === "controls") return `<span class="nav-badge">${k.total_controls}</span>`;
+    if (key === "risks") return `<span class="nav-badge">${state.dashboardCache.risk_summary.total}</span>`;
     if (key === "stale_evidence" && k.stale_evidence > 0) return `<span class="nav-badge alert">${k.stale_evidence}</span>`;
     if (key === "pending_waivers" && k.pending_waivers > 0) return `<span class="nav-badge">${k.pending_waivers}</span>`;
     if (key === "open_issues" && k.open_issues > 0) return `<span class="nav-badge alert">${k.open_issues}</span>`;

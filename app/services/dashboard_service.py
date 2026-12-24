@@ -27,7 +27,7 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
     evidence = rows_to_list(conn.execute("SELECT * FROM evidence").fetchall())
     exceptions = rows_to_list(conn.execute("SELECT * FROM exceptions").fetchall())
     issues = rows_to_list(conn.execute("SELECT * FROM issues").fetchall())
-    risks = rows_to_list(conn.execute("SELECT * FROM risks_kris").fetchall())
+    risks = rows_to_list(conn.execute("SELECT * FROM risks_kris WHERE status = 'open' ORDER BY residual_score - appetite_threshold DESC, residual_score DESC").fetchall())
     incidents = rows_to_list(conn.execute("SELECT * FROM incidents").fetchall())
     measures = rows_to_list(conn.execute("SELECT * FROM measures").fetchall())
     elements = rows_to_list(conn.execute("SELECT * FROM edp_area_elements").fetchall())
@@ -216,7 +216,7 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
                 "tag": "72h Breach Clock",
                 "title": b["title"],
                 "detail": f"GDPR Art. 33 clock active · {b['affected_records_est']:,} records est.",
-                "route": "risks",
+                "route": "incidents",
                 "count": len(active_breaches),
             }
         )
@@ -227,7 +227,7 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
                 "severity": "critical",
                 "tag": f"{red_kris} Red KRI",
                 "title": first_red["kri_name"],
-                "detail": f"{first_red['kri_current']} {first_red['kri_unit']} · {first_red['platform_area']} exceeds appetite",
+                "detail": f"{first_red['kri_current']} {first_red['kri_unit']} · {first_red['title']}",
                 "route": "risks",
                 "count": red_kris,
             }
@@ -336,7 +336,7 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
 
 
 def global_search(conn: sqlite3.Connection, query: str) -> list[dict[str, Any]]:
-    """Cross-module search across Obligations, Controls, Policies, Assets, Issues, and Evidence."""
+    """Cross-module search across Obligations, Controls, Policies, Assets, Risks, Issues, and Evidence."""
     q = query.strip().lower()
     if not q:
         return []
@@ -347,6 +347,7 @@ def global_search(conn: sqlite3.Connection, query: str) -> list[dict[str, Any]]:
         ("Control", "controls", "SELECT id, title, platform_area AS subtitle FROM controls WHERE LOWER(id) LIKE ? OR LOWER(title) LIKE ? OR LOWER(objective) LIKE ? LIMIT 6", 3),
         ("Policy", "policies", "SELECT id, name AS title, enforcement_points AS subtitle FROM policies WHERE LOWER(id) LIKE ? OR LOWER(name) LIKE ? LIMIT 6", 2),
         ("Asset", "edp-areas", "SELECT id, name AS title, urn AS subtitle FROM assets WHERE LOWER(id) LIKE ? OR LOWER(name) LIKE ? OR LOWER(classification_tags) LIKE ? LIMIT 6", 3),
+        ("Risk", "risks", "SELECT id, title, category AS subtitle FROM risks_kris WHERE LOWER(id) LIKE ? OR LOWER(title) LIKE ? LIMIT 6", 2),
         ("Issue", "issues", "SELECT id, title, status AS subtitle FROM issues WHERE LOWER(id) LIKE ? OR LOWER(title) LIKE ? LIMIT 6", 2),
         ("Evidence", "evidence", "SELECT id, title, evidence_type AS subtitle FROM evidence WHERE LOWER(id) LIKE ? OR LOWER(title) LIKE ? LIMIT 6", 2),
     )

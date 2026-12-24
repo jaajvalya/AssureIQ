@@ -41,7 +41,7 @@ def main(argv: list[str] | None = None) -> int:
     conn = get_conn()
     try:
         audit_chain = verify_audit_chain(conn)
-        evidence_check = verify_all_evidence(conn)
+        evidence_check = verify_all_evidence(conn, include_files=True)
     finally:
         conn.close()
 

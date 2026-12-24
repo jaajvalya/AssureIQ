@@ -94,7 +94,7 @@ export async function renderIssues(container) {
       const id = btn.dataset.closeIss;
       const title = btn.dataset.issTitle;
       openModal({
-        title: `Verify Retest & Close ${id} (FR-034 / UAT-09)`,
+        title: `Verify Retest & Close ${id} (FR-034)`,
         bodyHtml: `
           <p style="margin-top:0;font-size:13px;"><strong>${esc(title)}</strong></p>
           <p class="muted" style="font-size:12.5px;">Closing an issue requires linked retest evidence confirming remediation passed AND independent review (issue owners cannot self-close per FR-048).</p>

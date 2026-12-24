@@ -40,6 +40,7 @@ class RequestContext:
     session_token: str
     persona: dict[str, Any]
     conn: sqlite3.Connection
+    read_upload: Callable[[], bytes] = bytes  # Reads the uploaded file; call it after the access check.
 
     def q(self, key: str, default: str = "") -> str:
         vals = self.query.get(key)
@@ -85,6 +86,7 @@ class Router:
         query: dict[str, list[str]],
         body: dict[str, Any],
         session_token: str = "",
+        read_upload: Callable[[], bytes] = bytes,
     ) -> JsonResponse | BinaryResponse:
         normalized_path = path.rstrip("/") or "/"
         upper_method = method.upper()
@@ -125,6 +127,7 @@ class Router:
                 session_token=session_token,
                 persona=persona,
                 conn=conn,
+                read_upload=read_upload,
             )
             result = matched_handler(ctx)
             if isinstance(result, (JsonResponse, BinaryResponse)):

@@ -99,7 +99,7 @@ def recompute_measure(
     persona: dict[str, Any],
     measure_id: str,
 ) -> dict[str, Any]:
-    """Deterministically recompute an SP 800-55 measure from its stored data snapshot (NFR-10, UAT-13)."""
+    """Deterministically recompute an SP 800-55 measure from its stored data snapshot (NFR-10)."""
     msr = conn.execute("SELECT * FROM measures WHERE id = ?", (measure_id,)).fetchone()
     if not msr:
         raise NotFoundError(f"Measure {measure_id} not found")

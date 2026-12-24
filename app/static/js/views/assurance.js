@@ -66,7 +66,7 @@ export async function renderAssurance(container) {
       </div>
     </div>
 
-    <!-- M14 NIST CSF 2.0 Maturity Heatmap (FR-046 / RPT-14 / UAT-15) -->
+    <!-- M14 NIST CSF 2.0 Maturity Heatmap (FR-046 / RPT-14) -->
     <div class="card">
       <div class="card-header">
         <div>
@@ -155,7 +155,7 @@ export async function renderAssurance(container) {
       const tgt = Number(btn.dataset.tgt);
       const gaps = btn.dataset.gaps;
       openModal({
-        title: `Maturity Assessment & Gap Action Plan — ${area} (UAT-15)`,
+        title: `Maturity Assessment & Gap Action Plan — ${area}`,
         bodyHtml: `
           <div class="form-grid">
             <div class="form-field"><label>Current CSF 2.0 Tier</label><select class="select" id="mt-cur">${[1,2,3,4].map((t)=>`<option value="${t}" ${t===cur?"selected":""}>${TIER_LABELS[t]}</option>`).join("")}</select></div>

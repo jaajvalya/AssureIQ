@@ -29,9 +29,11 @@ ALL_TABLES: tuple[str, ...] = (
     "audit_log",
     "maturity_assessments",
     "incidents",
+    "risk_history",
     "risks_kris",
     "issues",
     "exceptions",
+    "uploaded_files",
     "evidence",
     "control_tests",
     "measure_values",
@@ -346,21 +348,44 @@ CREATE TABLE IF NOT EXISTS issues (
 CREATE TABLE IF NOT EXISTS risks_kris (
     id TEXT PRIMARY KEY,
     title TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
     category TEXT NOT NULL,
-    platform_area TEXT NOT NULL,
+    platform_area TEXT,
     owner TEXT NOT NULL,
+    inherent_likelihood INTEGER CHECK (inherent_likelihood BETWEEN 1 AND 5),
+    inherent_impact INTEGER CHECK (inherent_impact BETWEEN 1 AND 5),
+    residual_likelihood INTEGER CHECK (residual_likelihood BETWEEN 1 AND 5),
+    residual_impact INTEGER CHECK (residual_impact BETWEEN 1 AND 5),
     inherent_score INTEGER NOT NULL,
     residual_score INTEGER NOT NULL,
     appetite_threshold INTEGER NOT NULL,
-    linked_controls TEXT NOT NULL,
-    kri_name TEXT NOT NULL,
-    kri_current REAL NOT NULL,
-    kri_unit TEXT NOT NULL,
-    kri_green_max REAL NOT NULL,
-    kri_yellow_max REAL NOT NULL,
-    kri_status TEXT NOT NULL CHECK (kri_status IN ('green', 'yellow', 'red')),
+    treatment TEXT NOT NULL DEFAULT 'mitigate' CHECK (treatment IN ('mitigate', 'accept', 'transfer', 'avoid')),
+    linked_controls TEXT NOT NULL DEFAULT '',
+    kri_name TEXT,
+    kri_current REAL,
+    kri_unit TEXT NOT NULL DEFAULT '',
+    kri_green_max REAL,
+    kri_yellow_max REAL,
+    kri_status TEXT CHECK (kri_status IN ('green', 'yellow', 'red')),
     preplanned_action TEXT NOT NULL,
+    next_review_date TEXT,
+    last_reviewed_at TEXT,
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed')),
+    closure_reason TEXT,
     updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS risk_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    risk_id TEXT NOT NULL REFERENCES risks_kris(id),
+    recorded_at TEXT NOT NULL,
+    actor TEXT NOT NULL,
+    event TEXT NOT NULL CHECK (event IN ('added', 'changed', 'reviewed', 'closed', 'reopened')),
+    residual_score INTEGER NOT NULL,
+    appetite_threshold INTEGER NOT NULL,
+    kri_current REAL,
+    kri_status TEXT,
+    note TEXT NOT NULL DEFAULT ''
 );
 
 -- 17. M11 Incidents & Regulatory Clocks
@@ -483,6 +508,22 @@ CREATE TABLE IF NOT EXISTS connector_records (
     last_seen_at TEXT NOT NULL,
     PRIMARY KEY (connector_id, record_type, external_id)
 );
+
+-- Files added on the Connectors page
+CREATE TABLE IF NOT EXISTS uploaded_files (
+    id TEXT PRIMARY KEY,
+    filename TEXT NOT NULL,
+    purpose TEXT NOT NULL CHECK (purpose IN ('document', 'assets', 'issues')),
+    control_id TEXT NOT NULL DEFAULT '',
+    evidence_id TEXT REFERENCES evidence(id),
+    size_bytes INTEGER NOT NULL,
+    sha256 TEXT NOT NULL,
+    content BLOB NOT NULL,
+    result TEXT NOT NULL,
+    uploaded_by TEXT NOT NULL,
+    uploaded_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_uploaded_files_evidence ON uploaded_files (evidence_id);
 
 -- Application logs shown on the Logs page
 CREATE TABLE IF NOT EXISTS app_logs (
@@ -683,23 +724,24 @@ CREATE TABLE IF NOT EXISTS edp_governance_decisions (
 """
 
 
-def _upgrade_assets(conn: sqlite3.Connection) -> None:
-    """Rebuild an older assets table, which has no source column and requires a quality score."""
-    cols = [row["name"] for row in conn.execute("PRAGMA table_info(assets)").fetchall()]
-    if "source" in cols:
-        return
-    create_sql = re.search(r"CREATE TABLE IF NOT EXISTS (assets \(.*?\n\);)", SCHEMA_SQL, re.S).group(1)
+def _rebuild_if_older(conn: sqlite3.Connection, table: str, newest_column: str) -> bool:
+    """Rebuild a table created before newest_column existed, keeping its rows."""
+    cols = [row["name"] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()]
+    if newest_column in cols:
+        return False
+    create_sql = re.search(rf"CREATE TABLE IF NOT EXISTS ({table} \(.*?\n\);)", SCHEMA_SQL, re.S).group(1)
     names = ", ".join(cols)
     conn.executescript(
         f"""PRAGMA foreign_keys = OFF;
         BEGIN;
         CREATE TABLE new_{create_sql}
-        INSERT INTO new_assets ({names}) SELECT {names} FROM assets;
-        DROP TABLE assets;
-        ALTER TABLE new_assets RENAME TO assets;
+        INSERT INTO new_{table} ({names}) SELECT {names} FROM {table};
+        DROP TABLE {table};
+        ALTER TABLE new_{table} RENAME TO {table};
         COMMIT;
         PRAGMA foreign_keys = ON;"""
     )
+    return True
 
 
 def init_db(db_path: Path | None = None) -> None:
@@ -707,7 +749,11 @@ def init_db(db_path: Path | None = None) -> None:
     try:
         conn.executescript(SCHEMA_SQL)
         conn.execute("DROP TABLE IF EXISTS integrations")  # Held made-up connection statuses; replaced by connectors.
-        _upgrade_assets(conn)
+        _rebuild_if_older(conn, "assets", "source")  # Older tables also require a quality score.
+        if _rebuild_if_older(conn, "risks_kris", "treatment"):
+            # Incidents and breach clocks moved from the risks page to their own page.
+            conn.execute("UPDATE compliance_framework_config SET linked_route = 'incidents' WHERE item_code = 'SOP-BREACH'")
+            conn.execute("UPDATE admin_personas SET landing_route = 'incidents' WHERE landing_route = 'risks'")
         cols = {row["name"] for row in conn.execute("PRAGMA table_info(controls)").fetchall()}
         if "control_category" not in cols:
             conn.execute(

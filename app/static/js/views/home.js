@@ -104,7 +104,6 @@ export async function renderHome(container, navigate) {
       </div>
       <div class="page-actions">
         <button class="btn btn-secondary btn-sm" id="home-btn-exec">Detailed Board View →</button>
-        <button class="btn btn-soft-blue btn-sm" id="home-btn-uat">Verify 15 UATs</button>
         <button class="btn btn-primary btn-sm" id="home-btn-board">Generate Board Pack (RPT-01)</button>
       </div>
     </div>
@@ -148,7 +147,7 @@ export async function renderHome(container, navigate) {
             <div style="font-size:10.5px;font-weight:600;text-transform:uppercase;color:#B91C1C;">Notification Deadline</div>
             <div class="clock-digits" id="home-breach-clock" data-deadline="${esc(activeBreach.authority_deadline)}">${formatCountdown(activeBreach.authority_deadline)}</div>
           </div>
-          <button class="btn btn-danger-soft btn-sm" data-nav="risks">Manage Clock →</button>
+          <button class="btn btn-danger-soft btn-sm" data-nav="incidents">Manage Clock →</button>
         </div>
       </div>
     ` : ""}
@@ -590,7 +589,6 @@ export async function renderHome(container, navigate) {
   });
 
   document.getElementById("home-btn-exec")?.addEventListener("click", () => navigate("executive"));
-  document.getElementById("home-btn-uat")?.addEventListener("click", () => navigate("governance"));
   document.getElementById("home-btn-board")?.addEventListener("click", async () => {
     const res = await apiPost("/api/reports/board", {});
     toast(`Board Report ${res.id} generated and archived (${res.posture_score}% posture).`, "success");

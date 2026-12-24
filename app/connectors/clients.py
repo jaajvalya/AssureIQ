@@ -68,6 +68,7 @@ class ConnectorDefinition:
     fields: tuple[SettingField, ...]
     test: Callable[[Target], str]
     fetch: Callable[[Target], FetchResult]
+    token_label: str = "Access token"
 
 
 def _bearer(target: Target) -> dict[str, str]:
@@ -209,6 +210,85 @@ def _confluence_fetch(target: Target) -> FetchResult:
     raise _too_many_pages("pages")
 
 
+# --- SharePoint Online (Microsoft Graph) ---
+
+_GRAPH = "https://graph.microsoft.com/v1.0"
+
+
+def _graph_headers(target: Target) -> dict[str, str]:
+    """Exchange the client secret for a token that lasts about an hour."""
+    try:
+        answer = http.post_form(
+            f"https://login.microsoftonline.com/{quote(target.settings['tenant_id'], safe='')}/oauth2/v2.0/token",
+            {
+                "grant_type": "client_credentials", "client_id": target.settings["client_id"],
+                "client_secret": target.token, "scope": "https://graph.microsoft.com/.default",
+            },
+        )
+    except ConnectorError as err:
+        if err.status not in (400, 401):
+            raise
+        raise ConnectorError(
+            "Microsoft refused the sign-in. Check the tenant ID, application ID and client secret, "
+            "and that the secret has not expired.", err.status,
+        ) from None
+    return {"Authorization": f"Bearer {answer['access_token']}"}
+
+
+def _graph_pages(url: str, headers: dict[str, str], params: dict[str, Any], what: str) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    for _ in range(MAX_PAGES):
+        page = http.get_json(url, headers, params)
+        items += page.get("value") or []
+        url, params = page.get("@odata.nextLink") or "", {}  # The link already holds the parameters.
+        if not url:
+            return items
+        if not url.startswith(f"{_GRAPH}/"):
+            raise ConnectorError("Microsoft Graph sent an unexpected next-page address")
+    raise _too_many_pages(what)
+
+
+def _sharepoint_libraries(target: Target, headers: dict[str, str]) -> list[dict[str, Any]]:
+    """The chosen document libraries, or an error naming the ones that do exist."""
+    address = urlsplit(target.base_url)
+    site_path = f"{address.hostname}:{quote(address.path)}" if address.path else address.hostname
+    site = http.get_json(f"{_GRAPH}/sites/{site_path}", headers)
+    drives = _graph_pages(f"{_GRAPH}/sites/{site['id']}/drives", headers, {"$select": "id,name"}, "libraries")
+    by_name = {d["name"].casefold(): d for d in drives}
+    missing = [name for name in target.items("libraries") if name.casefold() not in by_name]
+    if missing:
+        found = ", ".join(sorted(d["name"] for d in drives)) or "none"
+        raise ConnectorError(f"Library not found: {', '.join(missing)}. This site has: {found}.")
+    return [by_name[name] for name in dict.fromkeys(n.casefold() for n in target.items("libraries"))]
+
+
+def _sharepoint_test(target: Target) -> str:
+    libraries = _sharepoint_libraries(target, _graph_headers(target))
+    return f"Connected. Can read libraries: {', '.join(d['name'] for d in libraries)}."
+
+
+def _sharepoint_fetch(target: Target) -> FetchResult:
+    result = FetchResult()
+    headers = _graph_headers(target)
+    for drive in _sharepoint_libraries(target, headers):
+        # Without a saved position, delta lists every item in all folders. Its last entry for an item is the current one.
+        items = {item["id"]: item for item in _graph_pages(
+            f"{_GRAPH}/drives/{quote(drive['id'], safe='')}/root/delta", headers, {"$top": 200}, "documents",
+        )}
+        for item in items.values():
+            if "file" not in item or "deleted" in item:
+                continue
+            modified = item.get("lastModifiedDateTime") or ""
+            result.records.append(SourceRecord(
+                record_type="document", external_id=f"{drive['name']}/{item['id']}", title=item.get("name") or item["id"],
+                status=f"Modified {modified[:10]}" if modified else "",
+                owner=((item.get("lastModifiedBy") or {}).get("user") or {}).get("displayName") or "",
+                url=item.get("webUrl") or "", updated_at=modified,
+                data={"library": drive["name"], "size": item.get("size") or 0},
+            ))
+    return result
+
+
 # --- GitHub Enterprise ---
 
 def _github_headers(target: Target) -> dict[str, str]:
@@ -296,6 +376,20 @@ CONNECTORS: dict[str, ConnectorDefinition] = {
             "Atlassian API token for the account below. Confluence Cloud only.",
             (_EMAIL, SettingField("spaces", "Space keys", "GRC, POLICY", "Separate keys with commas.", r"~?[A-Za-z0-9]+(\s*,\s*~?[A-Za-z0-9]+)*")),
             _confluence_test, _confluence_fetch,
+        ),
+        ConnectorDefinition(
+            "sharepoint", "SharePoint", "Policies, contracts and audit documents",
+            "Documents and their last changes are listed as synced records and can be kept as evidence for a control.",
+            "https://company.sharepoint.com/sites/GRC",
+            r"https://[A-Za-z0-9-]+\.sharepoint\.com(/(sites|teams)/[A-Za-z0-9._-]+)?", "PRAMAAN_SHAREPOINT_SECRET",
+            "Client secret of a Microsoft Entra app registration with the Microsoft Graph application permission "
+            "Sites.Read.All, or Sites.Selected with read access granted to this site. SharePoint Online only.",
+            (
+                SettingField("tenant_id", "Tenant ID", "11111111-2222-3333-4444-555555555555", "Directory (tenant) ID of the app registration.", r"[A-Za-z0-9][A-Za-z0-9.-]{0,99}"),
+                SettingField("client_id", "Application ID", "66666666-7777-8888-9999-000000000000", "Application (client) ID of the app registration.", r"[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}"),
+                SettingField("libraries", "Document libraries", "Documents, Policies", "Separate names with commas.", r"[^/\\:*?\"<>|#]{1,500}"),
+            ),
+            _sharepoint_test, _sharepoint_fetch, token_label="Client secret",
         ),
         ConnectorDefinition(
             "github", "GitHub Enterprise", "Code change controls and security alerts",

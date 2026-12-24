@@ -15,11 +15,13 @@ from app.api.routes.edp_governance_routes import register_edp_governance_routes
 from app.api.routes.evidence_routes import register_evidence_routes
 from app.api.routes.exceptions_routes import register_exceptions_routes
 from app.api.routes.governance_routes import register_governance_routes
+from app.api.routes.incidents_routes import register_incidents_routes
 from app.api.routes.issues_routes import register_issues_routes
 from app.api.routes.monitoring_routes import register_monitoring_routes
 from app.api.routes.obligations_routes import register_obligations_routes
 from app.api.routes.policies_routes import register_policies_routes
 from app.api.routes.risks_routes import register_risks_routes
+from app.api.routes.upload_routes import register_upload_routes
 
 
 def build_api_router() -> Router:
@@ -29,6 +31,7 @@ def build_api_router() -> Router:
     register_dashboard_routes(router)
     register_config_routes(router)
     register_connector_routes(router)
+    register_upload_routes(router)
     register_admin_routes(router)
     register_obligations_routes(router)
     register_controls_routes(router)
@@ -38,6 +41,7 @@ def build_api_router() -> Router:
     register_exceptions_routes(router)
     register_issues_routes(router)
     register_risks_routes(router)
+    register_incidents_routes(router)
     register_edp_areas_routes(router)
     register_edp_governance_routes(router)
     register_assurance_routes(router)

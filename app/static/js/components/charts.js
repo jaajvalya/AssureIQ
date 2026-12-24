@@ -208,7 +208,7 @@ export function renderSparkline(values, status = "on_target") {
   `;
 }
 
-/** Interactive end-to-end Lineage DAG SVG (A06 & UAT-14) */
+/** Interactive end-to-end Lineage DAG SVG (A06) */
 export function renderLineageDAG(assets, edges, selectedId = null) {
   const layout = {
     "AST-001": { x: 18, y: 120 },

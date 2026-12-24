@@ -49,11 +49,22 @@ def _retry_wait(err: HTTPError, attempt: int) -> float:
     return min(max(wait, 0.0), MAX_RETRY_WAIT_SECONDS)
 
 
+_COMMON_HEADERS = {"Accept": "application/json", "User-Agent": "Pramaan-GRC"}
+
+
 def get_json(url: str, headers: dict[str, str], params: dict[str, Any] | None = None) -> Any:
     """GET a JSON document, or raise ConnectorError with a plain explanation."""
-    host = urlsplit(url).hostname or "the server"
     full_url = f"{url}?{urlencode(params)}" if params else url
-    request = Request(full_url, headers={"Accept": "application/json", "User-Agent": "Pramaan-GRC", **headers})
+    return _send(Request(full_url, headers={**_COMMON_HEADERS, **headers}))
+
+
+def post_form(url: str, fields: dict[str, str]) -> Any:
+    """POST a form, used only to exchange a client secret for a short-lived token."""
+    return _send(Request(url, data=urlencode(fields).encode(), headers=_COMMON_HEADERS, method="POST"))
+
+
+def _send(request: Request) -> Any:
+    host = urlsplit(request.full_url).hostname or "the server"
     for attempt in range(MAX_RETRIES + 1):
         try:
             with _opener.open(request, timeout=TIMEOUT_SECONDS) as resp:

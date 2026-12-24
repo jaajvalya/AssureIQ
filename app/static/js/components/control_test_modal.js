@@ -8,7 +8,7 @@ export function openControlTestModal({ controls, testType = "ongoing", onDone })
   openModal({
     title: "Execute CCM or Periodic Control Evaluation (FR-018..020)",
     bodyHtml: `
-      <p class="muted" style="margin-top:0;">Selecting <strong>Deficient</strong> automatically logs a remediation issue in M09 and updates control health (UAT-09).</p>
+      <p class="muted" style="margin-top:0;">Selecting <strong>Deficient</strong> automatically logs a remediation issue in M09 and updates control health.</p>
       <div class="form-grid">
         <div class="form-field full">
           <label>Control to Evaluate</label>

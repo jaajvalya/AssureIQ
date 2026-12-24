@@ -56,6 +56,18 @@ class TestPolicyAndGates(ComplianceTestCase):
         iss = self.conn.execute("SELECT * FROM issues WHERE id = ?", (res["created_issue_id"],)).fetchone()
         self.assertEqual(iss["severity"], "critical")
 
+    def test_remaining_gate_outcomes(self) -> None:
+        def evaluate(policy_id: str, **context) -> dict:
+            return evaluate_policy(self.conn, PERSONAS["compliance"], policy_id, {"dry_run": True, **context})
+
+        masked = evaluate("POL-001", asset="product_registrations_curated", classification="PII", caller_role="analyst")
+        self.assertIn("masking", masked["reason"].lower())
+        warned = evaluate("POL-003", asset="doe_efficiency_cert_gold", dq_score=93.0, criticality="non_critical")
+        self.assertEqual(warned["outcome"], "WARN")
+        self.assertEqual(evaluate("POL-004", asset="service_manual_vector_idx")["outcome"], "ALLOW")
+        breaking = evaluate("POL-005", asset="product_registrations_curated", breaking_change=True)
+        self.assertEqual(breaking["outcome"], "BLOCK")
+
     def test_genai_dlp_quarantines_unmasked_pii_prompt(self) -> None:
         res = evaluate_policy(
             self.conn,

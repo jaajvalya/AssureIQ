@@ -59,10 +59,10 @@ export async function renderPolicies(container) {
 
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <button class="btn btn-primary" id="btn-run-eval">Evaluate Policy</button>
-            <button class="btn btn-soft-blue btn-sm" data-preset="purpose_waiver">Preset: Purpose Waiver (UAT-04)</button>
+            <button class="btn btn-soft-blue btn-sm" data-preset="purpose_waiver">Preset: Purpose Waiver</button>
             <button class="btn btn-soft-blue btn-sm" data-preset="purpose_block">Preset: Purpose Mismatch Block</button>
-            <button class="btn btn-soft-blue btn-sm" data-preset="rag_block">Preset: Unapproved RAG Source (UAT-08)</button>
-            <button class="btn btn-soft-blue btn-sm" data-preset="dq_fail">Preset: Critical DQ Fail (UAT-03)</button>
+            <button class="btn btn-soft-blue btn-sm" data-preset="rag_block">Preset: Unapproved RAG Source</button>
+            <button class="btn btn-soft-blue btn-sm" data-preset="dq_fail">Preset: Critical DQ Fail</button>
             <button class="btn btn-soft-blue btn-sm" data-preset="dlp_block">Preset: GenAI Prompt SSN DLP</button>
           </div>
 

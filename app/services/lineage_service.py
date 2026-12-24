@@ -1,4 +1,4 @@
-"""A06 & M11 Downstream Lineage Graph Blast-Radius Traversal Service (FR-040, FR-124, UAT-05)."""
+"""A06 & M11 Downstream Lineage Graph Blast-Radius Traversal Service (FR-040, FR-124)."""
 
 from __future__ import annotations
 

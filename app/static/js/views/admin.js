@@ -24,7 +24,8 @@ const LANDING_ROUTES = [
   ["configuration", "Compliance Config"],
   ["obligations", "Obligations Register"],
   ["controls", "Controls & Mapping"],
-  ["risks", "Risks, KRIs & Clocks"],
+  ["risks", "Risk Register"],
+  ["incidents", "Incidents & Breaches"],
   ["assurance", "Assurance & Maturity"],
   ["admin", "Admin (IAM)"],
 ];

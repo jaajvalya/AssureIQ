@@ -32,7 +32,7 @@ export async function renderMonitoring(container) {
           <div class="card-header">
             <div>
               <h2 class="card-title">NIST SP 800-55v1 Measurement &amp; Metric Store (RPT-04)</h2>
-              <p class="card-desc">Every measure includes full SP 800-55 template fields, owner/collector separation (FR-025), and verifiable deterministic recomputation (NFR-10 / UAT-13)</p>
+              <p class="card-desc">Every measure includes full SP 800-55 template fields, owner/collector separation (FR-025), and verifiable deterministic recomputation (NFR-10)</p>
             </div>
           </div>
           <div class="table-wrap">

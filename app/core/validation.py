@@ -13,11 +13,16 @@ from typing import Any
 
 from app.core.errors import ValidationError
 
-DATE_FIELDS = frozenset({"effective_date", "expiry_date", "due_date", "next_session_at"})
+DATE_FIELDS = frozenset({"effective_date", "expiry_date", "due_date", "next_review_date", "next_session_at"})
 
 INTEGER_FIELDS: dict[str, tuple[int, int]] = {
     "affected_records_est": (0, 10**12),
+    "appetite_threshold": (1, 25),
     "current_tier": (0, 4),
+    "inherent_impact": (1, 5),
+    "inherent_likelihood": (1, 5),
+    "residual_impact": (1, 5),
+    "residual_likelihood": (1, 5),
     "retention_days": (0, 36_500),
     "sample_size": (0, 10**9),
     "schedule_minutes": (0, 10_080),
@@ -25,7 +30,12 @@ INTEGER_FIELDS: dict[str, tuple[int, int]] = {
     "target_tier": (0, 4),
 }
 
-NUMBER_FIELDS: dict[str, tuple[float, float]] = {"dq_score": (0.0, 100.0)}
+NUMBER_FIELDS: dict[str, tuple[float, float]] = {
+    "dq_score": (0.0, 100.0),
+    "kri_current": (-1e12, 1e12),
+    "kri_green_max": (-1e12, 1e12),
+    "kri_yellow_max": (-1e12, 1e12),
+}
 
 BOOLEAN_FIELDS = frozenset({
     "ai_context_approved", "attest_now", "breaking_change", "can_approve_high_risk_exception",
@@ -34,7 +44,7 @@ BOOLEAN_FIELDS = frozenset({
     "readonly_management", "retest_passed",
 })
 
-STRING_LIST_FIELDS = frozenset({"group_ids", "member_ids", "permissions"})
+STRING_LIST_FIELDS = frozenset({"control_ids", "group_ids", "member_ids", "permissions"})
 STRING_OR_LIST_FIELDS = frozenset({"members", "obligation_ids"})
 
 _ISO_DATE_PREFIX = re.compile(r"^\d{4}-\d{2}-\d{2}(T|$)")

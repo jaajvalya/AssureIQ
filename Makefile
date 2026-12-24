@@ -1,4 +1,4 @@
-.PHONY: run set-password seed reseed test uat verify audit-pack check-syntax
+.PHONY: run set-password seed reseed test verify audit-pack check-syntax
 
 PYTHON ?= python3
 HOST ?= 127.0.0.1
@@ -19,9 +19,6 @@ reseed:
 
 test:
 	$(PYTHON) -m unittest discover -s tests -v
-
-uat:
-	$(PYTHON) scripts/run_uat.py
 
 verify:
 	$(PYTHON) scripts/verify_integrity.py

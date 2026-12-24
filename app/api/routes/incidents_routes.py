@@ -1,4 +1,4 @@
-"""M10 Risk Register / KRIs & M11 Incident Management / 72-Hour GDPR Breach Clock Routes."""
+"""M11 Incident Management / 72-Hour GDPR Breach Clock Routes."""
 
 from __future__ import annotations
 
@@ -10,13 +10,12 @@ from app.db.audit_log import append_audit_log
 from app.db.connection import row_to_dict, rows_to_list
 
 
-def register_risks_routes(router: Router) -> None:
-    @router.get("/api/risks-incidents")
-    def list_risks_and_incidents(ctx: RequestContext) -> JsonResponse:
-        risks = rows_to_list(ctx.conn.execute("SELECT * FROM risks_kris ORDER BY residual_score DESC").fetchall())
+def register_incidents_routes(router: Router) -> None:
+    @router.get("/api/incidents")
+    def list_incidents(ctx: RequestContext) -> JsonResponse:
         incidents = rows_to_list(ctx.conn.execute("SELECT * FROM incidents ORDER BY awareness_time DESC").fetchall())
         assets = rows_to_list(ctx.conn.execute("SELECT id, name, domain, residency FROM assets ORDER BY id").fetchall())
-        return JsonResponse({"risks": risks, "incidents": incidents, "assets": assets})
+        return JsonResponse({"incidents": incidents, "assets": assets})
 
     @router.post("/api/incidents")
     def create_incident(ctx: RequestContext) -> JsonResponse:

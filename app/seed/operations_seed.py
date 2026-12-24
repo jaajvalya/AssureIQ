@@ -113,18 +113,22 @@ def seed_operations_and_governance(conn: sqlite3.Connection, now: str) -> None:
     )
 
     risks = [
-        ("RSK-001", "Customer Data Kept Beyond Its Retention Limit", "Privacy & Regulatory", "A07", "Dr. Henrik Lind", 20, 14, 10, "CTL-A07-01, CTL-A01-01", "% Personal-data assets past retention", 2.2, "%", 0.5, 1.5, "red", "Escalate to DPO & CDO; trigger emergency retention purge or documented legal hold within 48h."),
-        ("RSK-002", "Poor Plant Data Reaching Certification Reports & AI Models", "Data Integrity", "A04", "Priya Nair", 20, 12, 10, "CTL-A04-01, CTL-A03-03", "Critical pipeline DQ pass rate", 96.4, "%", 99.0, 97.5, "red", "Halt downstream publishing via Lakeflow fail gate; hold affected certification reports."),
-        ("RSK-003", "Failure Prediction Misses Safety Issues in Some Product Lines", "AI Governance", "A05", "Marcus Chen", 25, 11, 12, "CTL-A05-01, CTL-A06-01", "% AI datasets with a current representativeness check", 83.3, "%", 95.0, 85.0, "yellow", "Freeze model retraining until the updated check is verified."),
-        ("RSK-004", "Confidential Data Exposed by the Field Service Assistant", "AI Security / Context Layer", "A09", "Priya Nair", 25, 6, 8, "CTL-A09-01, CTL-A09-02", "Unauthorized RAG retrieval leaks (30d)", 0.0, "leaks", 0.0, 1.0, "green", "Auto-revoke GenAI gateway index token and trigger SIEM P1 alert on any leak > 0."),
-        ("RSK-005", "Customer Data Stored Outside Approved US Regions", "Contractual & Residency", "A02", "Marcus Chen", 16, 5, 8, "CTL-A02-01, CTL-A01-02", "Unapproved cross-region transfers blocked/missed", 0.0, "missed", 0.0, 0.0, "green", "Enforce default-deny sharing gate POL-006 and alert Legal within 1 hour."),
+        ("RSK-001", "Customer Data Kept Beyond Its Retention Limit", "Privacy & Regulatory", "A07", "Dr. Henrik Lind", 4, 5, 3, 5, 10, "CTL-A07-01, CTL-A01-01", "% Personal-data assets past retention", 2.2, "%", 0.5, 1.5, "red", "Escalate to DPO & CDO; trigger emergency retention purge or documented legal hold within 48h.", utc_offset_date(14)),
+        ("RSK-002", "Poor Plant Data Reaching Certification Reports & AI Models", "Data Integrity", "A04", "Priya Nair", 4, 5, 3, 4, 10, "CTL-A04-01, CTL-A03-03", "Critical pipeline DQ pass rate", 96.4, "%", 99.0, 97.5, "red", "Halt downstream publishing via Lakeflow fail gate; hold affected certification reports.", utc_offset_date(7)),
+        ("RSK-003", "Failure Prediction Misses Safety Issues in Some Product Lines", "AI Governance", "A05", "Marcus Chen", 5, 5, 2, 5, 12, "CTL-A05-01, CTL-A06-01", "% AI datasets with a current representativeness check", 83.3, "%", 95.0, 80.0, "yellow", "Freeze model retraining until the updated check is verified.", utc_offset_date(60)),
+        ("RSK-004", "Confidential Data Exposed by the Field Service Assistant", "AI Security / Context Layer", "A09", "Priya Nair", 5, 5, 2, 3, 8, "CTL-A09-01, CTL-A09-02", "Unauthorized RAG retrieval leaks (30d)", 0.0, "leaks", 0.0, 1.0, "green", "Auto-revoke GenAI gateway index token and trigger SIEM P1 alert on any leak > 0.", utc_offset_date(30)),
+        ("RSK-005", "Customer Data Stored Outside Approved US Regions", "Contractual & Residency", "A02", "Marcus Chen", 4, 4, 1, 4, 8, "CTL-A02-01, CTL-A01-02", "Unapproved cross-region transfers blocked/missed", 0.0, "missed", 0.0, 0.0, "green", "Enforce default-deny sharing gate POL-006 and alert Legal within 1 hour.", utc_offset_date(-3)),
     ]
     conn.executemany(
-        """INSERT INTO risks_kris (id, title, category, platform_area, owner, inherent_score, residual_score,
-           appetite_threshold, linked_controls, kri_name, kri_current, kri_unit, kri_green_max,
-           kri_yellow_max, kri_status, preplanned_action, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-        [(*r, now) for r in risks],
+        """INSERT INTO risks_kris (id, title, category, platform_area, owner, inherent_likelihood, inherent_impact,
+           residual_likelihood, residual_impact, appetite_threshold, linked_controls, kri_name, kri_current, kri_unit,
+           kri_green_max, kri_yellow_max, kri_status, preplanned_action, next_review_date, inherent_score, residual_score,
+           updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        [(*r, r[5] * r[6], r[7] * r[8], now) for r in risks],
+    )
+    conn.execute(
+        """INSERT INTO risk_history (risk_id, recorded_at, actor, event, residual_score, appetite_threshold, kri_current, kri_status, note)
+           SELECT id, updated_at, 'Sample data', 'added', residual_score, appetite_threshold, kri_current, kri_status, '' FROM risks_kris"""
     )
 
     breach_awareness = utc_offset_iso(hours=-18.5)

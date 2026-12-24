@@ -21,6 +21,8 @@ AUDIT_PACK_SECTIONS: tuple[str, ...] = (
     "evidence",
     "exceptions",
     "issues",
+    "risks_kris",
+    "risk_history",
     "auditor_findings",
     "measures",
     "maturity_assessments",
@@ -65,7 +67,7 @@ def build_audit_pack_zip(conn: sqlite3.Connection, scope: str = "ALL", period: s
 
 
 def generate_board_report(conn: sqlite3.Connection, persona: dict[str, Any]) -> dict[str, Any]:
-    """Generate and archive a scheduled RPT-01 Board Compliance & Risk Summary (FR-042, UAT-10)."""
+    """Generate and archive a scheduled RPT-01 Board Compliance & Risk Summary (FR-042)."""
     now = utc_now_iso()
     rid = f"BRPT-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
     elems = rows_to_list(conn.execute("SELECT score FROM edp_area_elements").fetchall())

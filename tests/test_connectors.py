@@ -22,6 +22,9 @@ SETTINGS = {
     "databricks": ("https://adb-1.7.azuredatabricks.net", {"catalogs": "prod"}),
     "jira": ("https://acme.atlassian.net", {"email": "grc@acme.com", "jql": "project = GRC"}),
     "confluence": ("https://acme.atlassian.net", {"email": "grc@acme.com", "spaces": "GRC, POLICY"}),
+    "sharepoint": ("https://acme.sharepoint.com/sites/GRC", {
+        "tenant_id": "acme.onmicrosoft.com", "client_id": "66666666-7777-8888-9999-000000000000", "libraries": "Policies",
+    }),
     "github": ("https://github.acme.com/api/v3", {"repositories": "acme/pipelines"}),
 }
 
@@ -118,6 +121,36 @@ class ConnectorSyncTests(ComplianceTestCase):
         self.assertEqual(self.sync("confluence", answer)["records_read"], 2)
         self.assertEqual(set(urls), {"https://acme.atlassian.net/wiki/rest/api/content/search"})
 
+    def test_sharepoint_signs_in_and_reads_every_page(self) -> None:
+        self.configure("sharepoint")
+        graph = "https://graph.microsoft.com/v1.0"
+        page_two = f"{graph}/drives/d1/root/delta(token='2')"
+        old = {"id": "1", "name": "Old name.docx", "file": {}, "lastModifiedDateTime": "2026-11-01T00:00:00Z"}
+        pages = {
+            f"{graph}/sites/acme.sharepoint.com:/sites/GRC": {"id": "site-1"},
+            f"{graph}/sites/site-1/drives": {"value": [{"id": "d1", "name": "Policies"}, {"id": "d2", "name": "Other"}]},
+            f"{graph}/drives/d1/root/delta": {"value": [{"id": "f", "name": "Folder", "folder": {}}, old], "@odata.nextLink": page_two},
+            page_two: {"value": [
+                {**old, "name": "Recall policy.docx", "lastModifiedDateTime": "2026-12-01T00:00:00Z", "webUrl": "https://acme.sharepoint.com/x"},
+                {"id": "2", "name": "Gone.docx", "file": {}, "deleted": {}},
+            ]},
+        }
+        with mock.patch.object(http, "post_form", return_value={"access_token": "short-lived"}) as sign_in:
+            run = self.sync("sharepoint", lambda url, params: pages[url])
+            self.assertEqual((run["status"], run["records_read"]), ("success", 1), run["message"])
+            url, form = sign_in.call_args.args
+            self.assertEqual(url, "https://login.microsoftonline.com/acme.onmicrosoft.com/oauth2/v2.0/token")
+            self.assertEqual((form["client_secret"], form["grant_type"]), (TOKEN, "client_credentials"))
+            row = self.conn.execute("SELECT title, status FROM connector_records WHERE connector_id = 'sharepoint'").fetchone()
+            self.assertEqual(tuple(row), ("Recall policy.docx", "Modified 2026-12-01"))
+
+            pages[f"{graph}/drives/d1/root/delta"]["@odata.nextLink"] = "https://evil.example/next"
+            self.assertIn("unexpected next-page address", self.sync("sharepoint", lambda url, params: pages[url])["message"])
+            pages[f"{graph}/sites/site-1/drives"]["value"].pop(0)
+            self.assertIn("Library not found: Policies. This site has: Other.", self.sync("sharepoint", lambda url, params: pages[url])["message"])
+        with mock.patch.object(http, "post_form", side_effect=ConnectorError("x", 401)):
+            self.assertIn("Microsoft refused the sign-in", self.sync("sharepoint", None)["message"])
+
     def test_github_reads_protection_and_notes_unavailable_alerts(self) -> None:
         self.configure("github")
 
@@ -210,6 +243,10 @@ class ConnectorApiTests(HttpApiTestCase):
             ("github", {"base_url": "https://user:pw@github.acme.com/api/v3"}),
             ("github", {"settings": {"repositories": "../../user"}}),
             ("confluence", {"settings": {"spaces": 'GRC") or type=page'}}),
+            ("sharepoint", {"base_url": "https://attacker.example/sites/GRC"}),
+            ("sharepoint", {"base_url": "https://acme.sharepoint.com/sites/GRC/../../x"}),
+            ("sharepoint", {"settings": {"tenant_id": "../evil"}}),
+            ("sharepoint", {"settings": {"client_id": "not-an-id"}}),
             ("jira", {"settings": {"email": "a:b@acme.com"}}),
             ("jira", {"settings": {"unknown": "x"}}),
             ("jira", {"settings": {"jql": 5}}),
@@ -227,6 +264,10 @@ class ConnectorApiTests(HttpApiTestCase):
 
 class _FakeSystem(BaseHTTPRequestHandler):
     seen: list[str] = []
+
+    def do_POST(self) -> None:
+        self.path += " " + self.rfile.read(int(self.headers["Content-Length"])).decode()
+        self.do_GET()
 
     def do_GET(self) -> None:
         self.seen.append(self.path)
@@ -268,6 +309,10 @@ class HttpClientTests(TestCase):
 
     def test_rate_limit_is_retried(self) -> None:
         self.assertEqual(self.get("/busy"), {"ok": True})
+
+    def test_form_is_posted(self) -> None:
+        self.assertEqual(http.post_form(self.url + "/token", {"client_secret": "a&b"}), {"ok": True})
+        self.assertEqual(_FakeSystem.seen, ["/token client_secret=a%26b"])
 
     def test_errors_are_plain_and_hide_the_token(self) -> None:
         for path, expected in (("/denied", "token was rejected"), ("/page", "did not return JSON")):

@@ -38,7 +38,7 @@ export async function renderEdpAreas(container) {
           <p class="page-subtitle">Inspect all 45 compliance elements across the 10 EDP areas—each tracking enforcement point, SP 800-55 measure, and evidence—plus interactive lineage impact and retention enforcement.</p>
         </div>
         <div class="page-actions">
-          <button class="btn btn-secondary" id="btn-discovery-scan">Run Catalog Discovery Scan (UAT-14)</button>
+          <button class="btn btn-secondary" id="btn-discovery-scan">Run Catalog Discovery Scan</button>
         </div>
       </div>
 
@@ -98,11 +98,11 @@ export async function renderEdpAreas(container) {
         </div>
       </div>
 
-      <!-- End-to-End Lineage & Change Impact Blast Radius (A06 & UAT-05) -->
+      <!-- End-to-End Lineage & Change Impact Blast Radius (A06) -->
       <div class="card" style="margin-bottom:10px;">
         <div class="card-header">
           <div>
-            <h2 class="card-title">End-to-End Lineage &amp; Change Impact Analyzer (A06 / UAT-05)</h2>
+            <h2 class="card-title">End-to-End Lineage &amp; Change Impact Analyzer (A06)</h2>
             <p class="card-desc">Click any asset node to compute downstream blast radius across curated tables, certification tables, RAG vector indexes, and AI models.</p>
           </div>
           ${!impactResult ? "" : `<span class="badge ${impactResult.breaking_change_risk === "HIGH" ? "badge-rose" : "badge-blue"}">
@@ -128,7 +128,7 @@ export async function renderEdpAreas(container) {
         </div>`}
       </div>
 
-      <!-- Platform Asset Inventory & Retention Enforcement (A01, A07, A09, UAT-06) -->
+      <!-- Platform Asset Inventory & Retention Enforcement (A01, A07, A09) -->
       <div class="card" style="margin-bottom:10px;">
         <div class="card-header">
           <div>

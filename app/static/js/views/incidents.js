@@ -1,4 +1,4 @@
-/** M10 Risks & KRIs + M11 Data Incidents & Live 72-Hour GDPR Breach Clocks. */
+/** M11 Data Incidents & Live 72-Hour GDPR Breach Clocks. */
 import { apiGet, apiPost } from "../core/api.js";
 import { esc, fmtDateTime, statusBadge } from "../core/formatters.js";
 import { closeModal, openModal } from "../components/modal.js";
@@ -14,15 +14,15 @@ function countdown(iso) {
   return `${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
 }
 
-export async function renderRisks(container) {
-  const data = await apiGet("/api/risks-incidents");
+export async function renderIncidents(container) {
+  const data = await apiGet("/api/incidents");
 
   container.innerHTML = `
     <div class="page-header">
       <div class="page-title-wrap">
-        <div class="page-eyebrow">Modules M10 &amp; M11 · FR-036..FR-040 · COSO KRIs &amp; Breach Notification Clocks</div>
-        <h1 class="page-title">Compliance Risks, KRIs &amp; Regulatory Breach Clocks</h1>
-        <p class="page-subtitle">Monitor data compliance risks against risk appetite with Green/Yellow/Red KRIs, and operate statutory 72-hour personal-data breach clocks linked to automated downstream lineage impact.</p>
+        <div class="page-eyebrow">Module M11 · FR-038..FR-040 · Breach Notification Clocks</div>
+        <h1 class="page-title">Incidents &amp; Breaches</h1>
+        <p class="page-subtitle">Record data incidents and track the statutory 72-hour personal-data breach notification clocks.</p>
       </div>
       <div class="page-actions">
         <button class="btn btn-primary" id="btn-new-inc">+ Record Data Incident / Breach</button>
@@ -78,46 +78,7 @@ export async function renderRisks(container) {
               ` : ""}
             </div>
           </div>
-        `).join("")}
-      </div>
-    </div>
-
-    <!-- M10 Risk & KRI Register -->
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">Data Compliance Risk Register &amp; KRIs (M10 · FR-036..037)</h2>
-          <p class="card-desc">Inherent vs residual scores against board appetite with Green/Yellow/Red triggers and pre-planned response actions</p>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Risk &amp; Category</th>
-              <th>Inherent → Residual</th>
-              <th>Linked Controls</th>
-              <th>KRI Metric &amp; Thresholds</th>
-              <th>Status</th>
-              <th>Pre-Planned Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${data.risks.map((r) => `
-              <tr>
-                <td style="max-width:250px;"><span class="mono text-blue" style="font-weight:700;">${esc(r.id)}</span><span class="cell-title">${esc(r.title)}</span><span class="cell-sub">${esc(r.category)} · ${esc(r.platform_area)}</span></td>
-                <td class="tnum"><div>${r.inherent_score} → <strong>${r.residual_score}</strong></div><span class="cell-sub">Appetite ≤ ${r.appetite_threshold}</span></td>
-                <td class="mono">${esc(r.linked_controls)}</td>
-                <td>
-                  <span class="cell-title">${esc(r.kri_name)}</span>
-                  <span class="cell-sub tnum">Current: <strong>${r.kri_current} ${esc(r.kri_unit)}</strong> (Green: ${r.kri_green_max}, Yellow: ${r.kri_yellow_max})</span>
-                </td>
-                <td>${statusBadge(r.kri_status)}</td>
-                <td style="max-width:260px;font-size:12.5px;">${esc(r.preplanned_action)}</td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
+        `).join("") || `<div class="muted">No incidents have been recorded.</div>`}
       </div>
     </div>
   `;
@@ -137,7 +98,7 @@ export async function renderRisks(container) {
       const target = btn.dataset.target;
       const res = await apiPost(`/api/incidents/${id}/notify`, { target });
       toast(`Recorded ${target} notification timestamp (${fmtDateTime(res.notified_at)}) for ${id}.`, "success");
-      renderRisks(container);
+      renderIncidents(container);
     });
   });
 
@@ -178,7 +139,7 @@ export async function renderRisks(container) {
           });
           closeModal();
           toast(`Incident ${res.id} logged.${res.authority_deadline ? ` 72-hour GDPR clock started (due ${fmtDateTime(res.authority_deadline)}).` : ""}`, "warning");
-          renderRisks(container);
+          renderIncidents(container);
         };
       },
     });

@@ -1,5 +1,5 @@
-/** Connectors: set up, test and sync the external systems that feed Pramaan (administrators only). */
-import { apiGet, apiPost } from "../core/api.js";
+/** Connectors: set up, test and sync external systems, and upload files (administrators only). */
+import { apiGet, apiPost, apiUpload } from "../core/api.js";
 import { esc, fmtDateTime, statusBadge } from "../core/formatters.js";
 import { state } from "../core/state.js";
 import { closeModal, openModal } from "../components/modal.js";
@@ -7,9 +7,12 @@ import { toast } from "../components/toast.js";
 
 const REFRESH_MS = 3000;
 const SCHEDULES = { 0: "Manual only", 60: "Every hour", 360: "Every 6 hours", 1440: "Every day" };
+const UPLOAD_KINDS = { document: "Document", assets: "Asset list (CSV)", issues: "Issue list (CSV)" };
+const UPLOAD_TYPES = ".pdf,.docx,.xlsx,.pptx,.csv,.txt,.png,.jpg,.jpeg";
+const MAX_UPLOAD_MB = 10;
 
 function setupHint(c) {
-  if (c.status === "not_configured") return `Still needed: ${c.missing.join(", ")}${c.has_token ? "" : ", access token"}`;
+  if (c.status === "not_configured") return `Still needed: ${c.missing.join(", ")}${c.has_token ? "" : `, ${c.token_label.toLowerCase()}`}`;
   if (c.status === "token_missing") return `Set ${c.token_env} on the server, then restart it.`;
   return c.last_run?.message || "Ready. Test the connection, then sync.";
 }
@@ -80,8 +83,8 @@ function openSetup(c, controls, onSaved) {
             ${controls.map((ctl) => `<option value="${esc(ctl.id)}" ${ctl.id === c.control_id ? "selected" : ""}>${esc(ctl.id)} — ${esc(ctl.title)}</option>`).join("")}
           </select></div>
         <div class="form-field full">
-          <label>Access token: ${c.has_token ? "found on the server" : "not found on the server"}</label>
-          <span class="cell-sub">${esc(c.token_help)} Set it on the server as <span class="mono">${esc(c.token_env)}</span>. Tokens are never entered here or stored in the database.</span>
+          <label>${esc(c.token_label)}: ${c.has_token ? "found on the server" : "not found on the server"}</label>
+          <span class="cell-sub">${esc(c.token_help)} Set it on the server as <span class="mono">${esc(c.token_env)}</span>. Tokens and secrets are never entered here or stored in the database.</span>
         </div>
       </div>
     `,
@@ -100,6 +103,94 @@ function openSetup(c, controls, onSaved) {
         closeModal();
         toast(`${c.name} settings saved.`, "success");
         onSaved();
+      };
+    },
+  });
+}
+
+function uploadCard(uploads) {
+  return `
+    <div class="card" style="margin:0;">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">File upload</h2>
+          <p class="card-desc">Files and lists from systems without a connector</p>
+        </div>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+        <div>Documents are stored here and can be kept as evidence for a control. CSV lists are added to the asset inventory or to Issues &amp; Remediation.</div>
+        <div class="muted">${uploads.length ? `Last upload: ${fmtDateTime(uploads[0].uploaded_at)}` : "Nothing uploaded yet."} · Up to ${MAX_UPLOAD_MB} MB per file</div>
+        <div><button class="btn btn-primary btn-sm" id="cn-upload">Upload file</button></div>
+      </div>
+    </div>
+  `;
+}
+
+function uploadRow(f) {
+  const kb = Math.max(1, Math.round(f.size_bytes / 1024));
+  return `
+    <tr>
+      <td style="white-space:nowrap;">${fmtDateTime(f.uploaded_at)}<span class="cell-sub">${esc(f.uploaded_by)}</span></td>
+      <td style="overflow-wrap:anywhere;"><strong>${esc(f.filename)}</strong><span class="cell-sub">${kb.toLocaleString()} KB · ${esc(UPLOAD_KINDS[f.purpose])}</span></td>
+      <td>${esc(f.result)}${f.control_id ? `<span class="cell-sub mono">${esc(f.control_id)}</span>` : ""}</td>
+      <td><a class="btn btn-secondary btn-xs" href="/api/uploads/${encodeURIComponent(f.id)}/file" download>Download</a></td>
+    </tr>
+  `;
+}
+
+function openUpload(controls, columns, onSaved) {
+  openModal({
+    title: "Upload file",
+    bodyHtml: `
+      <div class="form-grid">
+        <div class="form-field full"><label for="up-kind">What is it?</label>
+          <select class="select" id="up-kind">
+            ${Object.entries(UPLOAD_KINDS).map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}
+          </select></div>
+        <div class="form-field full"><label for="up-file">File</label>
+          <input class="input" id="up-file" type="file" accept="${UPLOAD_TYPES}" style="height:auto;padding:6px;" />
+          <span class="cell-sub" id="up-help"></span></div>
+        <div class="form-field full" id="up-control-field"><label for="up-control">Keep as evidence for</label>
+          <select class="select" id="up-control">
+            <option value="">No control</option>
+            ${controls.map((ctl) => `<option value="${esc(ctl.id)}">${esc(ctl.id)} — ${esc(ctl.title)}</option>`).join("")}
+          </select></div>
+        <div class="form-field full text-rose" id="up-error" role="alert" style="font-size:13px;overflow-wrap:anywhere;"></div>
+      </div>
+    `,
+    footerHtml: `<button class="btn btn-secondary" id="up-cancel">Cancel</button><button class="btn btn-primary" id="up-save">Upload</button>`,
+    onMount: () => {
+      const byId = (id) => document.getElementById(id);
+      const showKind = () => {
+        const cols = columns[byId("up-kind").value];
+        byId("up-control-field").style.display = cols ? "none" : "";
+        byId("up-file").accept = cols ? ".csv" : UPLOAD_TYPES;
+        byId("up-help").textContent = cols
+          ? `The first row must name the columns. Required: ${cols[0]}. Optional: ${cols.slice(1).join(", ")}. Uploading a corrected list updates the matching rows.`
+          : `PDF, Word, Excel, PowerPoint, CSV, text or image, up to ${MAX_UPLOAD_MB} MB.`;
+      };
+      byId("up-kind").onchange = showKind;
+      showKind();
+      byId("up-cancel").onclick = closeModal;
+      byId("up-save").onclick = async () => {
+        const file = byId("up-file").files[0];
+        const error = byId("up-error");
+        error.textContent = "";
+        if (!file) { error.textContent = "Choose a file first."; return; }
+        if (file.size > MAX_UPLOAD_MB * 1024 * 1024) { error.textContent = `This file is larger than ${MAX_UPLOAD_MB} MB.`; return; }
+        const kind = byId("up-kind").value;
+        const query = new URLSearchParams({ filename: file.name, purpose: kind, control_id: kind === "document" ? byId("up-control").value : "" });
+        const save = byId("up-save");
+        save.disabled = true;
+        try {
+          const saved = await apiUpload(`/api/uploads?${query}`, file);
+          closeModal();
+          toast(`${saved.filename}: ${saved.result}.`, "success");
+          onSaved();
+        } catch (err) {
+          error.textContent = err.message; // Stays on screen, because row errors can be long.
+          save.disabled = false;
+        }
       };
     },
   });
@@ -143,11 +234,12 @@ export async function renderConnectors(container) {
       <div class="page-title-wrap">
         <div class="page-eyebrow">Platform</div>
         <h1 class="page-title">Connectors</h1>
-        <p class="page-subtitle">Connect the systems that feed Pramaan. Every connector only reads; nothing is changed in the source system.</p>
+        <p class="page-subtitle">Connect the systems that feed Pramaan, or upload files. Every connector only reads; nothing is changed in the source system.</p>
       </div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin-bottom:12px;">
       ${data.connectors.map(connectorCard).join("")}
+      ${uploadCard(data.uploads)}
     </div>
     <div class="card">
       <div class="card-header"><div>
@@ -159,6 +251,19 @@ export async function renderConnectors(container) {
           <thead><tr><th>Started</th><th>Connector</th><th>Result</th><th>Changes</th><th>Details</th></tr></thead>
           <tbody>${data.runs.map((run) => runRow(run, names)).join("")
             || `<tr><td colspan="5" class="muted">Nothing has run yet.</td></tr>`}</tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px;">
+      <div class="card-header"><div>
+        <h2 class="card-title">Uploaded files</h2>
+        <p class="card-desc">Newest first</p>
+      </div></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Uploaded</th><th>File</th><th>Result</th><th></th></tr></thead>
+          <tbody>${data.uploads.map(uploadRow).join("")
+            || `<tr><td colspan="4" class="muted">Nothing uploaded yet.</td></tr>`}</tbody>
         </table>
       </div>
     </div>
@@ -177,6 +282,7 @@ export async function renderConnectors(container) {
     });
   });
 
+  document.getElementById("cn-upload").addEventListener("click", () => openUpload(data.controls, data.upload_columns, refresh));
   onClick("setup", (c) => openSetup(c, data.controls, refresh));
   onClick("records", openRecords);
   onClick("test", async (c) => {

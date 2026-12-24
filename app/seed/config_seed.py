@@ -212,7 +212,7 @@ DEFAULT_CONFIG_ITEMS: list[tuple[Any, ...]] = [
         "Triggers statutory countdown timers on personal data breach awareness, notifies DPO, and logs authority filings.",
         1, "enforced", "Incident Response & DPO Office", "Dr. Henrik Lind", "Quarterly",
         {"dpo_notify_sla_minutes": 15, "authority_clock_hours": 72, "post_incident_rca_required": True},
-        "risks",
+        "incidents",
     ),
     (
         "CFG-B4-03", "B", "Internal Compliance", "operational_procedures", "Operational procedures", "SOP-BG",
@@ -301,7 +301,7 @@ DEFAULT_CONFIG_ITEMS: list[tuple[Any, ...]] = [
         "Continuous Control Monitoring, SP 800-55 & Board Reporting",
         "Schedules deterministic metric recomputation, live connector event ingestion, and monthly RPT-01 executive board packs.",
         1, "enforced", "Monitoring (M06) & Reporting (M12)", "Elena Vance", "Monthly",
-        {"recompute_cadence": "Hourly", "board_report_cadence": "Monthly", "uat_verification_suite": True},
+        {"recompute_cadence": "Hourly", "board_report_cadence": "Monthly"},
         "monitoring",
     ),
 ]

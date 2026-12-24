@@ -26,10 +26,12 @@ from app.core.logs import current_user, log_request, start_logging
 from app.db.connection import get_conn, get_db_path
 from app.seed import seed_database
 from app.services.scheduler import start_scheduler
+from app.services.upload_service import MAX_UPLOAD_BYTES
 
 logger = logging.getLogger("pramaan")
 
 MAX_BODY_BYTES = 5 * 1024 * 1024
+UPLOAD_PATH = "/api/uploads"
 
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
@@ -98,18 +100,37 @@ class PramaanHandler(BaseHTTPRequestHandler):
         if method != "GET" and origin is not None and not _is_same_origin(origin, host):
             raise ComplianceError("Cross-site requests are not allowed", 403, "CROSS_SITE_REQUEST")
 
-    def _read_json_body(self) -> dict[str, Any]:
+    def _read_body(self, limit: int, content_type: str) -> bytes:
         raw_length = self.headers.get("Content-Length") or "0"
         if not re.fullmatch(r"[0-9]{1,18}", raw_length):
             raise ValidationError("Content-Length is not valid")
         length = int(raw_length)
-        if length > MAX_BODY_BYTES:
-            raise ComplianceError("Request body is too large", 413, "BODY_TOO_LARGE")
+        if length > limit:
+            raise ComplianceError(f"Request body is too large. The limit is {limit // 1024 // 1024} MB.", 413, "BODY_TOO_LARGE")
+        self.unread_bytes = 0
         if length == 0:
-            return {}
+            return b""
         raw = self.rfile.read(length)
-        if self.headers.get_content_type() != "application/json":
-            raise ComplianceError("Content-Type must be application/json", 415, "UNSUPPORTED_MEDIA_TYPE")
+        # Browsers cannot send either accepted type from another site without a check this server refuses.
+        if self.headers.get_content_type() != content_type:
+            raise ComplianceError(f"Content-Type must be {content_type}", 415, "UNSUPPORTED_MEDIA_TYPE")
+        return raw
+
+    def _read_upload(self) -> bytes:
+        return self._read_body(MAX_UPLOAD_BYTES, "application/octet-stream")
+
+    def _discard_unread_upload(self) -> None:
+        """Take in a refused upload without keeping it, so the browser receives the answer."""
+        while self.unread_bytes > 0:
+            chunk = self.rfile.read(min(self.unread_bytes, 64 * 1024))
+            if not chunk:
+                break
+            self.unread_bytes -= len(chunk)
+
+    def _read_json_body(self) -> dict[str, Any]:
+        raw = self._read_body(MAX_BODY_BYTES, "application/json")
+        if not raw:
+            return {}
         try:
             body = json.loads(raw.decode("utf-8"))
         except (ValueError, RecursionError):
@@ -192,8 +213,18 @@ class PramaanHandler(BaseHTTPRequestHandler):
             parsed = urlparse(self.path)
             query = parse_qs(parsed.query)
             self._check_request_source(method)
-            body = self._read_json_body() if method == "POST" else {}
-            response = self.api_router.dispatch(method, parsed.path, query, body, self._session_token())
+            body: dict[str, Any] = {}
+            is_upload = method == "POST" and parsed.path.rstrip("/") == UPLOAD_PATH
+            if is_upload:
+                # The route reads the file itself, after checking who is asking.
+                length = self.headers.get("Content-Length") or ""
+                size = int(length) if re.fullmatch(r"[0-9]{1,18}", length) else 0
+                self.unread_bytes = size if size <= MAX_UPLOAD_BYTES else 0
+            elif method == "POST":
+                body = self._read_json_body()
+            response = self.api_router.dispatch(method, parsed.path, query, body, self._session_token(), self._read_upload)
+            if is_upload:
+                self._discard_unread_upload()
             if isinstance(response, BinaryResponse):
                 self._write_binary(response)
             else:

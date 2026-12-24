@@ -138,7 +138,7 @@ def seed_admin_iam(conn: sqlite3.Connection, now: str) -> None:
         ),
         (
             "PER-004", "dpo", "DPO (Privacy)", "Data Protection Officer (DPO)",
-            "Second Line (Privacy)", "ROL-004", "#0284C7", "risks",
+            "Second Line (Privacy)", "ROL-004", "#0284C7", "incidents",
             "Manages privacy obligations, RoPA, retention purges, and 72-hour regulatory breach clocks.",
             1, "active", now, now,
         ),

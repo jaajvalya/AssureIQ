@@ -13,7 +13,7 @@ from tests.base import HttpApiTestCase
 
 PAGE_APIS = (
     "/api/dashboard", "/api/obligations", "/api/controls", "/api/policies", "/api/monitoring", "/api/evidence",
-    "/api/exceptions", "/api/issues", "/api/risks-incidents", "/api/edp-areas", "/api/assurance", "/api/governance",
+    "/api/exceptions", "/api/issues", "/api/risks", "/api/incidents", "/api/edp-areas", "/api/assurance", "/api/governance",
     "/api/edp-governance", "/api/compliance-config", "/api/connectors", "/api/logs",
 )
 
@@ -71,7 +71,6 @@ class WorkspaceTests(HttpApiTestCase):
         for path in PAGE_APIS:
             st, body = self.request_json("GET", path, role="admin")
             self.assertEqual(st, 200, (path, body))
-        self.assertEqual(self.request_json("POST", "/api/uat/run", {})[0], 409)
         self.assertFalse(self.request_json("GET", "/api/auth/me")[1]["workspace"]["sample_data"])
 
     def test_opening_the_audit_page_adds_no_audit_entries(self) -> None:
@@ -99,4 +98,28 @@ class WorkspaceTests(HttpApiTestCase):
         conn = sqlite3.connect(old)
         self.assertEqual(conn.execute("SELECT COUNT(*), MIN(source) FROM assets").fetchone(), (len(rows), "manual"))
         conn.execute("UPDATE assets SET dq_score = NULL")
+        conn.close()
+
+    def test_older_risks_table_is_upgraded_with_its_data(self) -> None:
+        old = Path(self._tmp.name) / "old_risks.db"
+        init_db(old)
+        conn = sqlite3.connect(old)
+        cols = ["id", "title", "category", "platform_area", "owner", "inherent_score", "residual_score", "appetite_threshold",
+                "linked_controls", "kri_name", "kri_current", "kri_unit", "kri_green_max", "kri_yellow_max", "kri_status",
+                "preplanned_action", "updated_at"]
+        rows = [tuple(r) for r in self.conn.execute(f"SELECT {', '.join(cols)} FROM risks_kris ORDER BY id")]
+        conn.executescript(f"DROP TABLE risk_history; DROP TABLE risks_kris; CREATE TABLE risks_kris ({' NOT NULL, '.join(cols)} NOT NULL);")
+        conn.executemany(f"INSERT INTO risks_kris VALUES ({', '.join('?' * len(cols))})", rows)
+        conn.commit()
+        conn.close()
+
+        init_db(old)
+        init_db(old)
+        conn = sqlite3.connect(old)
+        self.assertEqual(conn.execute(f"SELECT {', '.join(cols)} FROM risks_kris ORDER BY id").fetchall(), rows)
+        self.assertEqual(conn.execute("SELECT DISTINCT status, treatment, residual_impact FROM risks_kris").fetchall(), [("open", "mitigate", None)])
+        conn.execute("PRAGMA foreign_keys = ON")
+        conn.execute("""INSERT INTO risk_history (risk_id, recorded_at, actor, event, residual_score, appetite_threshold)
+                        VALUES ('RSK-001', 'now', 'x', 'added', 1, 1)""")
+        self.assertEqual(conn.execute("PRAGMA foreign_key_check").fetchall(), [])
         conn.close()

@@ -163,7 +163,7 @@ export async function renderObligations(container) {
       loadAndDraw();
     });
 
-    // Amend obligation modal (FR-003 / UAT-01)
+    // Amend obligation modal (FR-003)
     container.querySelectorAll("[data-amend-obl]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const oid = btn.dataset.amendObl;
@@ -172,7 +172,7 @@ export async function renderObligations(container) {
         openModal({
           title: `Record Regulatory Amendment — ${oid}`,
           bodyHtml: `
-            <p class="muted" style="margin-top:0;">Recording an amendment creates a new version history entry and automatically flags all mapped controls as <strong>review_required</strong> (FR-003 / UAT-01).</p>
+            <p class="muted" style="margin-top:0;">Recording an amendment creates a new version history entry and automatically flags all mapped controls as <strong>review_required</strong> (FR-003).</p>
             <div class="form-grid">
               <div class="form-field">
                 <label>New Version</label>

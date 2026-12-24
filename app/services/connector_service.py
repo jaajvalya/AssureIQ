@@ -17,7 +17,7 @@ from app.core.crypto import new_id, sha256_hex, utc_now_iso
 from app.core.errors import ConflictError, NotFoundError, ValidationError
 from app.db.audit_log import append_audit_log
 from app.db.connection import get_conn
-from app.services.evidence_service import create_evidence_record
+from app.services.evidence_service import create_control_evidence
 
 logger = logging.getLogger("pramaan")
 
@@ -79,10 +79,10 @@ def _target(definition: ConnectorDefinition, row: dict[str, Any]) -> Target:
         raise ConnectorError(f"Not configured yet. Add: {', '.join(missing)}.")
     token = os.environ.get(definition.token_env, "").strip()
     if not token:
-        raise ConnectorError(f"No token found. Set {definition.token_env} on the server and restart it.")
+        raise ConnectorError(f"{definition.token_label} not found. Set {definition.token_env} on the server and restart it.")
     # A stray space or line break would otherwise surface the token in an error message.
     if not token.isascii() or not token.isprintable() or " " in token:
-        raise ConnectorError(f"The token in {definition.token_env} contains spaces or invalid characters. Set it again.")
+        raise ConnectorError(f"The value of {definition.token_env} contains spaces or invalid characters. Set it again.")
     return Target(row["base_url"], row["settings"], token)
 
 
@@ -110,7 +110,7 @@ def describe_connectors(conn: sqlite3.Connection) -> list[dict[str, Any]]:
         result.append({
             "id": definition.id, "name": definition.name, "purpose": definition.purpose, "feeds": definition.feeds,
             "url_placeholder": definition.url_placeholder, "token_env": definition.token_env,
-            "token_help": definition.token_help, "has_token": has_token, "status": status,
+            "token_help": definition.token_help, "token_label": definition.token_label, "has_token": has_token, "status": status,
             "missing": _missing(definition, row), "base_url": row["base_url"], "settings": row["settings"],
             "fields": [{"key": f.key, "label": f.label, "placeholder": f.placeholder, "help": f.help} for f in definition.fields],
             "schedule_minutes": row["schedule_minutes"], "control_id": row["control_id"],
@@ -412,14 +412,9 @@ def _save_evidence(
     digest = sha256_hex(payload)
     if digest == row["last_evidence_hash"]:
         return None
-    today = datetime.now(timezone.utc)
-    obligations = conn.execute(
-        "SELECT obligation_id FROM control_obligation_map WHERE control_id = ? ORDER BY obligation_id", (control_id,)
-    ).fetchall()
-    evidence_id, _ = create_evidence_record(
-        conn, title=f"{definition.name} snapshot: {len(records)} records", control_id=control_id,
-        obligation_ids=", ".join(o["obligation_id"] for o in obligations), period=f"{today.year}-Q{(today.month - 1) // 3 + 1}",
-        asset_refs="", evidence_type="Connector Snapshot", payload_content=payload, collector=f"{definition.name} connector",
+    evidence_id = create_control_evidence(
+        conn, control_id=control_id, title=f"{definition.name} snapshot: {len(records)} records",
+        evidence_type="Connector Snapshot", payload_content=payload, collector=f"{definition.name} connector",
     )
     conn.execute("UPDATE connectors SET last_evidence_hash = ? WHERE id = ?", (digest, definition.id))
     return evidence_id

@@ -1,4 +1,4 @@
-"""End-to-End HTTP API, Obligation Amendment, Bulk CSV Import, Breach Clock & 15-Scenario UAT Tests."""
+"""End-to-End HTTP API, Obligation Amendment, Bulk CSV Import, Breach Clock & Audit Pack Tests."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import zipfile
 from tests.base import HttpApiTestCase
 
 
-class TestHttpApiAndUat(HttpApiTestCase):
+class TestHttpApi(HttpApiTestCase):
     def test_dashboard_search_and_openapi(self) -> None:
         st, dash = self.request_json("GET", "/api/dashboard")
         self.assertEqual(st, 200)
@@ -62,17 +62,12 @@ class TestHttpApiAndUat(HttpApiTestCase):
         self.assertEqual(st, 201)
         self.assertIsNotNone(res["incident"]["authority_deadline"])
 
-    def test_audit_pack_zip_download_and_all_15_uat_scenarios(self) -> None:
+    def test_audit_pack_zip_download(self) -> None:
         st_zip, payload, content_type = self.request_raw("/api/assurance/audit-pack?format=zip&period=2026-Q4", role="auditor")
         self.assertEqual(st_zip, 200)
         self.assertEqual(content_type, "application/zip")
         with zipfile.ZipFile(io.BytesIO(payload), "r") as zf:
             self.assertIn("manifest.json", zf.namelist())
-
-        st_uat, uat = self.request_json("POST", "/api/uat/run", {}, role="compliance")
-        self.assertEqual(st_uat, 200)
-        self.assertEqual(uat["total"], 15)
-        self.assertEqual(uat["passed"], 15, f"Failed UAT scenarios: {[s for s in uat['results'] if not s['passed']]}")
 
     def test_all_12_frontend_view_endpoints_return_expected_contracts(self) -> None:
         st, dash = self.request_json("GET", "/api/dashboard")
@@ -133,10 +128,13 @@ class TestHttpApiAndUat(HttpApiTestCase):
         self.assertEqual(st, 200)
         self.assertIn("is_overdue", iss["issues"][0])
 
-        st, rsk = self.request_json("GET", "/api/risks-incidents")
+        st, rsk = self.request_json("GET", "/api/risks")
         self.assertEqual(st, 200)
-        self.assertIn("risks", rsk)
-        self.assertIn("incidents", rsk)
+        self.assertIn("review_overdue", rsk["risks"][0])
+
+        st, inc = self.request_json("GET", "/api/incidents")
+        self.assertEqual(st, 200)
+        self.assertIn("incidents", inc)
 
         st, asr = self.request_json("GET", "/api/assurance")
         self.assertEqual(st, 200)

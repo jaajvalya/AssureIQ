@@ -6,10 +6,12 @@ from app.api.router import JsonResponse, RequestContext, Router
 from app.core.rbac import require_admin, require_admin_write
 from app.db.connection import rows_to_list
 from app.services.connector_service import describe_connectors, get_definition, start_sync, test_connector, update_connector
+from app.services.upload_service import LIST_COLUMNS, list_uploads
 
 RECORD_LIMIT = 200
 RUN_LIMIT = 50
 LOG_LIMIT = 200
+UPLOAD_LIMIT = 100
 
 
 def _like(text: str) -> str:
@@ -27,6 +29,8 @@ def register_connector_routes(router: Router) -> None:
             "connectors": describe_connectors(ctx.conn),
             "runs": rows_to_list(runs.fetchall()),
             "controls": rows_to_list(controls.fetchall()),
+            "uploads": list_uploads(ctx.conn, UPLOAD_LIMIT),
+            "upload_columns": {purpose: list(columns) for purpose, columns in LIST_COLUMNS.items()},
         })
 
     @router.post("/api/connectors/{connector_id}/update")
