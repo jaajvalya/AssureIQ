@@ -309,6 +309,9 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
             "active_waivers": len([e for e in exceptions if e["status"] == "approved"]),
             "pending_waivers": pending_waivers,
             "red_kris": red_kris,
+            "open_audit_findings": conn.execute(
+                "SELECT COUNT(*) FROM auditor_findings WHERE rating != 'satisfactory' AND closed_at IS NULL"
+            ).fetchone()[0],
             "active_breach_clocks": len(active_breaches),
             "measures_on_target": on_target_measures,
             "measures_total": len(measures),
@@ -349,6 +352,7 @@ def global_search(conn: sqlite3.Connection, query: str) -> list[dict[str, Any]]:
         ("Asset", "edp-areas", "SELECT id, name AS title, urn AS subtitle FROM assets WHERE LOWER(id) LIKE ? OR LOWER(name) LIKE ? OR LOWER(classification_tags) LIKE ? LIMIT 6", 3),
         ("Risk", "risks", "SELECT id, title, category AS subtitle FROM risks_kris WHERE LOWER(id) LIKE ? OR LOWER(title) LIKE ? LIMIT 6", 2),
         ("Issue", "issues", "SELECT id, title, status AS subtitle FROM issues WHERE LOWER(id) LIKE ? OR LOWER(title) LIKE ? LIMIT 6", 2),
+        ("Audit finding", "audit-findings", "SELECT id, title, engagement AS subtitle FROM auditor_findings WHERE LOWER(id) LIKE ? OR LOWER(title) LIKE ? LIMIT 6", 2),
         ("Evidence", "evidence", "SELECT id, title, evidence_type AS subtitle FROM evidence WHERE LOWER(id) LIKE ? OR LOWER(title) LIKE ? LIMIT 6", 2),
     )
     for label, route, sql, argc in queries:

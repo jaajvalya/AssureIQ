@@ -7,6 +7,7 @@ from app.core.rbac import require_admin, require_admin_write
 from app.db.connection import rows_to_list
 from app.services.connector_service import describe_connectors, get_definition, start_sync, test_connector, update_connector
 from app.services.upload_service import LIST_COLUMNS, list_uploads
+from app.services.log_export import EXPORTER
 
 RECORD_LIMIT = 200
 RUN_LIMIT = 50
@@ -76,13 +77,15 @@ def register_connector_routes(router: Router) -> None:
         if ctx.q("category"):
             clauses.append("category = ?")
             args.append(ctx.q("category"))
+        else:
+            clauses.append("category != 'view'")  # Page views would bury everything else.
         if ctx.q("q"):
-            clauses.append("(message LIKE ? ESCAPE '\\' OR username LIKE ? ESCAPE '\\' OR request_id = ?)")
-            args += [_like(ctx.q("q")), _like(ctx.q("q")), ctx.q("q")]
+            clauses.append("(message LIKE ? ESCAPE '\\' OR username LIKE ? ESCAPE '\\' OR request_id = ? OR ip_address = ?)")
+            args += [_like(ctx.q("q")), _like(ctx.q("q")), ctx.q("q"), ctx.q("q")]
         if ctx.q("before").isdecimal() and len(ctx.q("before")) <= 18:
             clauses.append("id < ?")
             args.append(int(ctx.q("before")))
         rows = rows_to_list(ctx.conn.execute(
             f"SELECT * FROM app_logs WHERE {' AND '.join(clauses)} ORDER BY id DESC LIMIT ?", (*args, LOG_LIMIT + 1)
         ).fetchall())
-        return JsonResponse({"logs": rows[:LOG_LIMIT], "has_more": len(rows) > LOG_LIMIT})
+        return JsonResponse({"logs": rows[:LOG_LIMIT], "has_more": len(rows) > LOG_LIMIT, "mongodb": EXPORTER.status(ctx.conn)})

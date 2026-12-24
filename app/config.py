@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 
@@ -22,6 +22,8 @@ class Settings:
     cookie_secure: bool = False
     log_dir: Path = Path("data/logs")
     log_retention_days: int = 90
+    mongodb_uri: str = field(default="", repr=False)  # Can hold a password, so it is never printed.
+    mongodb_database: str = "pramaan"
 
 
 def _load_env_file(path: Path) -> None:
@@ -56,6 +58,8 @@ def load_settings() -> Settings:
         ),
         log_dir=Path(os.environ.get("PRAMAAN_LOG_DIR", str(data_dir / "logs"))),
         log_retention_days=max(1, int(os.environ.get("PRAMAAN_LOG_RETENTION_DAYS", "90"))),
+        mongodb_uri=os.environ.get("PRAMAAN_MONGODB_URI", ""),
+        mongodb_database=os.environ.get("PRAMAAN_MONGODB_DATABASE", "") or "pramaan",
     )
 
 

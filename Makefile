@@ -1,9 +1,13 @@
-.PHONY: run set-password seed reseed test verify audit-pack check-syntax
+.PHONY: setup run set-password seed reseed test verify audit-pack check-syntax
 
-PYTHON ?= python3
+PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 HOST ?= 127.0.0.1
 PORT ?= 8787
 PERIOD ?= 2026-Q4
+
+setup:
+	python3 -m venv .venv
+	.venv/bin/python -m pip install --quiet -r requirements.txt
 
 run:
 	$(PYTHON) scripts/start_server.py --host $(HOST) --port $(PORT)

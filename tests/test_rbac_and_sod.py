@@ -30,7 +30,7 @@ class TestRbacAndSod(HttpApiTestCase):
         status_ok, finding = self.request_json(
             "POST",
             "/api/assurance/findings",
-            {"title": "Independent Sampling Finding", "control_id": "CTL-A07-01", "rating": "needs_improvement"},
+            {"title": "Independent Sampling Finding", "control_id": "CTL-A07-01", "rating": "needs_improvement", "finding_detail": "One sample failed"},
             role="auditor",
         )
         self.assertEqual(status_ok, 201)

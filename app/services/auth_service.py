@@ -10,6 +10,7 @@ from typing import Any
 
 from app.core.crypto import sha256_hex, utc_now_iso
 from app.core.errors import ComplianceError, ValidationError
+from app.core.logs import current_user
 from app.core.passwords import hash_password, validate_password, verify_password
 from app.db.audit_log import append_audit_log
 
@@ -132,6 +133,8 @@ def sign_in(conn: sqlite3.Connection, identifier: str, password: str, old_token:
            WHERE LOWER(u.username) = ? OR LOWER(u.email) = ? ORDER BY LOWER(u.username) = ? DESC LIMIT 1""",
         (identifier, identifier, identifier),
     ).fetchone()
+    if user:
+        current_user.set(user["username"])  # So the log shows whose account was tried.
     key = user["id"] if user else f"unknown:{identifier}"
     failures = _reserve_attempt(conn, key)
 
@@ -142,6 +145,7 @@ def sign_in(conn: sqlite3.Connection, identifier: str, password: str, old_token:
                 {"attempt": failures, "locked": failures >= MAX_FAILED_ATTEMPTS},
             )
             conn.commit()
+            logger.warning("Sign-in failed: wrong password", extra={"category": "auth"})
         else:
             # The typed name is not logged: people sometimes type a password there by mistake.
             logger.warning("Sign-in failed for an unknown username", extra={"category": "auth"})
@@ -157,6 +161,7 @@ def sign_in(conn: sqlite3.Connection, identifier: str, password: str, old_token:
     conn.execute("UPDATE admin_users SET last_login_at = ? WHERE id = ?", (utc_now_iso(), user["id"]))
     token = create_session(conn, user["id"])
     conn.commit()
+    logger.info("Signed in", extra={"category": "auth"})
     return token, principal
 
 
@@ -166,6 +171,9 @@ def sign_out(conn: sqlite3.Connection, token: str) -> None:
         append_audit_log(conn, principal["name"], principal["role"], "LOGOUT", "user", principal["user_id"])
     conn.execute("DELETE FROM auth_sessions WHERE token_hash = ?", (sha256_hex(token),))
     conn.commit()
+    if principal:
+        current_user.set(principal["username"])
+        logger.info("Signed out", extra={"category": "auth"})
 
 
 def set_password(conn: sqlite3.Connection, user_id: str, password: str, must_change: bool) -> None:
@@ -198,6 +206,7 @@ def change_own_password(conn: sqlite3.Connection, principal: dict[str, Any], cur
     append_audit_log(conn, principal["name"], principal["role"], "PASSWORD_CHANGED", "user", user_id)
     token = create_session(conn, user_id)
     conn.commit()
+    logger.info("Password changed", extra={"category": "auth"})
     return token
 
 

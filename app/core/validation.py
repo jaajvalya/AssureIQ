@@ -13,7 +13,9 @@ from typing import Any
 
 from app.core.errors import ValidationError
 
-DATE_FIELDS = frozenset({"effective_date", "expiry_date", "due_date", "next_review_date", "next_session_at"})
+DATE_FIELDS = frozenset({
+    "due_date", "effective_date", "ends_on", "expiry_date", "next_review_date", "next_session_at", "starts_on",
+})
 
 INTEGER_FIELDS: dict[str, tuple[int, int]] = {
     "affected_records_est": (0, 10**12),

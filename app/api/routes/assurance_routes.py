@@ -1,61 +1,25 @@
-"""M13 Internal Audit Assurance Workspace, Audit Pack Export & M14 CSF 2.0 Maturity Routes."""
+"""M13 Audit Pack Export & M14 CSF 2.0 Maturity Routes."""
 
 from __future__ import annotations
 
 from app.api.router import BinaryResponse, JsonResponse, RequestContext, Router
 from app.core.crypto import new_id, utc_now_iso, utc_offset_date, utc_today_str
-from app.core.errors import NotFoundError, ValidationError
-from app.core.rbac import require_auditor_role, require_management_write
+from app.core.errors import NotFoundError
+from app.core.rbac import require_management_write
 from app.db.audit_log import append_audit_log
 from app.db.connection import row_to_dict, rows_to_list
+from app.services.audit_service import list_findings
 from app.services.assurance_service import build_audit_pack_dict, build_audit_pack_zip
 
 
 def register_assurance_routes(router: Router) -> None:
     @router.get("/api/assurance")
     def get_assurance(ctx: RequestContext) -> JsonResponse:
-        findings = rows_to_list(ctx.conn.execute("SELECT * FROM auditor_findings ORDER BY recorded_at DESC").fetchall())
         maturity = rows_to_list(ctx.conn.execute("SELECT * FROM maturity_assessments ORDER BY area_code").fetchall())
-        controls = rows_to_list(ctx.conn.execute("SELECT id, title, platform_area, effectiveness FROM controls ORDER BY id").fetchall())
         return JsonResponse({
-            "auditor_findings": findings,
-            "findings": findings,
+            "auditor_findings": list_findings(ctx.conn),
             "maturity": maturity,
-            "controls": controls,
         })
-
-    @router.post("/api/assurance/findings")
-    def create_auditor_finding(ctx: RequestContext) -> JsonResponse:
-        require_auditor_role(ctx.persona)
-        b = ctx.body
-        title = (b.get("title") or "").strip()
-        if not title:
-            raise ValidationError("Finding title is required")
-
-        fid = new_id("AUD-F")
-        now = utc_now_iso()
-        ctx.conn.execute(
-            """INSERT INTO auditor_findings (id, engagement, control_id, title, rating, workpaper_ref,
-               finding_detail, auditor, recorded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (
-                fid,
-                b.get("engagement") or "FY26 Q4 Independent EDP Compliance Assurance",
-                b.get("control_id") or "CTL-A07-01",
-                title,
-                b.get("rating") or "needs_improvement",
-                b.get("workpaper_ref") or f"WP-2026-{fid[-4:]}",
-                b.get("finding_detail") or title,
-                ctx.persona["name"],
-                now,
-            ),
-        )
-        append_audit_log(
-            ctx.conn, ctx.persona["name"], ctx.persona["role"], "AUDITOR_FINDING_RECORDED",
-            "auditor_finding", fid, None, {"control_id": b.get("control_id"), "rating": b.get("rating")},
-        )
-        ctx.conn.commit()
-        finding = row_to_dict(ctx.conn.execute("SELECT * FROM auditor_findings WHERE id = ?", (fid,)).fetchone())
-        return JsonResponse({"id": fid, "finding": finding}, status=201)
 
     @router.get("/api/assurance/audit-pack")
     def export_audit_pack(ctx: RequestContext) -> JsonResponse | BinaryResponse:

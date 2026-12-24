@@ -1,0 +1,2 @@
+# Only needed to store data and logs in MongoDB. Install with: make setup
+pymongo>=4.20,<5

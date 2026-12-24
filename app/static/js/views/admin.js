@@ -26,6 +26,8 @@ const LANDING_ROUTES = [
   ["controls", "Controls & Mapping"],
   ["risks", "Risk Register"],
   ["incidents", "Incidents & Breaches"],
+  ["audit-flow", "Audit Process Flow"],
+  ["audit-findings", "Audit Findings"],
   ["assurance", "Assurance & Maturity"],
   ["admin", "Admin (IAM)"],
 ];

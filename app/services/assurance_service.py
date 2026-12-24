@@ -23,7 +23,10 @@ AUDIT_PACK_SECTIONS: tuple[str, ...] = (
     "issues",
     "risks_kris",
     "risk_history",
+    "audit_engagements",
     "auditor_findings",
+    "audit_finding_responses",
+    "audit_reports",
     "measures",
     "maturity_assessments",
 )

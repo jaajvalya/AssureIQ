@@ -6,3 +6,6 @@ data/*.db-shm
 data/logs/
 data/backups/
 .env
+.venv/
+.DS_Store
+/img/

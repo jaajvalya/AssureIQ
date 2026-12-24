@@ -122,7 +122,8 @@ def register_controls_routes(router: Router) -> None:
         if not cid or not oid:
             raise ValidationError("control_id and obligation_id are required")
         ctx.conn.execute(
-            "INSERT OR REPLACE INTO control_obligation_map (control_id, obligation_id, coverage, rationale) VALUES (?, ?, ?, ?)",
+            """INSERT INTO control_obligation_map (control_id, obligation_id, coverage, rationale) VALUES (?, ?, ?, ?)
+               ON CONFLICT(control_id, obligation_id) DO UPDATE SET coverage = excluded.coverage, rationale = excluded.rationale""",
             (cid, oid, b.get("coverage") or "full", b.get("rationale") or "Mapped via Control Library"),
         )
         append_audit_log(

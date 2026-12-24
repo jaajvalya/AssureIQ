@@ -19,8 +19,9 @@ logger = logging.getLogger("pramaan")
 
 # Username of the person behind the request being handled, for log entries only.
 current_user: ContextVar[str] = ContextVar("current_user", default="")
+current_ip: ContextVar[str] = ContextVar("current_ip", default="")
 
-LOG_FIELDS = ("category", "request_id", "method", "path", "status_code", "duration_ms", "username")
+LOG_FIELDS = ("category", "request_id", "method", "path", "status_code", "duration_ms", "username", "ip_address")
 MAX_MESSAGE_LENGTH = 4000
 
 
@@ -42,7 +43,7 @@ class JsonLineFormatter(logging.Formatter):
 
 
 class DatabaseLogHandler(logging.Handler):
-    """Stores log entries in app_logs, leaving out routine successful reads."""
+    """Stores log entries in app_logs, leaving out signed-out page loads."""
 
     def filter(self, record: logging.LogRecord) -> bool:
         return not getattr(record, "routine", False) and super().filter(record)
@@ -70,6 +71,8 @@ class _ContextQueueHandler(QueueHandler):
     def prepare(self, record: logging.LogRecord) -> logging.LogRecord:
         if record.exc_info:
             record.exc_text = logging.Formatter().formatException(record.exc_info)
+        record.username = getattr(record, "username", None) or current_user.get() or None
+        record.ip_address = current_ip.get() or None
         record.msg, record.args, record.exc_info = record.getMessage(), None, None
         return record
 
@@ -102,16 +105,19 @@ def start_logging(log_dir: Path) -> Callable[[], None]:
 def log_request(method: str, path: str, status: int, duration_ms: float, request_id: str) -> None:
     """Record an API request. Query strings and bodies are left out because they can hold personal data."""
     level = logging.ERROR if status >= 500 else logging.WARNING if status >= 400 else logging.INFO
-    # Successful reads and signed-out page loads go to the file only, to keep the Logs page readable.
-    routine = method == "GET" and (status < 400 or status == 401)
+    username = current_user.get() or None
+    viewed = method == "GET" and status < 400
+    # Page loads by nobody in particular go to the file only.
+    routine = method == "GET" and (status == 401 or (viewed and not username))
     logger.log(level, "%s %s -> %s", method, path, status, extra={
-        "category": "request", "request_id": request_id, "method": method, "path": path, "status_code": status,
-        "duration_ms": round(duration_ms, 1), "username": current_user.get() or None, "routine": routine,
+        "category": "view" if viewed else "request", "request_id": request_id, "method": method, "path": path, "status_code": status,
+        "duration_ms": round(duration_ms, 1), "username": username, "routine": routine,
     })
 
 
-def prune_logs(conn: sqlite3.Connection, retention_days: int) -> int:
+def prune_logs(conn: sqlite3.Connection, retention_days: int, last_copied_id: int | None = None) -> int:
+    """Delete old entries. With last_copied_id, entries not yet copied elsewhere are kept."""
     cutoff = (datetime.now(timezone.utc) - timedelta(days=retention_days)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    deleted = conn.execute("DELETE FROM app_logs WHERE created_at < ?", (cutoff,)).rowcount
+    deleted = conn.execute("DELETE FROM app_logs WHERE created_at < ? AND id <= COALESCE(?, id)", (cutoff, last_copied_id)).rowcount
     conn.commit()
     return deleted

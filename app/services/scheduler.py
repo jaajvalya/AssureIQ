@@ -7,9 +7,11 @@ import threading
 import time
 from typing import Callable
 
+from app.config import SETTINGS
 from app.core.logs import prune_logs
 from app.db.connection import get_conn
 from app.services.connector_service import close_interrupted_runs, run_due_syncs
+from app.services.log_export import last_copied_log_id
 
 logger = logging.getLogger("pramaan")
 
@@ -33,7 +35,7 @@ def start_scheduler(log_retention_days: int) -> Callable[[], None]:
                 if time.monotonic() >= next_prune:
                     conn = get_conn()
                     try:
-                        prune_logs(conn, log_retention_days)
+                        prune_logs(conn, log_retention_days, last_copied_log_id(conn) if SETTINGS.mongodb_uri else None)
                     finally:
                         conn.close()
                     next_prune = time.monotonic() + PRUNE_INTERVAL_SECONDS
