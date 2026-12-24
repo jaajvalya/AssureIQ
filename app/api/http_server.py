@@ -7,6 +7,8 @@ import json
 import logging
 import mimetypes
 import re
+import time
+import uuid
 from dataclasses import replace
 from http import HTTPStatus
 from http.cookies import CookieError, SimpleCookie
@@ -20,8 +22,10 @@ from app.api.routes import build_api_router
 from app.api.routes.auth_routes import SESSION_COOKIE
 from app.config import SETTINGS, Settings
 from app.core.errors import ComplianceError, ValidationError
+from app.core.logs import current_user, log_request, start_logging
 from app.db.connection import get_conn, get_db_path
 from app.seed import seed_database
+from app.services.scheduler import start_scheduler
 
 logger = logging.getLogger("pramaan")
 
@@ -118,6 +122,10 @@ class PramaanHandler(BaseHTTPRequestHandler):
         for name, value in SECURITY_HEADERS.items():
             self.send_header(name, value)
 
+    def send_response(self, code: int, message: str | None = None) -> None:
+        self.sent_status = int(code)
+        super().send_response(code, message)
+
     def _write_json(self, body: Any, status: int = 200, extra_headers: dict[str, str] | None = None) -> None:
         raw = json.dumps(body, default=str).encode("utf-8")
         self.send_response(status)
@@ -168,6 +176,18 @@ class PramaanHandler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def _handle_api(self, method: str) -> None:
+        started = time.perf_counter()
+        self.request_id = uuid.uuid4().hex[:12]
+        self.sent_status = 0
+        current_user.set("")
+        try:
+            self._answer_api(method)
+        finally:
+            if self.sent_status:
+                duration_ms = (time.perf_counter() - started) * 1000
+                log_request(method, self.path.split("?")[0], self.sent_status, duration_ms, self.request_id)
+
+    def _answer_api(self, method: str) -> None:
         try:
             parsed = urlparse(self.path)
             query = parse_qs(parsed.query)
@@ -183,8 +203,12 @@ class PramaanHandler(BaseHTTPRequestHandler):
         except (ConnectionError, TimeoutError):
             raise  # The client has gone; there is nobody to answer.
         except Exception:
-            logger.exception("Unhandled error on %s %s", method, self.path.split("?")[0])
-            self._write_json({"error": "Something went wrong on the server", "code": "INTERNAL_ERROR"}, status=500)
+            logger.exception(
+                "Unhandled error on %s %s", method, self.path.split("?")[0],
+                extra={"category": "request", "request_id": self.request_id, "username": current_user.get() or None},
+            )
+            message = f"Something went wrong on the server. Reference: {self.request_id}"
+            self._write_json({"error": message, "code": "INTERNAL_ERROR"}, status=500)
 
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
@@ -251,8 +275,16 @@ def run_server(
     print(f"Pramaan EDP Compliance Platform running at http://{settings.host}:{settings.port}")
     print(f"SQLite Database: {get_db_path()}")
     _print_sign_in_warnings(settings)
+    print(f"Logs: {settings.log_dir / 'pramaan.log'}")
+    stop_logging = start_logging(settings.log_dir)
+    stop_scheduler = start_scheduler(settings.log_retention_days)
+    logger.info("Server started", extra={"category": "server"})
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
         print("\nShutting down Pramaan server...")
         httpd.server_close()
+    finally:
+        stop_scheduler()
+        logger.info("Server stopped", extra={"category": "server"})
+        stop_logging()

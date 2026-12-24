@@ -26,7 +26,7 @@ class TestDatabaseAndCrypto(ComplianceTestCase):
         self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM policies").fetchone()[0], 7)
         self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM edp_area_elements").fetchone()[0], 45)
         self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM maturity_assessments").fetchone()[0], 10)
-        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM integrations").fetchone()[0], 14)
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM connectors").fetchone()[0], 4)
 
     def test_audit_hash_chain_valid_and_detects_tampering(self) -> None:
         append_audit_log(

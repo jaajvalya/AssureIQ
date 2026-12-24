@@ -1,4 +1,4 @@
-"""M15 Governance, Hash-Chained Audit Trail, Integrations, RACI, UAT Suite & OpenAPI Routes."""
+"""M15 Governance, Hash-Chained Audit Trail, RACI, UAT Suite & OpenAPI Routes."""
 
 from __future__ import annotations
 
@@ -41,15 +41,11 @@ def register_governance_routes(router: Router) -> None:
     def get_governance(ctx: RequestContext) -> JsonResponse:
         audit_logs = rows_to_list(ctx.conn.execute("SELECT * FROM audit_log ORDER BY seq DESC LIMIT 100").fetchall())
         chain_status = verify_audit_chain(ctx.conn)
-        integrations = rows_to_list(ctx.conn.execute("SELECT * FROM integrations ORDER BY id").fetchall())
-        uat = _format_uat_payload(run_uat_verification_suite(ctx.conn))
         return JsonResponse({
             "audit_log": audit_logs,
             "chain_status": chain_status,
-            "integrations": integrations,
             "personas": list(PERSONAS.values()),
             "raci": RACI_MATRIX,
-            "uat": uat,
         })
 
     @router.post("/api/uat/run")

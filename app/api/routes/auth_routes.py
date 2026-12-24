@@ -8,6 +8,7 @@ from app.api.router import JsonResponse, RequestContext, Router
 from app.config import SETTINGS
 from app.core.errors import ValidationError
 from app.services.auth_service import SESSION_MAX_SECONDS, change_own_password, sign_in, sign_out
+from app.services.workspace_service import get_workspace
 
 SESSION_COOKIE = "pramaan_session"
 
@@ -43,7 +44,11 @@ def register_auth_routes(router: Router) -> None:
 
     @router.get("/api/auth/me", access="password_change")
     def current_user(ctx: RequestContext) -> JsonResponse:
-        return JsonResponse(_user_payload(ctx.persona))
+        workspace = get_workspace(ctx.conn)
+        return JsonResponse({
+            **_user_payload(ctx.persona),
+            "workspace": {"name": workspace["name"], "sample_data": workspace["sample_data"]},
+        })
 
     @router.post("/api/auth/change-password", access="password_change")
     def change_password(ctx: RequestContext) -> JsonResponse:

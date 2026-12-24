@@ -1,5 +1,5 @@
 /** Crisp, minimal enterprise SVG charts (white & authoritative blue palette). */
-import { esc } from "../core/formatters.js";
+import { esc, fmtQuality } from "../core/formatters.js";
 
 /** Circular executive posture donut gauge */
 export function renderPostureGauge(score, label = "Overall Posture", size = 138) {
@@ -249,7 +249,7 @@ export function renderLineageDAG(assets, edges, selectedId = null) {
           <rect x="${pos.x}" y="${pos.y}" width="${boxW}" height="${boxH}" rx="10" fill="${fill}" stroke="${border}" stroke-width="${active ? 2 : 1.2}" />
           <text x="${pos.x + 12}" y="${pos.y + 22}" font-size="11.2" font-weight="700" fill="#0F172A">${esc(a.name.slice(0, 30))}</text>
           <text x="${pos.x + 12}" y="${pos.y + 38}" font-size="10.5" fill="#1D4ED8" font-weight="600">${esc(a.asset_type)}</text>
-          <text x="${pos.x + 12}" y="${pos.y + 51}" font-size="9.5" fill="#64748B">${esc(a.residency)} · DQ ${a.dq_score}%</text>
+          <text x="${pos.x + 12}" y="${pos.y + 51}" font-size="9.5" fill="#64748B">${esc(a.residency)} · DQ ${fmtQuality(a.dq_score)}</text>
         </g>
       `;
     })

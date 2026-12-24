@@ -1,6 +1,6 @@
 /** EDP Data Governance — Governance Controls, Councils, Domain Stewardship & Board Decisions. */
 import { apiGet, apiPost } from "../core/api.js";
-import { esc, fmtDate, fmtDateTime, statusBadge } from "../core/formatters.js";
+import { esc, fmtDate, fmtDateTime, statusBadge, fmtQuality } from "../core/formatters.js";
 import { openControlTestModal } from "../components/control_test_modal.js";
 import { closeModal, openModal } from "../components/modal.js";
 import { toast } from "../components/toast.js";
@@ -593,7 +593,7 @@ export async function renderEdpGovernance(container, onNavigate, initialTab = "c
                       <span class="cell-sub">Sponsor: ${esc(d.executive_sponsor)} · 2nd Line: ${esc(d.compliance_liaison)}</span>
                     </td>
                     <td>
-                      <div class="tnum"><strong>${d.asset_count}</strong> asset(s) · DQ <strong>${d.avg_dq_score}%</strong></div>
+                      <div class="tnum"><strong>${d.asset_count}</strong> asset(s) · DQ <strong>${fmtQuality(d.avg_dq_score)}</strong></div>
                       ${d.unassigned_assets > 0
                         ? `<span class="badge badge-rose" style="margin-top:4px;">${d.unassigned_assets} unassigned asset</span>`
                         : `<span class="cell-sub">${d.registered_assets}/${d.asset_count} registered · ${d.data_products_count} data products</span>`}

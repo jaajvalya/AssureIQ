@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+import sqlite3
 from pathlib import Path
 
 from app.db.connection import get_conn
@@ -21,7 +23,7 @@ ALL_TABLES: tuple[str, ...] = (
     "admin_roles",
     "compliance_framework_config",
     "board_reports",
-    "integrations",
+    "connector_records",
     "edp_area_elements",
     "auditor_findings",
     "audit_log",
@@ -199,10 +201,11 @@ CREATE TABLE IF NOT EXISTS assets (
     zone TEXT NOT NULL DEFAULT 'curated',
     registered INTEGER NOT NULL DEFAULT 1,
     abac_protected INTEGER NOT NULL DEFAULT 1,
-    dq_score REAL NOT NULL DEFAULT 98.0,
+    dq_score REAL,
     ai_context_approved INTEGER NOT NULL DEFAULT 0,
     ropa_id TEXT,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    source TEXT NOT NULL DEFAULT 'manual'
 );
 
 -- Lineage Edges (A06 & M11 Blast Radius)
@@ -434,15 +437,73 @@ CREATE TABLE IF NOT EXISTS edp_area_elements (
     score REAL NOT NULL
 );
 
--- INT-01..INT-14 Integrations
-CREATE TABLE IF NOT EXISTS integrations (
+-- Connectors: settings (never tokens), run history & the records read from each system
+CREATE TABLE IF NOT EXISTS connectors (
     id TEXT PRIMARY KEY,
-    system_name TEXT NOT NULL,
-    purpose TEXT NOT NULL,
-    interface_type TEXT NOT NULL,
-    status TEXT NOT NULL CHECK (status IN ('connected', 'degraded', 'configured')),
-    last_sync_at TEXT NOT NULL,
-    events_24h INTEGER NOT NULL DEFAULT 0
+    base_url TEXT NOT NULL DEFAULT '',
+    settings_json TEXT NOT NULL DEFAULT '{}',
+    schedule_minutes INTEGER NOT NULL DEFAULT 0,
+    control_id TEXT NOT NULL DEFAULT '',
+    last_evidence_hash TEXT NOT NULL DEFAULT '',
+    updated_by TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS connector_runs (
+    id TEXT PRIMARY KEY,
+    connector_id TEXT NOT NULL REFERENCES connectors(id),
+    run_type TEXT NOT NULL CHECK (run_type IN ('test', 'sync')),
+    trigger_type TEXT NOT NULL CHECK (trigger_type IN ('manual', 'schedule')),
+    triggered_by TEXT NOT NULL,
+    started_at TEXT NOT NULL,
+    finished_at TEXT,
+    status TEXT NOT NULL CHECK (status IN ('running', 'success', 'failed')),
+    records_read INTEGER NOT NULL DEFAULT 0,
+    records_created INTEGER NOT NULL DEFAULT 0,
+    records_updated INTEGER NOT NULL DEFAULT 0,
+    records_removed INTEGER NOT NULL DEFAULT 0,
+    message TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_connector_runs ON connector_runs (connector_id, started_at);
+
+CREATE TABLE IF NOT EXISTS connector_records (
+    connector_id TEXT NOT NULL REFERENCES connectors(id),
+    record_type TEXT NOT NULL,
+    external_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    status TEXT NOT NULL,
+    owner TEXT NOT NULL,
+    url TEXT NOT NULL,
+    source_updated_at TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    linked_type TEXT NOT NULL DEFAULT '',
+    linked_id TEXT NOT NULL DEFAULT '',
+    present INTEGER NOT NULL DEFAULT 1,
+    first_seen_at TEXT NOT NULL,
+    last_seen_at TEXT NOT NULL,
+    PRIMARY KEY (connector_id, record_type, external_id)
+);
+
+-- Application logs shown on the Logs page
+CREATE TABLE IF NOT EXISTS app_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL,
+    level TEXT NOT NULL,
+    category TEXT NOT NULL,
+    message TEXT NOT NULL,
+    request_id TEXT,
+    method TEXT,
+    path TEXT,
+    status_code INTEGER,
+    duration_ms REAL,
+    username TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_app_logs_created ON app_logs (created_at);
+
+-- Workspace-level facts such as its name and whether it holds sample data
+CREATE TABLE IF NOT EXISTS platform_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
 );
 
 -- RPT-01..RPT-15 Archived Board Reports
@@ -622,10 +683,31 @@ CREATE TABLE IF NOT EXISTS edp_governance_decisions (
 """
 
 
+def _upgrade_assets(conn: sqlite3.Connection) -> None:
+    """Rebuild an older assets table, which has no source column and requires a quality score."""
+    cols = [row["name"] for row in conn.execute("PRAGMA table_info(assets)").fetchall()]
+    if "source" in cols:
+        return
+    create_sql = re.search(r"CREATE TABLE IF NOT EXISTS (assets \(.*?\n\);)", SCHEMA_SQL, re.S).group(1)
+    names = ", ".join(cols)
+    conn.executescript(
+        f"""PRAGMA foreign_keys = OFF;
+        BEGIN;
+        CREATE TABLE new_{create_sql}
+        INSERT INTO new_assets ({names}) SELECT {names} FROM assets;
+        DROP TABLE assets;
+        ALTER TABLE new_assets RENAME TO assets;
+        COMMIT;
+        PRAGMA foreign_keys = ON;"""
+    )
+
+
 def init_db(db_path: Path | None = None) -> None:
     conn = get_conn(db_path)
     try:
         conn.executescript(SCHEMA_SQL)
+        conn.execute("DROP TABLE IF EXISTS integrations")  # Held made-up connection statuses; replaced by connectors.
+        _upgrade_assets(conn)
         cols = {row["name"] for row in conn.execute("PRAGMA table_info(controls)").fetchall()}
         if "control_category" not in cols:
             conn.execute(

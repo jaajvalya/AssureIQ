@@ -7,6 +7,7 @@ from app.api.routes.admin_routes import register_admin_routes
 from app.api.routes.assurance_routes import register_assurance_routes
 from app.api.routes.auth_routes import register_auth_routes
 from app.api.routes.config_routes import register_config_routes
+from app.api.routes.connector_routes import register_connector_routes
 from app.api.routes.controls_routes import register_controls_routes
 from app.api.routes.dashboard_routes import register_dashboard_routes
 from app.api.routes.edp_areas_routes import register_edp_areas_routes
@@ -27,6 +28,7 @@ def build_api_router() -> Router:
     register_auth_routes(router)
     register_dashboard_routes(router)
     register_config_routes(router)
+    register_connector_routes(router)
     register_admin_routes(router)
     register_obligations_routes(router)
     register_controls_routes(router)

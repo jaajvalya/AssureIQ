@@ -37,7 +37,7 @@ def traverse_lineage_impact(conn: sqlite3.Connection, asset_id: str) -> dict[str
                     downstream.append(node)
                     queue.append((tgt, depth + 1))
 
-    high_risk = any("AI" in a["asset_type"] or "BCBS" in a["classification_tags"] for a in downstream)
+    high_risk = any("AI" in a["asset_type"] or "DOE Certification" in a["classification_tags"] for a in downstream)
     return {
         "root_asset": dict(root),
         "downstream_count": len(downstream),

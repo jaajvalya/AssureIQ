@@ -13,7 +13,7 @@ class TestPolicyAndGates(ComplianceTestCase):
             self.conn,
             PERSONAS["compliance"],
             "POL-002",
-            {"asset": "customer_profiles_curated", "requested_purpose": "unauthorized_resale", "subject": "marketing_team"},
+            {"asset": "product_registrations_curated", "requested_purpose": "unauthorized_resale", "subject": "marketing_team"},
         )
         self.assertEqual(blocked["outcome"], "BLOCK")
         self.assertIsNotNone(blocked["evidence_id"])
@@ -22,7 +22,7 @@ class TestPolicyAndGates(ComplianceTestCase):
             self.conn,
             PERSONAS["compliance"],
             "POL-002",
-            {"asset": "customer_profiles_curated", "requested_purpose": "churn_pilot_q4", "subject": "churn_team"},
+            {"asset": "product_registrations_curated", "requested_purpose": "service_outreach_pilot_q4", "subject": "service_team"},
         )
         self.assertEqual(waived["outcome"], "ALLOW_WITH_WAIVER")
         self.assertEqual(waived["waiver_ref"], "EXC-001")
@@ -35,7 +35,7 @@ class TestPolicyAndGates(ComplianceTestCase):
             self.conn,
             PERSONAS["compliance"],
             "POL-004",
-            {"asset": "unapproved_hr_export_tmp", "dry_run": True},
+            {"asset": "unapproved_supplier_export_tmp", "dry_run": True},
         )
         self.assertEqual(sim["outcome"], "BLOCK")
         self.assertTrue(sim["dry_run"])
@@ -49,7 +49,7 @@ class TestPolicyAndGates(ComplianceTestCase):
             self.conn,
             PERSONAS["compliance"],
             "POL-003",
-            {"asset": "bcbs_risk_agg_gold", "dq_score": 94.2, "criticality": "critical"},
+            {"asset": "doe_efficiency_cert_gold", "dq_score": 94.2, "criticality": "critical"},
         )
         self.assertEqual(res["outcome"], "BLOCK")
         self.assertIsNotNone(res["created_issue_id"])
@@ -61,7 +61,7 @@ class TestPolicyAndGates(ComplianceTestCase):
             self.conn,
             PERSONAS["compliance"],
             "POL-007",
-            {"asset": "pramaan_assistant_gw", "prompt_text": "Please summarize IBAN DE89370400440532013000"},
+            {"asset": "service_assistant_gw", "prompt_text": "Please summarize IBAN DE89370400440532013000"},
         )
         self.assertEqual(res["outcome"], "QUARANTINE")
 
@@ -71,9 +71,9 @@ class TestPolicyAndGates(ComplianceTestCase):
             PERSONAS["executive"],
             {
                 "policy_id": "POL-006",
-                "asset": "bcbs_risk_agg_gold",
+                "asset": "doe_efficiency_cert_gold",
                 "approver": "Marcus Chen",
-                "justification": "Emergency central-bank liquidity stress submission failover",
+                "justification": "Emergency certification report submission failover",
             },
         )
         self.assertEqual(bg["status"], "BREAK_GLASS_LOGGED")

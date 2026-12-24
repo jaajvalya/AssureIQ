@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from app.core.errors import ComplianceError
+from app.core.logs import current_user
 from app.core.validation import validate_fields
 from app.db.connection import get_conn
 from app.db.integrity import to_domain_error
@@ -111,6 +112,7 @@ class Router:
                 persona = resolve_session(conn, session_token) or {}
                 if not persona:
                     raise ComplianceError("Sign in to continue", 401, "SIGN_IN_REQUIRED")
+                current_user.set(persona["username"])
                 if persona["must_change_password"] and access != "password_change":
                     raise ComplianceError("Choose a new password to continue", 403, "PASSWORD_CHANGE_REQUIRED")
             validate_fields(body)

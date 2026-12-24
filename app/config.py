@@ -20,10 +20,23 @@ class Settings:
     gdpr_breach_clock_hours: int = 72
     allowed_hosts: tuple[str, ...] = ()
     cookie_secure: bool = False
+    log_dir: Path = Path("data/logs")
+    log_retention_days: int = 90
+
+
+def _load_env_file(path: Path) -> None:
+    """Read PRAMAAN_* lines from a local .env file. Real environment variables win."""
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        name, separator, value = line.strip().partition("=")
+        if separator and name.strip().startswith("PRAMAAN_"):
+            os.environ.setdefault(name.strip(), value.strip().strip("\"'"))
 
 
 def load_settings() -> Settings:
     repo_root = Path(__file__).resolve().parent.parent
+    _load_env_file(repo_root / ".env")
     data_dir = Path(os.environ.get("PRAMAAN_DATA_DIR", str(repo_root / "data")))
     db_path = Path(os.environ.get("PRAMAAN_DB_PATH", str(data_dir / "pramaan_compliance.db")))
     static_dir = Path(__file__).resolve().parent / "static"
@@ -41,6 +54,8 @@ def load_settings() -> Settings:
         allowed_hosts=tuple(
             h.strip().lower() for h in os.environ.get("PRAMAAN_ALLOWED_HOSTS", "").split(",") if h.strip()
         ),
+        log_dir=Path(os.environ.get("PRAMAAN_LOG_DIR", str(data_dir / "logs"))),
+        log_retention_days=max(1, int(os.environ.get("PRAMAAN_LOG_RETENTION_DAYS", "90"))),
     )
 
 

@@ -279,7 +279,7 @@ class TestHttpApiAndUat(HttpApiTestCase):
                 "full_name": "Meera Krishnan",
                 "email": "meera.krishnan@pramaan.io",
                 "job_title": "EU Data Steward",
-                "department": "Customer 360",
+                "department": "Customer & Warranty",
                 "persona_id": persona_id,
                 "role_id": role_id,
                 "group_ids": [group_id],

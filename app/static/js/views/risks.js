@@ -20,7 +20,7 @@ export async function renderRisks(container) {
   container.innerHTML = `
     <div class="page-header">
       <div class="page-title-wrap">
-        <div class="page-eyebrow">Modules M10 &amp; M11 · FR-036..FR-040 · COSO KRIs &amp; GDPR Art. 33 / DPDP Breach Clocks</div>
+        <div class="page-eyebrow">Modules M10 &amp; M11 · FR-036..FR-040 · COSO KRIs &amp; Breach Notification Clocks</div>
         <h1 class="page-title">Compliance Risks, KRIs &amp; Regulatory Breach Clocks</h1>
         <p class="page-subtitle">Monitor data compliance risks against risk appetite with Green/Yellow/Red KRIs, and operate statutory 72-hour personal-data breach clocks linked to automated downstream lineage impact.</p>
       </div>

@@ -139,7 +139,7 @@ def seed_admin_iam(conn: sqlite3.Connection, now: str) -> None:
         (
             "PER-004", "dpo", "DPO (Privacy)", "Data Protection Officer (DPO)",
             "Second Line (Privacy)", "ROL-004", "#0284C7", "risks",
-            "Manages GDPR/DPDP obligations, RoPA, retention purges, and 72-hour regulatory breach clocks.",
+            "Manages privacy obligations, RoPA, retention purges, and 72-hour regulatory breach clocks.",
             1, "active", now, now,
         ),
         (
@@ -170,7 +170,7 @@ def seed_admin_iam(conn: sqlite3.Connection, now: str) -> None:
         ),
         (
             "GRP-003", "GRP-DPO-PRIV", "Privacy & DPO Office",
-            "Data protection officers managing GDPR/DPDP compliance, RoPA, DPIAs, retention, and 72h breach clocks.",
+            "Data protection officers managing privacy compliance, RoPA, DPIAs, retention, and 72h breach clocks.",
             "Functional", "ROL-004", "Dr. Henrik Lind", "A07 Metadata & Privacy", "active", now, now,
         ),
         (
@@ -185,7 +185,7 @@ def seed_admin_iam(conn: sqlite3.Connection, now: str) -> None:
         ),
         (
             "GRP-006", "GRP-AI-GOV", "AI & GenAI Governance Board",
-            "Cross-functional group governing EU AI Act Annex III models, RAG vector stores, and prompt DLP policies.",
+            "Cross-functional group governing product AI models, RAG vector stores, and prompt DLP policies.",
             "Governance Committee", "ROL-002", "Marcus Chen", "A09 Context Layer (AI)", "active", now, now,
         ),
     ]
@@ -203,9 +203,9 @@ def seed_admin_iam(conn: sqlite3.Connection, now: str) -> None:
         ("USR-003", "pnair", "Priya Nair", "priya.nair@pramaan.io", "Domain Data Owner", "Data Platform Engineering", "PER-003", "ROL-003", 1, "Okta SAML", "active", utc_offset_iso(hours=-2), now, now),
         ("USR-004", "hlind", "Dr. Henrik Lind", "henrik.lind@pramaan.io", "Data Protection Officer", "Legal & Privacy", "PER-004", "ROL-004", 1, "Entra ID OIDC", "active", utc_offset_iso(hours=-3), now, now),
         ("USR-005", "salmansoor", "Sarah Al-Mansoor", "sarah.almansoor@pramaan.io", "Director of Internal Audit", "Internal Audit (3rd Line)", "PER-005", "ROL-005", 1, "Entra ID OIDC", "active", utc_offset_iso(hours=-4), now, now),
-        ("USR-006", "arao", "Ananya Rao", "ananya.rao@pramaan.io", "Senior Data Steward", "Customer 360 Domain", "PER-003", "ROL-003", 1, "Okta SAML", "active", utc_offset_iso(hours=-6), now, now),
+        ("USR-006", "arao", "Ananya Rao", "ananya.rao@pramaan.io", "Senior Data Steward", "Customer & Warranty Domain", "PER-003", "ROL-003", 1, "Okta SAML", "active", utc_offset_iso(hours=-6), now, now),
         ("USR-007", "dkim", "David Kim", "david.kim@pramaan.io", "Lead AI Governance Engineer", "AI & GenAI Platform", "PER-003", "ROL-003", 1, "Okta SAML", "active", utc_offset_iso(hours=-5), now, now),
-        ("USR-008", "loconnor", "Liam O'Connor", "liam.oconnor@pramaan.io", "Finance Risk Steward", "Finance & Risk Analytics", "PER-003", "ROL-006", 1, "Entra ID OIDC", "active", utc_offset_iso(hours=-12), now, now),
+        ("USR-008", "loconnor", "Liam O'Connor", "liam.oconnor@pramaan.io", "Product Compliance Steward", "Product Compliance", "PER-003", "ROL-006", 1, "Entra ID OIDC", "active", utc_offset_iso(hours=-12), now, now),
     ]
     conn.executemany(
         """INSERT INTO admin_users (

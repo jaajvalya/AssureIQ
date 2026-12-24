@@ -261,6 +261,7 @@
   flex-shrink: 0;
 }
 .dot-emerald { background: var(--emerald-600); box-shadow: 0 0 0 2px var(--emerald-50); }
+.dot-slate { background: var(--ink-500); box-shadow: 0 0 0 2px var(--bg-subtle); }
 .dot-amber { background: var(--amber-600); box-shadow: 0 0 0 2px var(--amber-50); }
 .dot-rose { background: var(--rose-600); box-shadow: 0 0 0 2px var(--rose-50); }
 .dot-blue { background: var(--blue-600); box-shadow: 0 0 0 2px var(--blue-50); }

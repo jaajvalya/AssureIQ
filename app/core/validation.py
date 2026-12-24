@@ -20,6 +20,7 @@ INTEGER_FIELDS: dict[str, tuple[int, int]] = {
     "current_tier": (0, 4),
     "retention_days": (0, 36_500),
     "sample_size": (0, 10**9),
+    "schedule_minutes": (0, 10_080),
     "stewardship_sla_hours": (0, 8_760),
     "target_tier": (0, 4),
 }

@@ -104,7 +104,7 @@ export async function renderExceptions(container) {
         <div class="form-grid">
           <div class="form-field"><label>Control</label><select class="select" id="ex-ctl">${data.controls.map((c) => `<option value="${esc(c.id)}">${esc(c.id)} — ${esc(c.title.slice(0, 34))}</option>`).join("")}</select></div>
           <div class="form-field"><label>Linked Policy (for M03 Waiver Honour)</label><select class="select" id="ex-pol"><option value="">— Optional —</option>${data.policies.map((p) => `<option value="${esc(p.id)}">${esc(p.id)} — ${esc(p.name.slice(0, 34))}</option>`).join("")}</select></div>
-          <div class="form-field full"><label>Scope (Asset &amp; Purpose)</label><input class="input" id="ex-scope" placeholder="e.g., customer_profiles_curated — temporary purpose 'audit_analytics'" /></div>
+          <div class="form-field full"><label>Scope (Asset &amp; Purpose)</label><input class="input" id="ex-scope" placeholder="e.g., product_registrations_curated — temporary purpose 'audit_analytics'" /></div>
           <div class="form-field"><label>Residual Risk Level</label><select class="select" id="ex-risk"><option value="low">Low (2nd Line Approval)</option><option value="medium" selected>Medium (2nd Line Approval)</option><option value="high">High (Executive / CDO Approval)</option><option value="critical">Critical (Executive / CDO Approval)</option></select></div>
           <div class="form-field"><label>Mandatory Expiry Date</label><input class="input" type="date" id="ex-exp" value="${defaultExp}" /></div>
           <div class="form-field full"><label>Business Justification</label><textarea class="textarea" id="ex-just" placeholder="Why is a temporary exception required?"></textarea></div>

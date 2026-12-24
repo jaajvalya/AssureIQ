@@ -144,7 +144,7 @@ def sign_in(conn: sqlite3.Connection, identifier: str, password: str, old_token:
             conn.commit()
         else:
             # The typed name is not logged: people sometimes type a password there by mistake.
-            logger.warning("Sign-in failed for an unknown username")
+            logger.warning("Sign-in failed for an unknown username", extra={"category": "auth"})
         raise ComplianceError("Incorrect username or password", 401, "INVALID_CREDENTIALS")
 
     principal = load_principal(conn, user["id"])

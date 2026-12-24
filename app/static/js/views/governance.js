@@ -1,24 +1,31 @@
-/** M15 Platform Self-Governance (Hash-Chained Audit Log), INT-01..14, RACI & UAT-01..15 Suite. */
+/** M15 Platform Self-Governance (Hash-Chained Audit Log), RACI & UAT-01..15 Suite. */
 import { apiGet, apiPost } from "../core/api.js";
-import { esc, fmtDateTime, statusBadge } from "../core/formatters.js";
+import { esc, fmtDateTime } from "../core/formatters.js";
 import { toast } from "../components/toast.js";
+
+const RACI_COLUMNS = [
+  ["first_line", "1st Line"],
+  ["second_line", "2nd Line"],
+  ["third_line", "3rd Line (Audit)"],
+  ["exec", "Executive"],
+];
 
 export async function renderGovernance(container) {
   const data = await apiGet("/api/governance");
-  let tab = "uat";
-  let uatRun = await apiPost("/api/uat/run", {});
+  let tab = "audit";
+  let uatRun = null; // Filled when someone runs the checks; opening the page must not run them.
 
   const draw = () => {
     const ch = data.chain_status;
     container.innerHTML = `
       <div class="page-header">
         <div class="page-title-wrap">
-          <div class="page-eyebrow">Module M15 · FR-047..048, NFR-06, INT-01..14, RACI &amp; UAT-01..15</div>
-          <h1 class="page-title">Platform Self-Governance, Integrations &amp; UAT Verification</h1>
-          <p class="page-subtitle">Tamper-evident SHA-256 hash-chained audit trail of the compliance platform itself, live connector telemetry across 14 enterprise systems, Three Lines RACI, and automated verification of all 15 UAT scenarios.</p>
+          <div class="page-eyebrow">Module M15 · FR-047..048, NFR-06, RACI &amp; UAT-01..15</div>
+          <h1 class="page-title">Audit Trail, RACI &amp; UAT Verification</h1>
+          <p class="page-subtitle">Tamper-evident SHA-256 hash-chained audit trail of the platform itself, Three Lines RACI, and automated checks of all 15 UAT scenarios.</p>
         </div>
         <div class="page-actions">
-          <button class="btn btn-primary" id="btn-rerun-uat">Re-Run All 15 UAT Scenarios</button>
+          <button class="btn btn-primary" id="btn-rerun-uat">Run All 15 UAT Scenarios</button>
         </div>
       </div>
 
@@ -33,9 +40,8 @@ export async function renderGovernance(container) {
       </div>
 
       <div class="tabs">
-        <button class="tab-btn ${tab === "uat" ? "active" : ""}" data-tab="uat">UAT Verification Suite (${uatRun.passed}/${uatRun.total} Pass)</button>
+        <button class="tab-btn ${tab === "uat" ? "active" : ""}" data-tab="uat">UAT Verification Suite${uatRun ? ` (${uatRun.passed}/${uatRun.total} Pass)` : ""}</button>
         <button class="tab-btn ${tab === "audit" ? "active" : ""}" data-tab="audit">Immutable Audit Log (${data.audit_log.length})</button>
-        <button class="tab-btn ${tab === "integrations" ? "active" : ""}" data-tab="integrations">Enterprise Connectors (INT-01..14)</button>
         <button class="tab-btn ${tab === "raci" ? "active" : ""}" data-tab="raci">Three Lines RACI Matrix</button>
       </div>
 
@@ -46,7 +52,7 @@ export async function renderGovernance(container) {
               <h2 class="card-title">Live Automated UAT Verification (UAT-01..UAT-15)</h2>
               <p class="card-desc">Executes end-to-end backend checks against the live SQLite store, Policy Engine, Lineage DAG, SoD rules, and SP 800-55 recomputation</p>
             </div>
-            <span class="badge badge-emerald tnum">${uatRun.passed} / ${uatRun.total} Scenarios Passed</span>
+            ${uatRun ? `<span class="badge ${uatRun.failed ? "badge-rose" : "badge-emerald"} tnum">${uatRun.passed} / ${uatRun.total} Scenarios Passed</span>` : ""}
           </div>
           <div class="table-wrap">
             <table class="data-table">
@@ -60,7 +66,7 @@ export async function renderGovernance(container) {
                 </tr>
               </thead>
               <tbody>
-                ${uatRun.results.map((r) => `
+                ${!uatRun ? `<tr><td colspan="5" class="muted">Not run yet. The checks use the sample data.</td></tr>` : uatRun.results.map((r) => `
                   <tr>
                     <td class="mono text-blue" style="font-weight:700;">${esc(r.id)}</td>
                     <td><span class="cell-title">${esc(r.name)}</span></td>
@@ -108,45 +114,12 @@ export async function renderGovernance(container) {
             </table>
           </div>
         </div>
-      ` : tab === "integrations" ? `
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">Enterprise Data Platform &amp; Security Integrations (INT-01..INT-14)</h2>
-              <p class="card-desc">Bi-directional catalog, orchestration, CI/CD, SIEM, IAM, privacy, GRC, GenAI gateway, and WORM object storage connectors</p>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>ID &amp; System</th>
-                  <th>Data / Compliance Purpose</th>
-                  <th>Interface</th>
-                  <th>Events (24h)</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${data.integrations.map((i) => `
-                  <tr>
-                    <td><span class="mono text-blue" style="font-weight:700;">${esc(i.id)}</span><span class="cell-title">${esc(i.system_name)}</span></td>
-                    <td style="max-width:340px;">${esc(i.purpose)}</td>
-                    <td><span class="badge badge-slate">${esc(i.interface_type)}</span></td>
-                    <td class="tnum"><strong>${i.events_24h.toLocaleString()}</strong><span class="cell-sub">Sync ${fmtDateTime(i.last_sync_at)}</span></td>
-                    <td>${statusBadge(i.status)}</td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        </div>
       ` : `
         <div class="card">
           <div class="card-header">
             <div>
               <h2 class="card-title">Three Lines Governance RACI Matrix</h2>
-              <p class="card-desc">Accountable (A), Responsible (R), Consulted (C), Informed (I) across governing body, 1st line, 2nd line, DPO, and independent 3rd line</p>
+              <p class="card-desc">Accountable (A), Responsible (R), Consulted (C), Informed (I) across the three lines and executive management</p>
             </div>
           </div>
           <div class="table-wrap">
@@ -154,24 +127,16 @@ export async function renderGovernance(container) {
               <thead>
                 <tr>
                   <th>Activity</th>
-                  <th>Board</th>
-                  <th>Exec / CDO</th>
-                  <th>Data Owner</th>
-                  <th>Steward</th>
-                  <th>Engineer</th>
-                  <th>2nd Line</th>
-                  <th>DPO</th>
-                  <th>Security</th>
-                  <th>Internal Audit</th>
+                  ${RACI_COLUMNS.map(([, label]) => `<th>${label}</th>`).join("")}
                 </tr>
               </thead>
               <tbody>
                 ${data.raci.map((r) => `
                   <tr>
                     <td><span class="cell-title">${esc(r.activity)}</span></td>
-                    ${["Board","Exec/CDO","Data Owner","Steward","Engineer","2nd Line","DPO","Security","Internal Audit"].map((col) => {
-                      const val = r[col];
-                      const cls = val.includes("A") ? "badge-blue" : val === "R" ? "badge-emerald" : val === "C" ? "badge-amber" : "badge-slate";
+                    ${RACI_COLUMNS.map(([key]) => {
+                      const val = r[key];
+                      const cls = /\bA\b/.test(val) ? "badge-blue" : val.startsWith("R") ? "badge-emerald" : val === "C" ? "badge-amber" : "badge-slate";
                       return `<td><span class="badge ${cls}">${esc(val)}</span></td>`;
                     }).join("")}
                   </tr>
@@ -189,7 +154,7 @@ export async function renderGovernance(container) {
 
     document.getElementById("btn-rerun-uat")?.addEventListener("click", async () => {
       uatRun = await apiPost("/api/uat/run", {});
-      toast(`UAT Verification Suite executed: ${uatRun.passed}/${uatRun.total} scenarios passed.`, "success");
+      toast(`UAT Verification Suite executed: ${uatRun.passed}/${uatRun.total} scenarios passed.`, uatRun.failed ? "error" : "success");
       tab = "uat";
       draw();
     });

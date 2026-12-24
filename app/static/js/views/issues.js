@@ -53,7 +53,7 @@ export async function renderIssues(container) {
                 </td>
                 <td>
                   <div><strong>${esc(i.owner)}</strong></div>
-                  <div style="font-size:12px;margin-top:2px;">Due: ${fmtDate(i.due_date)}</div>
+                  <div style="font-size:12px;margin-top:2px;">Due: ${i.due_date ? fmtDate(i.due_date) : "not set"}</div>
                   ${i.is_overdue ? `<span class="badge badge-rose" style="margin-top:4px;">Overdue</span>` : ""}
                   ${i.escalated ? `<span class="badge badge-amber" style="margin-top:4px;">Escalated</span>` : ""}
                 </td>

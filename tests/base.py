@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import tempfile
 import threading
 import unittest
@@ -18,6 +19,9 @@ from app.db.connection import get_conn, set_db_path
 from app.core.passwords import hash_password
 from app.seed import seed_database
 from app.services.auth_service import create_session
+
+# Refused requests are logged as warnings; keep them out of the test output.
+logging.getLogger("pramaan").addHandler(logging.NullHandler())
 
 TEST_PASSWORD = "Test-only-passphrase-1"
 _TEST_PASSWORD_HASH = hash_password(TEST_PASSWORD)  # Hashed once because hashing is slow by design.

@@ -45,7 +45,7 @@ export async function renderHome(container, navigate) {
   const ib = data.issues_breakdown || { open_total: 0, overdue: 0, by_severity: { critical: 0, high: 0, medium: 0, low: 0 } };
   const rs = data.risk_summary || { total: 0, green: 0, yellow: 0, red: 0, over_appetite: 0 };
   const es = data.element_status || { compliant: 0, attention: 0, non_compliant: 0, total: 45 };
-  const intg = data.integrations_summary || { connected: 0, degraded: 0, total: 0, events_24h: 0 };
+  const intg = data.integrations_summary || { connected: 0, failed: 0, total: 0, records: 0 };
   const chainValid = Boolean(data.chain_status?.verified);
   const chainCount = data.chain_status?.total_entries || 0;
   const activeBreach = data.active_breaches?.[0] || null;
@@ -53,17 +53,17 @@ export async function renderHome(container, navigate) {
   const totalCtls = Math.max(1, k.total_controls);
   const autoPct = Math.round((cb.by_automation.automated / totalCtls) * 100);
   const semiPct = Math.round((cb.by_automation.semi_automated / totalCtls) * 100);
-  const manualPct = Math.max(0, 100 - autoPct - semiPct);
+  const manualPct = k.total_controls ? Math.max(0, 100 - autoPct - semiPct) : 0;
 
   const elCompPct = Math.round((es.compliant / Math.max(1, es.total)) * 100);
   const elAttnPct = Math.round((es.attention / Math.max(1, es.total)) * 100);
-  const elNonPct = Math.max(0, 100 - elCompPct - elAttnPct);
+  const elNonPct = es.total ? Math.max(0, 100 - elCompPct - elAttnPct) : 0;
 
   const gateDenom = Math.max(1, gs.total);
   const gateAllowPct = Math.round((gs.allow / gateDenom) * 100);
   const gateWarnPct = Math.round((gs.warn / gateDenom) * 100);
   const gateQuarPct = Math.round((gs.quarantine / gateDenom) * 100);
-  const gateBlockPct = Math.max(0, 100 - gateAllowPct - gateWarnPct - gateQuarPct);
+  const gateBlockPct = gs.total ? Math.max(0, 100 - gateAllowPct - gateWarnPct - gateQuarPct) : 0;
 
   const maturityGaps = (data.maturity || []).filter((m) => m.current_tier < m.target_tier).length;
   const avgMaturity = data.maturity?.length
@@ -86,7 +86,7 @@ export async function renderHome(container, navigate) {
   const sevCritPct = Math.round((ib.by_severity.critical / openSevDenom) * 100);
   const sevHighPct = Math.round((ib.by_severity.high / openSevDenom) * 100);
   const sevMedPct = Math.round((ib.by_severity.medium / openSevDenom) * 100);
-  const sevLowPct = Math.max(0, 100 - sevCritPct - sevHighPct - sevMedPct);
+  const sevLowPct = ib.open_total ? Math.max(0, 100 - sevCritPct - sevHighPct - sevMedPct) : 0;
 
   container.innerHTML = `
     <!-- Executive Visual Status Hero Bar -->
@@ -128,8 +128,8 @@ export async function renderHome(container, navigate) {
         <span><strong>WORM Vault:</strong> ${k.evidence_total} SHA-256 artifacts (${k.stale_evidence} stale)</span>
       </button>
       <button class="heartbeat-chip" data-nav="governance">
-        <span class="dot ${intg.degraded > 0 ? "dot-amber" : "dot-emerald"}"></span>
-        <span><strong>Connectors:</strong> ${intg.connected}/${intg.total} live · ${intg.events_24h.toLocaleString()} events/24h</span>
+        <span class="dot ${intg.failed > 0 ? "dot-amber" : intg.connected > 0 ? "dot-emerald" : "dot-slate"}"></span>
+        <span><strong>Connectors:</strong> ${intg.connected} of ${intg.total} connected · ${intg.records.toLocaleString()} records</span>
       </button>
     </div>
 
@@ -273,7 +273,7 @@ export async function renderHome(container, navigate) {
               <span style="font-size:11.5px;font-weight:600;color:#334155;">Board Reporting Trend</span>
               <span style="font-size:11px;color:#059669;font-weight:600;">Target: 95.0%</span>
             </div>
-            ${renderTrendAreaChart(data.posture_trend, 95)}
+            ${renderTrendAreaChart(data.posture_trend, 95) || `<div class="muted" style="font-size:12px;">Shown after the first board report.</div>`}
           </div>
         </div>
       </div>
@@ -341,7 +341,7 @@ export async function renderHome(container, navigate) {
                   })
                   .join("")}
               </div>`
-            : `<div style="padding:18px 8px;text-align:center;color:#059669;font-weight:600;font-size:13px;">Zero critical items in queue — all systems nominal.</div>`}
+            : `<div style="padding:18px 8px;text-align:center;color:#059669;font-weight:600;font-size:13px;">Nothing needs attention.</div>`}
         </div>
       </div>
     </div>

@@ -60,6 +60,8 @@ const collapsedGroups = new Set();
 
 export const NAV_PLATFORM = [
   { id: "admin", label: "Admin (IAM)", icon: "users", badgeKey: null },
+  { id: "connectors", label: "Connectors", icon: "plug", badgeKey: null },
+  { id: "logs", label: "Logs", icon: "list", badgeKey: null },
 ];
 
 export function renderSidebar(onNavigate) {
@@ -69,11 +71,11 @@ export function renderSidebar(onNavigate) {
   const badgeVal = (key) => {
     if (!key) return "";
     if (key === "areas") return `<span class="nav-badge">10</span>`;
-    if (key === "councils") return `<span class="nav-badge">4</span>`;
-    if (key === "domains") return `<span class="nav-badge">6</span>`;
     if (key === "framework") return `<span class="nav-badge">12</span>`;
     if (!k) return "";
     if (key === "governance_controls") return `<span class="nav-badge">${k.governance_controls ?? 8}</span>`;
+    if (key === "councils") return `<span class="nav-badge">${k.councils}</span>`;
+    if (key === "domains") return `<span class="nav-badge">${k.domains}</span>`;
     if (key === "obligations") return `<span class="nav-badge">${k.total_obligations}</span>`;
     if (key === "controls") return `<span class="nav-badge">${k.total_controls}</span>`;
     if (key === "stale_evidence" && k.stale_evidence > 0) return `<span class="nav-badge alert">${k.stale_evidence}</span>`;

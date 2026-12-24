@@ -93,7 +93,7 @@ def _evaluate_rule(
     if rtype == "purpose_check":
         requested = str(payload.get("requested_purpose", "marketing_ai"))
         row = conn.execute("SELECT purpose_tags FROM assets WHERE name = ?", (asset_name,)).fetchone()
-        allowed = [x.strip() for x in (row["purpose_tags"] if row else "contract_servicing").split(",")]
+        allowed = [x.strip() for x in (row["purpose_tags"] if row else "warranty_service").split(",")]
         if requested not in allowed:
             return (
                 True,
@@ -149,13 +149,13 @@ def _evaluate_rule(
         return False, default_severity, f"Schema change on '{asset_name}' is backward-compatible and passed sensitive-attribute linter.", None
 
     if rtype == "residency":
-        src = str(payload.get("source_region", "EU-West"))
-        tgt = str(payload.get("target_region", "US-East"))
-        if src.startswith("EU") and tgt not in rule.get("permitted_eu_regions", []):
+        src = str(payload.get("source_region", "US-East"))
+        tgt = str(payload.get("target_region", "EU-West"))
+        if tgt not in rule.get("permitted_regions", []):
             return (
                 True,
                 default_severity,
-                f"Cross-border transfer {src} -> {tgt} blocked by EU residency & CloudLake DPA policy.",
+                f"Transfer {src} -> {tgt} blocked: {tgt} is not an approved region.",
                 None,
             )
         return False, default_severity, f"Data transfer {src} -> {tgt} complies with regional residency rules.", None
@@ -188,7 +188,7 @@ def evaluate_policy(
 
     is_dry_run = bool(payload.get("dry_run", False))
     subject = str(payload.get("subject") or persona["name"])
-    asset_name = str(payload.get("asset") or "customer_profiles_curated")
+    asset_name = str(payload.get("asset") or "product_registrations_curated")
     enforcement_point = str(payload.get("enforcement_point") or policy["enforcement_points"].split(",")[0].strip())
     rule = json.loads(policy["rule_json"])
 

@@ -8,6 +8,7 @@ from typing import Any
 
 from app.db.audit_log import verify_audit_chain
 from app.db.connection import rows_to_list
+from app.services.connector_service import describe_connectors
 from app.services.policy_service import expire_stale_waivers
 
 
@@ -34,7 +35,7 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
     decisions = all_decisions[:12]
     board_reports = rows_to_list(conn.execute("SELECT * FROM board_reports ORDER BY generated_at DESC").fetchall())
     maturity = rows_to_list(conn.execute("SELECT * FROM maturity_assessments ORDER BY area_code ASC").fetchall())
-    integrations = rows_to_list(conn.execute("SELECT * FROM integrations").fetchall())
+    connectors = describe_connectors(conn)
     framework_rows = rows_to_list(
         conn.execute(
             """SELECT framework, COUNT(DISTINCT control_id) AS control_count, COUNT(*) AS clause_count
@@ -50,7 +51,7 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
     automated_ctls = [c for c in controls if c["automation_level"] == "automated"]
     open_issues = [i for i in issues if i["status"] != "closed"]
     today = _today_iso()
-    overdue_issues = [i for i in open_issues if (i.get("due_date") or "") < today]
+    overdue_issues = [i for i in open_issues if i["due_date"] and i["due_date"] < today]
     active_breaches = [i for i in incidents if i["personal_data_breach"] == 1 and i["status"] != "closed"]
 
     area_map: dict[str, dict[str, Any]] = {}
@@ -177,17 +178,17 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
         "over_appetite": over_appetite,
     }
 
-    # Integrations summary
+    # Connector summary
     integrations_summary = {
-        "total": len(integrations),
-        "connected": sum(1 for it in integrations if it["status"] == "connected"),
-        "degraded": sum(1 for it in integrations if it["status"] == "degraded"),
-        "configured": sum(1 for it in integrations if it["status"] == "configured"),
-        "events_24h": sum(int(it.get("events_24h") or 0) for it in integrations),
+        "total": len(connectors),
+        "connected": sum(1 for c in connectors if c["status"] in ("connected", "running")),
+        "failed": sum(1 for c in connectors if c["status"] == "error"),
+        "not_configured": sum(1 for c in connectors if c["status"] in ("not_configured", "token_missing")),
+        "records": sum(c["record_count"] for c in connectors),
     }
 
     # Executive posture trajectory (chronological board snapshots + current live score)
-    ordered_reports = list(reversed(board_reports[-6:]))
+    ordered_reports = list(reversed(board_reports[:6]))
     posture_trend = [
         {
             "label": (r["generated_at"] or "")[:10] or r["id"],
@@ -196,19 +197,6 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
         }
         for r in ordered_reports
     ]
-    if not posture_trend:
-        posture_trend = [
-            {"label": "2026-Q1", "title": "Q1 Baseline", "score": max(80.0, round(posture_score - 3.8, 1))},
-            {"label": "2026-Q2", "title": "Q2 Review", "score": max(82.0, round(posture_score - 2.1, 1))},
-            {"label": "2026-Q3", "title": "Q3 Review", "score": max(84.0, round(posture_score - 0.9, 1))},
-        ]
-    elif len(posture_trend) < 3:
-        first_score = posture_trend[0]["score"]
-        posture_trend = [
-            {"label": "Prior Q-2", "title": "Historical Baseline", "score": max(78.0, round(first_score - 2.4, 1))},
-            {"label": "Prior Q-1", "title": "Prior Period", "score": max(80.0, round(first_score - 1.1, 1))},
-            *posture_trend,
-        ]
     posture_trend.append({"label": "Live", "title": "Current Live Posture", "score": posture_score})
 
     chain_status = verify_audit_chain(conn)
@@ -289,7 +277,9 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
             }
         )
 
-    if active_breaches or critical_issues > 0 or not chain_status.get("verified", True):
+    if not obligations and not controls and chain_status.get("verified", True):
+        overall_status = {"level": "attention", "label": "Not Set Up", "summary": "No obligations or controls have been recorded yet."}
+    elif active_breaches or critical_issues > 0 or not chain_status.get("verified", True):
         overall_status = {"level": "critical", "label": "Action Required", "summary": "Active statutory clock or critical remediation requires executive oversight."}
     elif red_kris > 0 or unmapped_count > 0 or stale_evidence > 0 or pending_waivers > 0:
         overall_status = {"level": "attention", "label": "Attention Recommended", "summary": "Core posture strong; targeted KRIs, waivers, or coverage gaps need review."}
@@ -305,6 +295,8 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
             "unmapped_obligations": unmapped_count,
             "total_controls": len(controls),
             "governance_controls": len([c for c in controls if c.get("control_category") == "governance"]),
+            "councils": conn.execute("SELECT COUNT(*) FROM edp_governance_councils").fetchone()[0],
+            "domains": conn.execute("SELECT COUNT(*) FROM edp_governance_domains").fetchone()[0],
             "effective_controls": len(effective_ctls),
             "control_effectiveness_pct": round(len(effective_ctls) / max(1, len(controls)) * 100, 1),
             "automated_controls_pct": round(len(automated_ctls) / max(1, len(controls)) * 100, 1),

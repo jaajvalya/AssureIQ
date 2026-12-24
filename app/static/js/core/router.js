@@ -19,6 +19,8 @@ import { renderIssues } from "../views/issues.js";
 import { renderRisks } from "../views/risks.js";
 import { renderAssurance } from "../views/assurance.js";
 import { renderGovernance } from "../views/governance.js";
+import { renderConnectors } from "../views/connectors.js";
+import { renderLogs } from "../views/logs.js";
 
 export const VIEW_MAP = {
   home: renderHome,
@@ -39,6 +41,8 @@ export const VIEW_MAP = {
   risks: renderRisks,
   assurance: renderAssurance,
   governance: renderGovernance,
+  connectors: renderConnectors,
+  logs: renderLogs,
 };
 
 export async function navigate(routeId) {
