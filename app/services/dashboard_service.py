@@ -1,4 +1,4 @@
-"""M12 Executive Posture Aggregation & Cross-Entity Global Search Service."""
+"""Dashboard figures from every module, and search across them."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ def _today_iso() -> str:
 
 
 def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
-    """Compute real-time executive compliance posture across all 15 modules and 10 EDP areas."""
+    """Current figures for the GRC Overview, the menu badges and the board report."""
     expire_stale_waivers(conn)
     conn.commit()
 
@@ -82,13 +82,6 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
     ]
 
     posture_score = round(sum(a["score"] for a in areas_summary) / max(1, len(areas_summary)), 1)
-
-    obl_by_type: dict[str, dict[str, int]] = {}
-    for o in obligations:
-        stat = obl_by_type.setdefault(o["obligation_type"], {"total": 0, "mapped": 0})
-        stat["total"] += 1
-        if o["id"] in mapped_obls:
-            stat["mapped"] += 1
 
     # Enrich top measures with historical time-series for sparklines
     measures_snapshot: list[dict[str, Any]] = []
@@ -187,18 +180,6 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
         "records": sum(c["record_count"] for c in connectors),
     }
 
-    # Executive posture trajectory (chronological board snapshots + current live score)
-    ordered_reports = list(reversed(board_reports[:6]))
-    posture_trend = [
-        {
-            "label": (r["generated_at"] or "")[:10] or r["id"],
-            "title": r["title"],
-            "score": round(float(r["posture_score"]), 1),
-        }
-        for r in ordered_reports
-    ]
-    posture_trend.append({"label": "Live", "title": "Current Live Posture", "score": posture_score})
-
     chain_status = verify_audit_chain(conn)
     unmapped_count = len(obligations) - len(mapped_obls)
     pending_waivers = len([e for e in exceptions if e["status"] == "pending"])
@@ -213,9 +194,9 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
         action_queue.append(
             {
                 "severity": "critical",
-                "tag": "72h Breach Clock",
+                "tag": "Breach clock running",
                 "title": b["title"],
-                "detail": f"GDPR Art. 33 clock active · {b['affected_records_est']:,} records est.",
+                "detail": f"About {b['affected_records_est']:,} records. The authority must be told within 72 hours if it applies.",
                 "route": "incidents",
                 "count": len(active_breaches),
             }
@@ -225,9 +206,9 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
         action_queue.append(
             {
                 "severity": "critical",
-                "tag": f"{red_kris} Red KRI",
-                "title": first_red["kri_name"],
-                "detail": f"{first_red['kri_current']} {first_red['kri_unit']} · {first_red['title']}",
+                "tag": f"{red_kris} red indicator{'' if red_kris == 1 else 's'}",
+                "title": first_red["title"],
+                "detail": f"{first_red['kri_name']}: {first_red['kri_current']} {first_red['kri_unit']}",
                 "route": "risks",
                 "count": red_kris,
             }
@@ -236,9 +217,9 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
         action_queue.append(
             {
                 "severity": "high" if critical_issues == 0 else "critical",
-                "tag": f"{len(open_issues)} Open Issues",
-                "title": f"{critical_issues} critical · {len(overdue_issues)} overdue remediation",
-                "detail": "Requires owner remediation & independent 2nd-line retest",
+                "tag": f"{len(open_issues)} open issue{'' if len(open_issues) == 1 else 's'}",
+                "title": f"{critical_issues} critical and {len(overdue_issues)} overdue",
+                "detail": "Owners must fix them, then Compliance tests them again.",
                 "route": "issues",
                 "count": len(open_issues),
             }
@@ -247,9 +228,9 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
         action_queue.append(
             {
                 "severity": "warning",
-                "tag": f"{unmapped_count} Coverage Gap",
-                "title": "Unmapped active obligations detected",
-                "detail": "Map statutory obligations to preventive/detective controls (M02)",
+                "tag": f"{unmapped_count} without a control",
+                "title": next(o["title"] for o in obligations if o["id"] not in mapped_obls),
+                "detail": "No control covers this obligation yet.",
                 "route": "controls",
                 "count": unmapped_count,
             }
@@ -258,9 +239,9 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
         action_queue.append(
             {
                 "severity": "warning",
-                "tag": f"{pending_waivers} Pending Waiver",
-                "title": "Exception request awaiting delegated approval",
-                "detail": "Enforces SoD & time-boxed expiry with compensating controls",
+                "tag": f"{pending_waivers} waiting for approval",
+                "title": next(e["scope"] for e in exceptions if e["status"] == "pending"),
+                "detail": "Someone other than the requester must decide.",
                 "route": "exceptions",
                 "count": pending_waivers,
             }
@@ -269,9 +250,9 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
         action_queue.append(
             {
                 "severity": "info",
-                "tag": f"{stale_evidence} Stale Evidence",
-                "title": "Evidence artifacts require fresh collection",
-                "detail": "Recollect SHA-256 WORM artifacts to maintain audit readiness",
+                "tag": f"{stale_evidence} out of date",
+                "title": "Evidence must be collected again",
+                "detail": "Auditors cannot rely on out-of-date evidence.",
                 "route": "evidence",
                 "count": stale_evidence,
             }
@@ -280,11 +261,11 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
     if not obligations and not controls and chain_status.get("verified", True):
         overall_status = {"level": "attention", "label": "Not Set Up", "summary": "No obligations or controls have been recorded yet."}
     elif active_breaches or critical_issues > 0 or not chain_status.get("verified", True):
-        overall_status = {"level": "critical", "label": "Action Required", "summary": "Active statutory clock or critical remediation requires executive oversight."}
+        overall_status = {"level": "critical", "label": "Action Required", "summary": "A breach clock is running or a critical issue is open."}
     elif red_kris > 0 or unmapped_count > 0 or stale_evidence > 0 or pending_waivers > 0:
-        overall_status = {"level": "attention", "label": "Attention Recommended", "summary": "Core posture strong; targeted KRIs, waivers, or coverage gaps need review."}
+        overall_status = {"level": "attention", "label": "Attention Recommended", "summary": "No critical items. Some risk indicators, waivers, evidence or coverage gaps need review."}
     else:
-        overall_status = {"level": "healthy", "label": "All Systems Nominal", "summary": "Controls, measures, gates, and immutable evidence are operating within appetite."}
+        overall_status = {"level": "healthy", "label": "All Systems Nominal", "summary": "Nothing needs executive attention."}
 
     return {
         "posture_score": posture_score,
@@ -318,7 +299,6 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
         },
         "areas_summary": areas_summary,
         "element_status": element_status,
-        "obligations_by_type": obl_by_type,
         "controls_breakdown": controls_breakdown,
         "gate_summary": gate_summary,
         "issues_breakdown": issues_breakdown,
@@ -326,7 +306,6 @@ def build_dashboard_payload(conn: sqlite3.Connection) -> dict[str, Any]:
         "risk_summary": risk_summary,
         "integrations_summary": integrations_summary,
         "framework_coverage": framework_rows,
-        "posture_trend": posture_trend,
         "action_queue": action_queue,
         "recent_decisions": decisions,
         "top_risks": risks,

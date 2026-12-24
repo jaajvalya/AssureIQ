@@ -7,6 +7,9 @@ import { toast } from "../components/toast.js";
 
 const EDP_AREAS = ["A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10"];
 
+// Tabs that have their own entry in the menu. Board Decisions has none.
+const TAB_ROUTES = { controls: "edp-governance", councils: "gov-councils", domains: "gov-domains" };
+
 const CERT_BADGE = {
   certified: '<span class="badge badge-emerald">Certified</span>',
   provisional: '<span class="badge badge-amber">Provisional</span>',
@@ -665,15 +668,15 @@ export async function renderEdpGovernance(container, onNavigate, initialTab = "c
     `;
 
     // Wire tab switching & KPI jumps
-    container.querySelectorAll("[data-tab]").forEach((btn) => {
+    container.querySelectorAll("[data-tab], [data-tab-jump]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        activeTab = btn.dataset.tab;
-        draw();
-      });
-    });
-    container.querySelectorAll("[data-tab-jump]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeTab = btn.dataset.tabJump;
+        const tab = btn.dataset.tab || btn.dataset.tabJump;
+        if (tab === activeTab) return;
+        if (TAB_ROUTES[tab]) {
+          onNavigate(TAB_ROUTES[tab]); // Keeps the menu and breadcrumbs on the same page as the tab.
+          return;
+        }
+        activeTab = tab;
         draw();
       });
     });

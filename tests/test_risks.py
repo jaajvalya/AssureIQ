@@ -111,4 +111,4 @@ class RiskRegisterTests(HttpApiTestCase):
         for action in ("update", "review", "close", "reopen"):
             self.assertEqual(self.act("RSK-001", action, {"reason": "x"}, "auditor")[0], 403)
         pack = self.request_json("GET", "/api/assurance/audit-pack?format=json", role="auditor")[1]
-        self.assertEqual(len(pack["risks_kris"]), 5)
+        self.assertEqual(len(pack["risks_kris"]), 10)

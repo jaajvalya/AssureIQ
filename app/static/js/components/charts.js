@@ -1,28 +1,7 @@
 /** Crisp, minimal enterprise SVG charts (white & authoritative blue palette). */
 import { esc, fmtQuality } from "../core/formatters.js";
 
-/** Circular executive posture donut gauge */
-export function renderPostureGauge(score, label = "Overall Posture", size = 138) {
-  const pct = Math.max(0, Math.min(100, Number(score) || 0));
-  const r = 56;
-  const circ = 2 * Math.PI * r;
-  const offset = circ * (1 - pct / 100);
-  const stroke = pct >= 90 ? "#1D4ED8" : pct >= 80 ? "#D97706" : "#DC2626";
-  return `
-    <div style="display:flex;align-items:center;justify-content:center;">
-      <svg width="${size}" height="${size}" viewBox="0 0 140 140" aria-label="${esc(label)} ${pct}%">
-        <circle cx="70" cy="70" r="${r}" fill="none" stroke="#EFF6FF" stroke-width="11" />
-        <circle cx="70" cy="70" r="${r}" fill="none" stroke="${stroke}" stroke-width="11"
-          stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"
-          stroke-linecap="round" transform="rotate(-90 70 70)" />
-        <text x="70" y="68" text-anchor="middle" font-size="25" font-weight="700" fill="#0F172A">${pct.toFixed(1)}%</text>
-        <text x="70" y="86" text-anchor="middle" font-size="10.5" font-weight="600" fill="#64748B">${esc(label)}</text>
-      </svg>
-    </div>
-  `;
-}
-
-/** Compact circular ring indicator for executive KPI status cards */
+/** Compact circular ring indicator for summary cards */
 export function renderMiniRing(pct, color = "#2563EB", size = 36) {
   const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
   const r = 14;
@@ -69,64 +48,6 @@ export function renderMultiDonut(segments, centerValue, centerLabel, size = 128)
       ${arcs}
       <text x="64" y="61" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">${esc(centerValue)}</text>
       <text x="64" y="77" text-anchor="middle" font-size="10" font-weight="600" fill="#64748B">${esc(centerLabel)}</text>
-    </svg>
-  `;
-}
-
-/** Executive Posture Trajectory area & line chart */
-export function renderTrendAreaChart(points, target = 95) {
-  if (!points || points.length < 2) return "";
-  const w = 320;
-  const h = 112;
-  const padL = 28;
-  const padR = 12;
-  const padT = 14;
-  const padB = 22;
-  const vals = points.map((p) => Number(p.score) || 0);
-  const minY = Math.max(60, Math.floor(Math.min(...vals, target) - 4));
-  const maxY = Math.min(100, Math.ceil(Math.max(...vals, target) + 2));
-  const spanY = Math.max(1, maxY - minY);
-  const plotW = w - padL - padR;
-  const plotH = h - padT - padB;
-
-  const xOf = (i) => padL + (i / (points.length - 1)) * plotW;
-  const yOf = (v) => padT + plotH - ((v - minY) / spanY) * plotH;
-
-  const coords = points.map((p, i) => ({ x: xOf(i), y: yOf(Number(p.score) || 0), ...p }));
-  const linePath = coords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(" ");
-  const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
-  const targetY = yOf(target);
-
-  return `
-    <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;" aria-label="Posture trajectory chart">
-      <defs>
-        <linearGradient id="postureAreaGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#2563EB" stop-opacity="0.18" />
-          <stop offset="100%" stop-color="#2563EB" stop-opacity="0.01" />
-        </linearGradient>
-      </defs>
-      <!-- Gridlines -->
-      <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="#F1F5F9" stroke-width="1" />
-      <line x1="${padL}" y1="${(padT + plotH).toFixed(1)}" x2="${w - padR}" y2="${(padT + plotH).toFixed(1)}" stroke="#E2E8F0" stroke-width="1" />
-      <!-- Target Threshold -->
-      <line x1="${padL}" y1="${targetY.toFixed(1)}" x2="${w - padR}" y2="${targetY.toFixed(1)}" stroke="#059669" stroke-width="1" stroke-dasharray="3 3" />
-      <text x="${padL - 4}" y="${(targetY + 3).toFixed(1)}" text-anchor="end" font-size="9" font-weight="600" fill="#059669">${target}%</text>
-      <text x="${padL - 4}" y="${(padT + 3).toFixed(1)}" text-anchor="end" font-size="8.5" fill="#94A3B8">${maxY}</text>
-      <text x="${padL - 4}" y="${(padT + plotH).toFixed(1)}" text-anchor="end" font-size="8.5" fill="#94A3B8">${minY}</text>
-      <!-- Area & Line -->
-      <path d="${areaPath}" fill="url(#postureAreaGrad)" />
-      <path d="${linePath}" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-      ${coords
-        .map((c, idx) => {
-          const isLast = idx === coords.length - 1;
-          return `
-            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isLast ? 4 : 3}" fill="${isLast ? "#1D4ED8" : "#FFFFFF"}" stroke="#1D4ED8" stroke-width="2">
-              <title>${esc(c.title || c.label)}: ${c.score}%</title>
-            </circle>
-            <text x="${c.x.toFixed(1)}" y="${(h - 6).toFixed(1)}" text-anchor="${idx === 0 ? "start" : isLast ? "end" : "middle"}" font-size="9" font-weight="${isLast ? "700" : "500"}" fill="${isLast ? "#1D4ED8" : "#64748B"}">${esc(c.label)}</text>
-          `;
-        })
-        .join("")}
     </svg>
   `;
 }

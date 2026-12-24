@@ -6,8 +6,7 @@ import { ICONS } from "./icons.js";
 const CHEVRON_SVG = `<svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
 
 export const NAV_TOP = [
-  { id: "home", label: "Home", icon: "home", badgeKey: null },
-  { id: "executive", label: "Executive Posture", icon: "dashboard", badgeKey: null },
+  { id: "home", label: "GRC Overview", icon: "dashboard", badgeKey: null },
 ];
 
 export const NAV_GROUPS = [

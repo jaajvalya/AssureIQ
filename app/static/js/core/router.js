@@ -1,10 +1,10 @@
 /** Client-side hash router mapping module routes to view renderers. */
 import { esc } from "./formatters.js";
 import { state } from "./state.js";
+import { renderBreadcrumbs } from "../components/breadcrumbs.js";
 import { renderSidebar } from "../components/sidebar.js";
 
 import { renderHome } from "../views/home.js";
-import { renderExecutive } from "../views/executive.js";
 import { renderEdpAreas } from "../views/edp_areas.js";
 import { renderEdpGovernance } from "../views/edp_governance.js";
 import { renderConfiguration } from "../views/configuration.js";
@@ -29,7 +29,6 @@ import { renderLogs } from "../views/logs.js";
 
 export const VIEW_MAP = {
   home: renderHome,
-  executive: renderExecutive,
   "edp-areas": renderEdpAreas,
   "edp-governance": (main, nav) => renderEdpGovernance(main, nav, "controls"),
   "gov-councils": (main, nav) => renderEdpGovernance(main, nav, "councils"),
@@ -63,6 +62,7 @@ export async function navigate(routeId) {
     window.history.replaceState(null, "", `#${id}`);
   }
   renderSidebar(navigate);
+  renderBreadcrumbs(id, navigate);
   const main = document.getElementById("main-content");
   if (!main) return;
   main.innerHTML = `<div style="padding:24px 0;text-align:center;color:#64748B;">Loading workspace…</div>`;

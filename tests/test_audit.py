@@ -142,7 +142,7 @@ class AuditTests(HttpApiTestCase):
         _, executive = self.request_json("GET", f"/api/audit/reports/executive?engagement={AUDIT}", role="executive")
         self.assertEqual(executive["audience"], "Risk Council and Executives")
         self.assertEqual({d["id"] for d in executive["decisions"]}, {"EXC-002", "AUD-F-003"})
-        self.assertEqual([r["id"] for r in executive["risks"]], ["RSK-001", "RSK-002"])
+        self.assertEqual([r["id"] for r in executive["risks"]], ["RSK-001", "RSK-009", "RSK-002", "RSK-006"])
         self.assertTrue(executive["sample_data"])
         _, technology = self.request_json("GET", f"/api/audit/reports/technology?engagement={AUDIT}", role="owner")
         self.assertEqual(technology["audience"], "CTO, CIO, TPM, TDM and Technology Leads")

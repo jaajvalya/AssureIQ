@@ -3,17 +3,15 @@ import { apiGet, apiPost } from "../core/api.js";
 import { esc, fmtDate, fmtDateTime, statusBadge } from "../core/formatters.js";
 import { state } from "../core/state.js";
 import { closeModal, openModal } from "../components/modal.js";
+import { IMPACT, LIKELIHOOD, riskMatrix, scoreTone } from "../components/risk_matrix.js";
 import { toast } from "../components/toast.js";
 
-const LIKELIHOOD = ["Rare", "Unlikely", "Possible", "Likely", "Almost certain"];
-const IMPACT = ["Minor", "Moderate", "Serious", "Major", "Severe"];
 const TREATMENTS = { mitigate: "Reduce", accept: "Accept", transfer: "Transfer", avoid: "Avoid" };
 const EVENTS = { added: "Added", changed: "Changed", reviewed: "Reviewed", closed: "Closed", reopened: "Reopened" };
 const AREAS = ["A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10"];
 const REVIEW_DAYS = 90;
 
 const byId = (id) => document.getElementById(id);
-const scoreTone = (score) => (score >= 15 ? "rose" : score >= 8 ? "amber" : "emerald");
 const inDays = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
 
 const options = (entries, selected) =>
@@ -26,26 +24,6 @@ function ratingField(id, label, names, selected) {
 
 function textField(id, label, value, attrs = "") {
   return `<div class="form-field"><label for="${id}">${label}</label><input class="input" id="${id}" value="${esc(value ?? "")}" ${attrs} /></div>`;
-}
-
-function heatMap(open) {
-  const cell = (likelihood, impact) => {
-    const risks = open.filter((r) => r.residual_likelihood === likelihood && r.residual_impact === impact);
-    const tone = scoreTone(likelihood * impact);
-    return `<td style="border:2px solid #FFFFFF;height:38px;text-align:center;background:var(--${tone}-50);color:var(--${tone}-700);">
-      ${risks.length ? `<span title="${esc(risks.map((r) => `${r.id} ${r.title}`).join("\n"))}" style="font-weight:700;font-size:15px;">${risks.length}</span>` : ""}
-    </td>`;
-  };
-  const unrated = open.filter((r) => !r.residual_likelihood).length;
-  return `
-    <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px;">
-      <tbody>
-        ${[5, 4, 3, 2, 1].map((l) => `<tr><th style="width:96px;text-align:right;padding-right:8px;font-weight:500;" class="muted">${LIKELIHOOD[l - 1]}</th>${[1, 2, 3, 4, 5].map((i) => cell(l, i)).join("")}</tr>`).join("")}
-        <tr><td></td>${IMPACT.map((name) => `<td class="muted" style="text-align:center;padding-top:4px;">${name}</td>`).join("")}</tr>
-      </tbody>
-    </table>
-    ${unrated ? `<div class="muted" style="font-size:12px;margin-top:6px;">${unrated} not shown: likelihood and impact aren't rated yet.</div>` : ""}
-  `;
 }
 
 function riskRow(r, canEdit) {
@@ -275,7 +253,7 @@ export async function renderRisks(container) {
     <div class="grid-2" style="margin-bottom:10px;">
       <div class="card" style="margin:0;">
         <div class="card-header"><div><h2 class="card-title">Open risks with today's controls</h2><p class="card-desc">Likelihood up the side, impact along the bottom</p></div></div>
-        <div class="card-body">${heatMap(open)}</div>
+        <div class="card-body">${riskMatrix(open)}</div>
       </div>
       <div class="grid-2" style="align-content:stretch;">
         ${stats.map(([label, value, tone]) => `
