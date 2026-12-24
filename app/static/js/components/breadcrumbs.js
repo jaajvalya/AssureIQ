@@ -1,5 +1,6 @@
 /** Breadcrumbs under the top bar, built from the same menu list as the sidebar. */
 import { esc } from "../core/formatters.js";
+import { starButton } from "./favourites.js";
 import { NAV_GROUPS, NAV_PLATFORM, NAV_TOP, pagesIn } from "./sidebar.js";
 
 /** The path to a page as [label, route]. A menu such as Audit, or a group inside it, opens its first page. */
@@ -24,6 +25,6 @@ export function renderBreadcrumbs(route, onNavigate) {
   nav.innerHTML = `<ol>${trail.map(([label, target], i) => `
     <li>${i === trail.length - 1
       ? `<span aria-current="page">${esc(label)}</span>`
-      : `<button type="button" data-crumb="${esc(target)}">${esc(label)}</button>`}</li>`).join("")}</ol>`;
+      : `<button type="button" data-crumb="${esc(target)}">${esc(label)}</button>`}</li>`).join("")}</ol>${route === NAV_TOP[0].id ? "" : starButton({ id: route, label: trail.at(-1)[0] }, true)}`;
   nav.querySelectorAll("[data-crumb]").forEach((btn) => btn.addEventListener("click", () => onNavigate(btn.dataset.crumb)));
 }

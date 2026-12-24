@@ -26,6 +26,7 @@ def build_openapi_spec() -> dict[str, Any]:
             "/api/auth/login": {"post": {"summary": "Sign In with a Username or Email and Password", "security": []}},
             "/api/auth/logout": {"post": {"summary": "Sign Out and End the Session", "security": []}},
             "/api/auth/me": {"get": {"summary": "Signed-In User, Persona & Capabilities"}},
+            "/api/auth/favourites": {"post": {"summary": "Add or Remove One of Your Favourite Pages (Up to 5)"}},
             "/api/auth/change-password": {"post": {"summary": "Change Your Own Password"}},
             "/api/dashboard": {"get": {"summary": "Figures for the Home Page, Menu Badges & Board Report"}},
             "/api/overview": {"get": {"summary": "Governance, Compliance & Audit Records for the Home Page"}},

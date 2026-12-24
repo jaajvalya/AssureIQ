@@ -1,15 +1,17 @@
 /** Pramaan Main Application Bootstrap — Signed-in User, Global Search, Audit Pack & Router. */
 import { apiGet } from "./core/api.js";
-import { navigate } from "./core/router.js";
+import { navigate, renderMenus } from "./core/router.js";
 import { state } from "./core/state.js";
 import { initAccountMenu } from "./components/account_menu.js";
+import { initFavourites } from "./components/favourites.js";
 import { initGlobalSearch } from "./components/search.js";
 import { toast } from "./components/toast.js";
 
 async function bootstrap() {
   // Redirects to the sign-in page when nobody is signed in.
-  const { user } = await apiGet("/api/auth/me");
+  const { user, favourites } = await apiGet("/api/auth/me");
   state.user = user;
+  state.favourites = favourites;
   if (state.user.must_change_password) {
     window.location.replace("/login.html");
     return;
@@ -24,6 +26,7 @@ async function bootstrap() {
   });
 
   initGlobalSearch(navigate);
+  initFavourites(renderMenus);
 
   // Preload dashboard KPIs for sidebar badges
   try {

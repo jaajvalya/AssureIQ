@@ -55,14 +55,19 @@ export const VIEW_MAP = {
   logs: renderLogs,
 };
 
+/** Draw the sidebar and breadcrumbs for the current page. */
+export function renderMenus() {
+  renderSidebar(navigate);
+  renderBreadcrumbs(state.route, navigate);
+}
+
 export async function navigate(routeId) {
   const id = VIEW_MAP[routeId] ? routeId : "home";
   state.route = id;
   if (window.location.hash !== `#${id}`) {
     window.history.replaceState(null, "", `#${id}`);
   }
-  renderSidebar(navigate);
-  renderBreadcrumbs(id, navigate);
+  renderMenus();
   const main = document.getElementById("main-content");
   if (!main) return;
   main.innerHTML = `<div style="padding:24px 0;text-align:center;color:#64748B;">Loading workspace…</div>`;

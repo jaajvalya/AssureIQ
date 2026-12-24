@@ -190,6 +190,33 @@
 }
 .nav-item.active svg { color: var(--blue-700); }
 
+/* Star buttons: over the count when a row is pointed at, and with a label beside the breadcrumbs */
+.nav-favourites { margin-top: 6px; }
+.nav-tree > .nav-hint { min-height: 28px; padding: 5px 6px 5px 17px; color: var(--ink-500); font-size: 12px; line-height: 1.45; }
+
+.star-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: none;
+  color: var(--ink-500);
+  font: inherit;
+  cursor: pointer;
+}
+.star-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+.star-btn:hover { color: var(--blue-700); }
+.star-btn.saved svg { color: var(--blue-700); fill: currentColor; }
+
+.nav-row { position: relative; }
+.nav-row .star-btn { position: absolute; top: 50%; right: 3px; padding: 5px; transform: translateY(-50%); border-radius: 5px; opacity: 0; }
+.nav-row:hover .star-btn, .nav-row .star-btn:focus-visible { opacity: 1; }
+.nav-row:hover .nav-badge, .nav-row:has(.star-btn:focus-visible) .nav-badge { visibility: hidden; }
+@media (hover: none) {
+  .nav-row .star-btn { display: none; } /* Touch screens use the star beside the breadcrumbs. */
+  .nav-row:hover .nav-badge { visibility: visible; }
+}
+
 .nav-badge {
   margin-left: auto;
   font-size: 10px;
@@ -430,6 +457,10 @@
   position: sticky;
   top: var(--topbar-h);
   z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   padding: 8px 20px;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
@@ -438,8 +469,9 @@
 
 .breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; }
 .breadcrumbs li + li::before { content: "›"; margin: 0 7px; color: var(--ink-400); }
-.breadcrumbs button { padding: 0; border: none; background: none; color: var(--blue-700); font: inherit; cursor: pointer; }
-.breadcrumbs button:hover { text-decoration: underline; }
+.breadcrumbs li button { padding: 0; border: none; background: none; color: var(--blue-700); font: inherit; cursor: pointer; }
+.breadcrumbs li button:hover { text-decoration: underline; }
+.breadcrumbs .star-btn { flex-shrink: 0; padding: 0; }
 .breadcrumbs [aria-current] { font-weight: 600; color: var(--ink-900); }
 
 /* Main Content Area & Grids */

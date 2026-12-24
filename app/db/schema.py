@@ -17,6 +17,7 @@ ALL_TABLES: tuple[str, ...] = (
     "edp_governance_decisions",
     "edp_governance_domains",
     "edp_governance_councils",
+    "admin_user_favourites",
     "admin_user_groups",
     "admin_users",
     "admin_groups",
@@ -715,6 +716,14 @@ CREATE TABLE IF NOT EXISTS admin_user_groups (
 );
 
 -- Sign-in: password hashes, sessions (token hashes only) & failed-attempt counters
+-- Pages each user keeps at the top of their menu
+CREATE TABLE IF NOT EXISTS admin_user_favourites (
+    user_id TEXT NOT NULL REFERENCES admin_users(id) ON DELETE CASCADE,
+    page TEXT NOT NULL,
+    added_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, page)
+);
+
 CREATE TABLE IF NOT EXISTS auth_credentials (
     user_id TEXT PRIMARY KEY REFERENCES admin_users(id) ON DELETE CASCADE,
     password_hash TEXT NOT NULL,

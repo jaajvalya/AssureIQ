@@ -207,5 +207,5 @@ class TestPasswordsAndAdmin(AuthTestCase):
 
     def test_auth_routes_are_documented(self) -> None:
         paths = build_openapi_spec()["paths"]
-        for name in ("login", "logout", "me", "change-password"):
+        for name in ("login", "logout", "me", "favourites", "change-password"):
             self.assertIn(f"/api/auth/{name}", paths)
