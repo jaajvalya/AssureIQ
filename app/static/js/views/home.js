@@ -58,7 +58,7 @@ const card = (title, desc, route, body, cls = "") => `
   <div class="card ${cls}">
     <div class="card-header">
       <div><h3 class="card-title">${esc(title)}</h3><p class="card-desc">${esc(desc)}</p></div>
-      <button class="btn btn-secondary btn-xs" data-nav="${route}" aria-label="Open ${esc(title)}">Open</button>
+      <button class="btn btn-quiet btn-xs" data-nav="${route}" aria-label="Open ${esc(title)}">Open</button>
     </div>
     <div class="card-body">${body}</div>
   </div>`;
@@ -94,7 +94,7 @@ function breachBanner(breach) {
   if (!breach) return "";
   const records = breach.affected_records_est ? ` · About ${breach.affected_records_est.toLocaleString()} records` : "";
   return `
-    <div class="breach-banner" style="margin-bottom:10px;">
+    <div class="breach-banner" style="margin-bottom:14px;">
       <div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
           ${badge("badge-rose", "72-hour breach clock running")}<span class="mono muted">${esc(breach.id)}</span>
@@ -112,7 +112,7 @@ function breachBanner(breach) {
 function attention(queue) {
   const tones = { critical: ["aq-critical", "badge-rose"], high: ["aq-high", "badge-amber"], warning: ["aq-warning", "badge-amber"] };
   return `
-    <div class="card" style="margin-bottom:10px;">
+    <div class="card" style="margin-bottom:14px;">
       <div class="card-header">
         <div><h2 class="card-title">Needs attention</h2><p class="card-desc">Most urgent first</p></div>
         ${badge(queue.length ? "badge-rose" : "badge-emerald", String(queue.length))}
@@ -226,7 +226,7 @@ function auditSection(data, audit, canReport) {
       </li>`;
   });
   return section("audit", "award", "Audit", "Independent checks, open findings and whether the proof holds up", `
-    <div class="grid-3" style="margin-bottom:10px;">
+    <div class="grid-3" style="margin-bottom:14px;">
       ${card("Audit programme", "How far each audit has got", "audit-flow", rows(audits, "No audits have been planned yet."))}
       ${card("Audit findings", `${open.length} still open`, "audit-findings", findings.length ? `
         ${donut(byStatus, String(open.length), "Open")}
@@ -263,18 +263,15 @@ export async function renderHome(container, navigate) {
   container.innerHTML = `
     <div class="home-hero-bar">
       <div>
-        <div class="home-hero-eyebrow">
-          <span class="home-status-pill status-hero-${esc(status.level)}">${esc(status.label)}</span>
-          <span class="muted" style="font-size:11.5px;">Water heaters · HVAC · Connected products</span>
-        </div>
-        <h1 class="page-title" style="margin-top:4px;">Executive Posture</h1>
+        <h1 class="page-title">Executive Posture</h1>
         <p class="page-subtitle">${esc(status.summary)}</p>
       </div>
+      <span class="home-status-pill status-hero-${esc(status.level)}">${esc(status.label)}</span>
     </div>
 
     ${breachBanner(breach)}
 
-    <div class="grid-4" style="margin-bottom:10px;">
+    <div class="grid-4" style="margin-bottom:14px;">
       ${pillar("governance", "Governance", certified, governance.domains.length, "domains certified", tone(domainsAtRisk), `${domainsAtRisk} at risk`, ...ring(certified, governance.domains.length))}
       ${pillar("risk", "Risk", within, rs.total, "risks within appetite", tone(rs.over_appetite), `${rs.over_appetite} above appetite`, ...ring(within, rs.total))}
       ${pillar("compliance", "Compliance", onTrack, compliance.obligations.length, "obligations on track", tone(atRisk), `${atRisk} at risk or uncovered`, ...ring(onTrack, compliance.obligations.length))}

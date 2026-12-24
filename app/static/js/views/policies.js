@@ -22,7 +22,7 @@ export async function renderPolicies(container) {
       </div>
 
       <!-- Interactive Policy Simulator & Enforcement Workbench -->
-      <div class="card" style="margin-bottom:10px;">
+      <div class="card" style="margin-bottom:14px;">
         <div class="card-header">
           <div>
             <h2 class="card-title">Interactive Policy-as-Code Evaluator &amp; Dry-Run Simulator (FR-011..013)</h2>
@@ -31,7 +31,7 @@ export async function renderPolicies(container) {
           <span class="badge badge-blue">Inline Latency &lt; 10ms</span>
         </div>
         <div class="card-body">
-          <div class="form-grid" style="margin-bottom:10px;">
+          <div class="form-grid" style="margin-bottom:14px;">
             <div class="form-field">
               <label>Select Policy (M03)</label>
               <select class="select" id="sim-policy">
@@ -89,7 +89,7 @@ export async function renderPolicies(container) {
       </div>
 
       <!-- Machine-Readable Policy Library -->
-      <div class="grid-2" style="margin-bottom:10px;">
+      <div class="grid-2" style="margin-bottom:14px;">
         ${data.policies.map((p) => `
           <div class="card">
             <div class="card-header">

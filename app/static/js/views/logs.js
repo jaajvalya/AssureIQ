@@ -47,7 +47,7 @@ export async function renderLogs(container) {
       </div>
       <div class="page-actions"><button class="btn btn-secondary" id="log-refresh">Refresh</button></div>
     </div>
-    <div class="card" style="margin-bottom:10px;"><div class="card-body" id="log-storage" style="font-size:13px;"></div></div>
+    <div class="card" style="margin-bottom:14px;"><div class="card-body" id="log-storage" style="font-size:13px;"></div></div>
     <div class="card">
       <div class="card-body">
         <div class="form-grid">

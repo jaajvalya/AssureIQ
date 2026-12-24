@@ -341,7 +341,7 @@ export async function renderAdmin(container, navigate) {
     </div>
 
     <!-- Interactive 4-Pillar IAM Summary Strip -->
-    <div class="grid-4" style="margin-bottom:10px;">
+    <div class="grid-4" style="margin-bottom:14px;">
       <button class="kpi-card kpi-interactive" data-switch-tab="personas">
         <div class="kpi-top">
           <span class="kpi-label">1. Personas</span>
