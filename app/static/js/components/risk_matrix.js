@@ -9,18 +9,21 @@ export function riskMatrix(open) {
   const cell = (likelihood, impact) => {
     const risks = open.filter((r) => r.residual_likelihood === likelihood && r.residual_impact === impact);
     const tone = scoreTone(likelihood * impact);
-    return `<td style="border:2px solid #FFFFFF;height:38px;text-align:center;background:var(--${tone}-50);color:var(--${tone}-700);">
-      ${risks.length ? `<span title="${esc(risks.map((r) => `${r.id} ${r.title}`).join("\n"))}" style="font-weight:700;font-size:15px;">${risks.length}</span>` : ""}
-    </td>`;
+    return `<td class="heat-${tone}" ${risks.length ? `title="${esc(risks.map((r) => `${r.id} ${r.title}`).join("\n"))}"` : ""}>${risks.length || ""}</td>`;
   };
   const unrated = open.filter((r) => !r.residual_likelihood).length;
   return `
-    <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px;">
+    <table class="risk-matrix">
       <tbody>
-        ${[5, 4, 3, 2, 1].map((l) => `<tr><th style="width:96px;text-align:right;padding-right:8px;font-weight:500;" class="muted">${LIKELIHOOD[l - 1]}</th>${[1, 2, 3, 4, 5].map((i) => cell(l, i)).join("")}</tr>`).join("")}
-        <tr><td></td>${IMPACT.map((name) => `<td class="muted" style="text-align:center;padding-top:4px;">${name}</td>`).join("")}</tr>
+        ${[5, 4, 3, 2, 1].map((l) => `<tr><th scope="row">${LIKELIHOOD[l - 1]}</th>${[1, 2, 3, 4, 5].map((i) => cell(l, i)).join("")}</tr>`).join("")}
+        <tr class="risk-axis"><td></td>${IMPACT.map((name) => `<td>${name}</td>`).join("")}</tr>
       </tbody>
     </table>
+    <div class="heat-legend">
+      <span><span class="heat-key heat-emerald"></span> Low: under 8</span>
+      <span><span class="heat-key heat-amber"></span> Medium: 8 to 14</span>
+      <span><span class="heat-key heat-rose"></span> High: 15 or more</span>
+    </div>
     ${unrated ? `<div class="muted" style="font-size:12px;margin-top:6px;">${unrated} not shown: likelihood and impact aren't rated yet.</div>` : ""}
   `;
 }

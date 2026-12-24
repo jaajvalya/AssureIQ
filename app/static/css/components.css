@@ -82,6 +82,9 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+/* A single small link stays beside the title, however long the description is */
+.card-header:has(> .btn-quiet) { flex-wrap: nowrap; }
+.card-header > .btn-quiet { flex-shrink: 0; }
 
 .card-title {
   margin: 0;
