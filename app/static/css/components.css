@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Reusable UI Components — Buttons, Cards, KPIs, Badges, Tabs, Tables, Forms, Modals, Toasts
+   Reusable UI Components - Buttons, Cards, KPIs, Badges, Tabs, Tables, Forms, Modals, Toasts
    ========================================================================== */
 
 /* Buttons */
@@ -74,7 +74,7 @@
 }
 
 .card-header {
-  padding: 13px 16px;
+  padding: 9px 14px;
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
@@ -95,7 +95,7 @@
 }
 
 .card-desc { margin: 2px 0 0; font-size: 12px; color: var(--ink-500); }
-.card-body { padding: 14px 16px; }
+.card-body { padding: 11px 14px; }
 .card-body.flush { padding: 0; }
 
 /* KPI Metric Cards */
@@ -103,11 +103,11 @@
   background: #FFFFFF;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 14px 16px;
+  padding: 10px 14px;
   box-shadow: var(--shadow-xs);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -167,7 +167,7 @@
   padding: 3px;
   border-radius: 8px;
   border: 1px solid var(--border);
-  margin-bottom: 14px;
+  margin-bottom: 10px;
   flex-wrap: wrap;
 }
 
@@ -199,7 +199,7 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 
 table.data-table th {
   text-align: left;
-  padding: 10px 12px;
+  padding: 7px 10px;
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
@@ -211,14 +211,14 @@ table.data-table th {
 }
 
 table.data-table td {
-  padding: 11px 12px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--ink-700);
   vertical-align: top;
 }
 
-table.data-table :is(th, td):first-child { padding-left: 16px; }
-table.data-table :is(th, td):last-child { padding-right: 16px; }
+table.data-table :is(th, td):first-child { padding-left: 14px; }
+table.data-table :is(th, td):last-child { padding-right: 14px; }
 
 table.data-table tbody tr:last-child td { border-bottom: none; }
 table.data-table tbody tr:hover td { background: #F5F9FF; }
@@ -232,7 +232,7 @@ table.data-table tbody tr:hover td { background: #F5F9FF; }
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  padding: 10px 16px;
+  padding: 8px 14px;
   border-bottom: 1px solid var(--border-subtle);
   background: #FFFFFF;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
@@ -289,7 +289,7 @@ table.data-table tbody tr:hover td { background: #F5F9FF; }
 }
 
 .modal-header {
-  padding: 14px 18px;
+  padding: 11px 16px;
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
@@ -297,9 +297,9 @@ table.data-table tbody tr:hover td { background: #F5F9FF; }
 }
 
 .modal-title { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink-900); }
-.modal-body { padding: 16px 18px; overflow-y: auto; }
+.modal-body { padding: 12px 16px; overflow-y: auto; }
 .modal-footer {
-  padding: 12px 18px;
+  padding: 10px 16px;
   border-top: 1px solid var(--border-subtle);
   background: #FAFBFD;
   display: flex;

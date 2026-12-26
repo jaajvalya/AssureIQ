@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Initialize and Seed the Pramaan SQLite Database.
+"""Initialize and Seed the Attestra SQLite Database.
 
 Usage:
     python3 scripts/seed_db.py
@@ -22,7 +22,7 @@ from app.seed import empty_workspace, seed_database
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Initialize schema and seed Pramaan enterprise dataset.")
+    parser = argparse.ArgumentParser(description="Initialize schema and seed Attestra enterprise dataset.")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--force", action="store_true", help="Wipe all records and load the sample data again")
     mode.add_argument("--empty", action="store_true", help="Delete all GRC records, keeping users, roles and settings")
@@ -55,7 +55,7 @@ def main(argv: list[str] | None = None) -> int:
         conn.close()
 
     action = "Emptied" if args.empty else "Reseeded" if (seeded and args.force) else ("Seeded" if seeded else "Verified existing")
-    print(f"[Pramaan] {action} database at: {get_db_path()}")
+    print(f"[Attestra] {action} database at: {get_db_path()}")
     print("           " + " | ".join(f"{k}={v}" for k, v in counts.items()))
     return 0
 

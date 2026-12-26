@@ -1,4 +1,4 @@
-"""Seed Enterprise Compliance Framework Configuration (Pillars A, B, C — 12 Domains)."""
+"""Seed Enterprise Compliance Framework Configuration (Pillars A, B, C - 12 Domains)."""
 
 from __future__ import annotations
 
@@ -79,7 +79,7 @@ DEFAULT_CONFIG_ITEMS: list[tuple[Any, ...]] = [
     (
         "CFG-A2-01", "A", "External Compliance", "industry_standards", "Industry standards", "STD-ISO",
         "ISO/IEC 27001:2022 & ISO/IEC 38505-1:2026",
-        "Information security management system (ISMS) and enterprise data governance principles across EDP areas A01–A10.",
+        "Information security management system (ISMS) and enterprise data governance principles across EDP areas A01-A10.",
         1, "enforced", "Enterprise Data Platform", "Marcus Chen", "Annual",
         {"certification_cycle_months": 12, "soa_control_mapping": True, "surveillance_audit_ready": True},
         "controls",
@@ -87,8 +87,8 @@ DEFAULT_CONFIG_ITEMS: list[tuple[Any, ...]] = [
     (
         "CFG-A2-02", "A", "External Compliance", "industry_standards", "Industry standards", "STD-NIST",
         "NIST CSF 2.0 & SP 800-55v1 Measures",
-        "Four-tier maturity benchmarking across A01–A10 and deterministic continuous compliance metric formulas.",
-        1, "enforced", "Enterprise-Wide (A01–A10)", "Marcus Chen", "Quarterly",
+        "Four-tier maturity benchmarking across A01-A10 and deterministic continuous compliance metric formulas.",
+        1, "enforced", "Enterprise-Wide (A01-A10)", "Marcus Chen", "Quarterly",
         {"target_maturity_tier": 4, "measure_recompute_cadence": "Daily", "auto_gap_issue": True},
         "assurance",
     ),
@@ -154,7 +154,7 @@ DEFAULT_CONFIG_ITEMS: list[tuple[Any, ...]] = [
         "CFG-B2-01", "B", "Internal Compliance", "data_governance_standards", "Data governance standards", "DG-CATALOG",
         "Catalog Registration, Stewardship & Discovery Standard",
         "Requires every dataset, feature table, model, and vector index to be registered with owner, steward, and URN before production use.",
-        1, "enforced", "All 10 EDP Areas (A01–A10)", "Priya Nair", "Quarterly",
+        1, "enforced", "All 10 EDP Areas (A01-A10)", "Priya Nair", "Quarterly",
         {"discovery_scan_cadence": "Daily", "auto_issue_on_unregistered": True, "owner_and_steward_required": True},
         "edp-areas",
     ),

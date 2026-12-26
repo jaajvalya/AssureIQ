@@ -5,7 +5,7 @@ import { closeModal, openModal } from "../components/modal.js";
 import { toast } from "../components/toast.js";
 
 function countdown(iso) {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const ms = new Date(iso).getTime() - Date.now();
   if (ms <= 0) return "EXPIRED";
   const h = Math.floor(ms / 3600000);
@@ -30,7 +30,7 @@ export async function renderIncidents(container) {
     </div>
 
     <!-- M11 Incidents & Live 72h Breach Clocks -->
-    <div class="card" style="margin-bottom:14px;">
+    <div class="card" style="margin-bottom:10px;">
       <div class="card-header">
         <div>
           <h2 class="card-title">Incidents &amp; Statutory Breach Notification Clocks (M11 · RPT-08)</h2>
@@ -110,7 +110,7 @@ export async function renderIncidents(container) {
           <div class="form-field full"><label>Incident Title</label><input class="input" id="inc-title" placeholder="e.g., Unauthorized S3 export of EU customer table" /></div>
           <div class="form-field">
             <label>Primary Affected Asset (Auto-Lineage Scope)</label>
-            <select class="select" id="inc-asset">${data.assets.map((a) => `<option value="${esc(a.id)}">${esc(a.id)} — ${esc(a.name)}</option>`).join("")}</select>
+            <select class="select" id="inc-asset">${data.assets.map((a) => `<option value="${esc(a.id)}">${esc(a.id)} - ${esc(a.name)}</option>`).join("")}</select>
           </div>
           <div class="form-field"><label>Severity</label><select class="select" id="inc-sev"><option value="critical">Critical</option><option value="high" selected>High</option><option value="medium">Medium</option></select></div>
           <div class="form-field"><label>Estimated Affected Records</label><input class="input" type="number" id="inc-rec" value="1250" /></div>

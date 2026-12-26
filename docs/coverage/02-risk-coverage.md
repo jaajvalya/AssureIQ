@@ -1,4 +1,4 @@
-# 02 — Risk: Solution Coverage
+# 02 - Risk: Solution Coverage
 
 > **Module code:** `RSK` · **Route:** `/risk` · **Owner persona:** Chief Risk Officer / Head of Model Risk / CISO
 > **Related:** [Governance](01-governance-coverage.md) · [Compliance](03-compliance-coverage.md) · [Audit](04-audit-coverage.md) · [Privacy](05-privacy-coverage.md) · [Interdependencies](../integration/interdependencies.md)
@@ -46,7 +46,7 @@ The Risk module identifies, assesses, treats and monitors **data risk** and **AI
 
 | Capability | Description | Priority |
 |------------|-------------|----------|
-| Risk taxonomy | Hierarchical L1–L3 taxonomy (Data, AI/Model, Third-party, Operational…), mapped to the enterprise ERM taxonomy | MVP |
+| Risk taxonomy | Hierarchical L1-L3 taxonomy (Data, AI/Model, Third-party, Operational…), mapped to the enterprise ERM taxonomy | MVP |
 | Scoring methodology | Configurable likelihood × impact matrix (3×3 / 5×5), with impact dimensions: financial, regulatory, customer, reputational, safety | MVP |
 | Risk appetite and tolerances | Board-approved appetite statements, with quantitative tolerances tied to KRIs | MVP |
 | AI threat library | Preloaded from MITRE ATLAS, OWASP LLM/Agentic Top 10, NIST AI 600-1 | MVP |
@@ -74,7 +74,7 @@ The Risk module identifies, assesses, treats and monitors **data risk** and **AI
 
 | Capability | Description | Priority |
 |------------|-------------|----------|
-| Model tiering | Materiality × complexity × regulatory use gives Tier 1–4; drives validation depth and frequency | MVP |
+| Model tiering | Materiality × complexity × regulatory use gives Tier 1-4; drives validation depth and frequency | MVP |
 | Independent validation | Validation workplan: conceptual soundness, data, outcome analysis, benchmarking, sensitivity analysis; findings tracked | MVP |
 | GenAI / LLM validation | Red-teaming results, hallucination rate, groundedness, jailbreak success rate, toxicity, bias probes | v2 |
 | Ongoing monitoring | Performance, stability (PSI/CSI), drift, fairness metrics pulled from monitoring tools | v2 |
@@ -199,7 +199,7 @@ Other workflows: model validation cycle, AI incident triage → RCA → reassess
 | AI incidents (severity ≥ High) per quarter | KRI | trending down |
 | Expired risk acceptances still active | KRI | 0 |
 | Overdue treatment actions | KPI | < 10% |
-| Assessment coverage of Tier 1–2 AI systems | KPI | 100% |
+| Assessment coverage of Tier 1-2 AI systems | KPI | 100% |
 
 ## 10. External integrations
 

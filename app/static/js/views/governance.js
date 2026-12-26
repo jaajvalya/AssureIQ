@@ -19,7 +19,7 @@ export async function renderGovernance(container) {
     <div class="card" style="margin-bottom:10px;border-color:${ch.verified ? "#A7F3D0" : "#FECACA"};background:${ch.verified ? "#ECFDF5" : "#FEF2F2"};">
       <div class="card-body" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
         <div style="color:${ch.verified ? "#065F46" : "#991B1B"};font-size:13px;">
-          <strong>M15 Immutable Audit Trail (NFR-06):</strong> ${ch.verified ? "100% SHA-256 Hash-Chain Verified — Zero Tampering Detected" : "CHAIN INTEGRITY FAILURE"} · <strong>${ch.total_entries}</strong> append-only entries
+          <strong>M15 Immutable Audit Trail (NFR-06):</strong> ${ch.verified ? "100% SHA-256 Hash-Chain Verified - Zero Tampering Detected" : "CHAIN INTEGRITY FAILURE"} · <strong>${ch.total_entries}</strong> append-only entries
         </div>
         <div class="mono" style="font-size:11.5px;color:#334155;">Head Hash: ${esc(ch.head_hash.slice(0, 28))}…</div>
       </div>

@@ -1,1 +1,1 @@
-"""Enterprise Operational CLI Scripts for Pramaan EDP Compliance Platform."""
+"""Enterprise Operational CLI Scripts for Attestra EDP Compliance Platform."""

@@ -1,4 +1,4 @@
-/** EDP Data Governance — Governance Controls, Councils, Domain Stewardship & Board Decisions. */
+/** EDP Data Governance - Governance Controls, Councils, Domain Stewardship & Board Decisions. */
 import { apiGet, apiPost } from "../core/api.js";
 import { esc, fmtDate, fmtDateTime, statusBadge, fmtQuality } from "../core/formatters.js";
 import { openControlTestModal } from "../components/control_test_modal.js";
@@ -53,7 +53,7 @@ export async function renderEdpGovernance(container, onNavigate, initialTab = "c
             </select>
           </div>
           <div class="form-field">
-            <label>EDP Area (A01–A10)</label>
+            <label>EDP Area (A01-A10)</label>
             <select class="select" id="gc-area">
               ${EDP_AREAS.map((a) => `<option value="${a}">${a}</option>`).join("")}
             </select>
@@ -86,8 +86,8 @@ export async function renderEdpGovernance(container, onNavigate, initialTab = "c
           <div class="form-field">
             <label>Map to Obligation</label>
             <select class="select" id="gc-obl">
-              <option value="">— Select Obligation —</option>
-              ${data.all_obligations.map((o) => `<option value="${esc(o.id)}">${esc(o.id)} — ${esc(o.title.slice(0, 44))}</option>`).join("")}
+              <option value="">- Select Obligation -</option>
+              ${data.all_obligations.map((o) => `<option value="${esc(o.id)}">${esc(o.id)} - ${esc(o.title.slice(0, 44))}</option>`).join("")}
             </select>
           </div>
           <div class="form-field">
@@ -138,7 +138,7 @@ export async function renderEdpGovernance(container, onNavigate, initialTab = "c
   const openCouncilModal = (council = null) => {
     const isEdit = Boolean(council);
     openModal({
-      title: isEdit ? `Edit Council Charter — ${council.code}` : "Create Governance Council Charter",
+      title: isEdit ? `Edit Council Charter - ${council.code}` : "Create Governance Council Charter",
       bodyHtml: `
         <div class="form-grid">
           <div class="form-field">
@@ -159,7 +159,7 @@ export async function renderEdpGovernance(container, onNavigate, initialTab = "c
           </div>
           <div class="form-field full">
             <label>EDP Scope</label>
-            <input class="input" id="cc-scope" value="${esc(council?.edp_scope || "Enterprise-Wide (A01–A10)")}" />
+            <input class="input" id="cc-scope" value="${esc(council?.edp_scope || "Enterprise-Wide (A01-A10)")}" />
           </div>
           <div class="form-field full">
             <label>Quorum Rule</label>
@@ -209,7 +209,7 @@ export async function renderEdpGovernance(container, onNavigate, initialTab = "c
 
   const openDomainModal = (dom) => {
     openModal({
-      title: `Domain Stewardship & Attestation — ${dom.domain_name}`,
+      title: `Domain Stewardship & Attestation - ${dom.domain_name}`,
       bodyHtml: `
         <div class="form-grid">
           <div class="form-field">
@@ -291,7 +291,7 @@ export async function renderEdpGovernance(container, onNavigate, initialTab = "c
           <div class="form-field">
             <label>Governance Council</label>
             <select class="select" id="dc-council">
-              ${data.councils.map((c) => `<option value="${esc(c.id)}">${esc(c.code)} — ${esc(c.name)}</option>`).join("")}
+              ${data.councils.map((c) => `<option value="${esc(c.id)}">${esc(c.code)} - ${esc(c.name)}</option>`).join("")}
             </select>
           </div>
           <div class="form-field">
@@ -375,7 +375,7 @@ export async function renderEdpGovernance(container, onNavigate, initialTab = "c
         <div class="page-title-wrap">
           <div class="page-eyebrow">EDP Data Governance · ISO/IEC 38505-1:2026 (Evaluate · Direct · Monitor) &amp; DAMA-DMBOK</div>
           <h1 class="page-title">Enterprise Data Platform Governance &amp; Controls</h1>
-          <p class="page-subtitle">Govern the Enterprise Data Platform across A01–A10 through dedicated EDP Governance Controls, executive councils, domain stewardship accountability, and auditable board decisions.</p>
+          <p class="page-subtitle">Govern the Enterprise Data Platform across A01-A10 through dedicated EDP Governance Controls, executive councils, domain stewardship accountability, and auditable board decisions.</p>
         </div>
         <div class="page-actions">
           <button class="btn btn-secondary" id="btn-new-decision">+ Record Decision</button>
@@ -384,7 +384,7 @@ export async function renderEdpGovernance(container, onNavigate, initialTab = "c
       </div>
 
       <!-- 4 Governance KPI Cards -->
-      <div class="grid-4" style="margin-bottom:14px;">
+      <div class="grid-4" style="margin-bottom:10px;">
         <button class="kpi-card ${activeTab === "controls" ? "active" : ""}" data-tab-jump="controls" style="text-align:left;cursor:pointer;">
           <div class="kpi-top">
             <span class="kpi-label">EDP Governance Controls</span>
@@ -415,7 +415,7 @@ export async function renderEdpGovernance(container, onNavigate, initialTab = "c
         <button class="kpi-card ${activeTab === "decisions" ? "active" : ""}" data-tab-jump="decisions" style="text-align:left;cursor:pointer;">
           <div class="kpi-top">
             <span class="kpi-label">ISO 38505-1 EDM Pillars</span>
-            <span class="badge badge-indigo">A01–A10</span>
+            <span class="badge badge-indigo">A01-A10</span>
           </div>
           <div class="kpi-value tnum">${s.pillars_covered}<span style="font-size:15px;color:#64748B;font-weight:500;"> / ${s.pillars_total}</span></div>
           <div class="kpi-foot">Evaluate, Direct, Monitor &amp; Stewardship</div>

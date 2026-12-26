@@ -12,7 +12,7 @@ from app.services.evidence_service import compute_evidence_hash
 
 def seed_evidence(conn: sqlite3.Connection) -> None:
     evidence_seed = [
-        ("EVD-001", "Unity Catalog ABAC Policy Coverage Snapshot — Dec 2026", "CTL-A01-02", "OBL-002, OBL-011", "2026-Q4", "AST-001, AST-002, AST-008", "Catalog Snapshot", '{"sensitive_tables": 148, "abac_protected": 145, "coverage_pct": 97.97}', "Unity Catalog Connector", utc_offset_iso(hours=-3), utc_offset_iso(days=27), 365, "valid"),
+        ("EVD-001", "Unity Catalog ABAC Policy Coverage Snapshot - Dec 2026", "CTL-A01-02", "OBL-002, OBL-011", "2026-Q4", "AST-001, AST-002, AST-008", "Catalog Snapshot", '{"sensitive_tables": 148, "abac_protected": 145, "coverage_pct": 97.97}', "Unity Catalog Connector", utc_offset_iso(hours=-3), utc_offset_iso(days=27), 365, "valid"),
         ("EVD-002", "Dynamic PII Masking Automated Gate Proof", "CTL-A03-01", "OBL-002, OBL-015", "2026-Q4", "AST-002", "Gate Decision Log", '{"policy": "POL-001", "subject": "analyst_warranty", "columns_masked": ["email", "phone"], "outcome": "MASKED"}', "Policy-as-Code Engine", utc_offset_iso(hours=-4), utc_offset_iso(days=26), 365, "valid"),
         ("EVD-003", "GenAI Gateway 180-Day WORM Log Retention Verification", "CTL-A01-04", "OBL-006, OBL-011", "2026-Q4", "AST-007", "SIEM Retention Report", '{"workspaces_verified": 12, "min_retention_days": 180, "worm_lock": true, "eu_ai_act_art26_6": "compliant"}', "SIEM Export Worker", utc_offset_iso(hours=-6), utc_offset_iso(days=84), 365, "valid"),
         ("EVD-004", "Efficiency Test to Certification Reconciliation Log", "CTL-A03-03", "OBL-008", "2026-Q4", "AST-005", "Reconciliation Report", '{"source_rows": 48291, "target_rows": 48291, "uef_variance": 0.00, "status": "PASS"}', "Lakeflow Pipeline Runner", utc_offset_iso(hours=-8), utc_offset_iso(days=6), 1825, "valid"),
@@ -20,7 +20,7 @@ def seed_evidence(conn: sqlite3.Connection) -> None:
         ("EVD-006", "CI/CD Schema Contract Linter Run #4812", "CTL-A10-01", "OBL-001, OBL-011", "2026-Q4", "AST-002, AST-003", "CI/CD Artifact", '{"prs_scanned": 42, "breaking_changes_blocked": 2, "unjustified_pii_blocked": 1}', "GitHub Actions Webhook", utc_offset_iso(hours=-14), utc_offset_iso(days=16), 365, "valid"),
         ("EVD-007", "End-to-End Column Lineage Completeness Export", "CTL-A06-01", "OBL-005, OBL-008", "2026-Q4", "AST-001, AST-002, AST-003, AST-004, AST-005", "Lineage Graph Export", '{"critical_assets": 64, "complete_lineage": 61, "lineage_breaks": 3}', "OpenLineage Collector", utc_offset_iso(days=-1), utc_offset_iso(days=29), 365, "valid"),
         ("EVD-008", "Failure Prediction Dataset Representativeness Report (Q2)", "CTL-A05-01", "OBL-005, OBL-009", "2026-Q2", "AST-003", "Bias Audit Report", '{"climate_zone_gap": 0.042, "product_line_gap": 0.031, "note": "Repeat in Q4 with the heat pump water heater line included"}', "ML Governance Team", utc_offset_iso(days=-105), utc_offset_iso(days=-15), 365, "stale"),
-        ("EVD-009", "Retention Purge Job Execution Log — Legacy Rebate Leads", "CTL-A07-01", "OBL-004", "2026-Q3", "AST-009", "Deletion Job Log", '{"tables_scanned": 92, "tables_overdue": 2, "last_purge_status": "PARTIAL_FAIL"}', "Retention Orchestrator", utc_offset_iso(days=-48), utc_offset_iso(days=-18), 365, "stale"),
+        ("EVD-009", "Retention Purge Job Execution Log - Legacy Rebate Leads", "CTL-A07-01", "OBL-004", "2026-Q3", "AST-009", "Deletion Job Log", '{"tables_scanned": 92, "tables_overdue": 2, "last_purge_status": "PARTIAL_FAIL"}', "Retention Orchestrator", utc_offset_iso(days=-48), utc_offset_iso(days=-18), 365, "stale"),
     ]
     for ev in evidence_seed:
         digest = compute_evidence_hash(ev[0], ev[2], ev[7], ev[8], ev[9])
@@ -86,10 +86,10 @@ def seed_operations_and_governance(conn: sqlite3.Connection, now: str) -> None:
             )
 
     exceptions = [
-        ("EXC-001", "CTL-A03-02", "POL-002", "product_registrations_curated — temporary purpose 'service_outreach_pilot_q4'", "Controlled 30-day pilot to offer service visits, using pseudonymised registrations.", "Row-level anonymisation + isolated workspace + 2nd-line weekly query audit", "medium", "Priya Nair", "compliance", "Marcus Chen", utc_offset_date(14), "approved"),
-        ("EXC-002", "CTL-A02-01", "POL-006", "doe_efficiency_cert_gold — temporary disaster recovery copy in Canada-Central", "Cross-region failover testing during a US-Central maintenance window.", "Customer-managed encryption key + auto-wipe script after the test", "high", "Priya Nair", "executive", None, utc_offset_date(25), "pending"),
-        ("EXC-003", "CTL-A04-01", "POL-003", "plant_sensor_raw — relax non-critical format check during plant system migration", "Older test-bench feed adds trailing spaces to serial numbers until the next patch.", "Downstream trim step + daily manual reconciliation by steward", "low", "Priya Nair", "compliance", "Marcus Chen", utc_offset_date(4), "approved"),
-        ("EXC-004", "CTL-A09-01", "POL-004", "legacy_wiki_docs — temporary RAG indexing prior to metadata backfill", "Waiver expired automatically after 14 days; policy POL-004 re-applied block.", "Manual document review before indexing", "medium", "Priya Nair", "compliance", "Marcus Chen", utc_offset_date(-5), "expired"),
+        ("EXC-001", "CTL-A03-02", "POL-002", "product_registrations_curated - temporary purpose 'service_outreach_pilot_q4'", "Controlled 30-day pilot to offer service visits, using pseudonymised registrations.", "Row-level anonymisation + isolated workspace + 2nd-line weekly query audit", "medium", "Priya Nair", "compliance", "Marcus Chen", utc_offset_date(14), "approved"),
+        ("EXC-002", "CTL-A02-01", "POL-006", "doe_efficiency_cert_gold - temporary disaster recovery copy in Canada-Central", "Cross-region failover testing during a US-Central maintenance window.", "Customer-managed encryption key + auto-wipe script after the test", "high", "Priya Nair", "executive", None, utc_offset_date(25), "pending"),
+        ("EXC-003", "CTL-A04-01", "POL-003", "plant_sensor_raw - relax non-critical format check during plant system migration", "Older test-bench feed adds trailing spaces to serial numbers until the next patch.", "Downstream trim step + daily manual reconciliation by steward", "low", "Priya Nair", "compliance", "Marcus Chen", utc_offset_date(4), "approved"),
+        ("EXC-004", "CTL-A09-01", "POL-004", "legacy_wiki_docs - temporary RAG indexing prior to metadata backfill", "Waiver expired automatically after 14 days; policy POL-004 re-applied block.", "Manual document review before indexing", "medium", "Priya Nair", "compliance", "Marcus Chen", utc_offset_date(-5), "expired"),
     ]
     conn.executemany(
         """INSERT INTO exceptions (id, control_id, policy_id, scope, justification, compensating_controls,
@@ -207,7 +207,7 @@ def seed_operations_and_governance(conn: sqlite3.Connection, now: str) -> None:
            VALUES (?, 'RPT-01', ?, 'Board Audit & Risk Committee', 'Marcus Chen', ?, 91.4, ?)""",
         (
             "BRPT-2026-11",
-            "Board Compliance & Risk Summary — November 2026 (sample)",
+            "Board Compliance & Risk Summary - November 2026 (sample)",
             utc_offset_iso(days=-21),
             json.dumps({"obligations": 15, "effective_controls": 13, "open_issues": 3, "active_exceptions": 2, "breach_clocks_on_time": "100%"}),
         ),

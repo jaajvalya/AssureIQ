@@ -1,4 +1,4 @@
-# 05 — Privacy: Solution Coverage
+# 05 - Privacy: Solution Coverage
 
 > **Module code:** `PRV` · **Route:** `/privacy` · **Owner persona:** Data Protection Officer (DPO) / Chief Privacy Officer
 > **Related:** [Governance](01-governance-coverage.md) · [Risk](02-risk-coverage.md) · [Compliance](03-compliance-coverage.md) · [Audit](04-audit-coverage.md) · [Interdependencies](../integration/interdependencies.md)
@@ -29,7 +29,7 @@ Privacy makes sure personal data, in analytics, operations and **AI training and
 
 | Standard | How Privacy supports it |
 |----------|------------------------|
-| GDPR | Art. 5 principles, 6/9 lawful basis, 12–22 rights, 25 by design, 28 processors, 30 RoPA, 32 security, 33–34 breach, 35 DPIA, 44–49 transfers |
+| GDPR | Art. 5 principles, 6/9 lawful basis, 12-22 rights, 25 by design, 28 processors, 30 RoPA, 32 security, 33-34 breach, 35 DPIA, 44-49 transfers |
 | ISO/IEC 27701:2019/2025 | Privacy Information Management System (PIMS): controller and processor controls |
 | ISO/IEC 29100 / 29134 | Privacy framework; PIA guidelines |
 | NIST Privacy Framework 1.0 | Identify-P, Govern-P, Control-P, Communicate-P, Protect-P |

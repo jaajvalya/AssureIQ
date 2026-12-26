@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Set or reset a Pramaan user's sign-in password from the server.
+"""Set or reset an Attestra user's sign-in password from the server.
 
 Usage:
     python3 scripts/set_password.py                       # platform admin, prompts for a password

@@ -1,4 +1,4 @@
-# Build Approach — Pramaan Data & AI GRCAP Platform
+# Build Approach - Attestra Data & AI GRCAP Platform
 
 > **Related:** [Platform README](../README.md) · [Interdependencies](../integration/interdependencies.md)
 > **Coverage:** [Governance](../coverage/01-governance-coverage.md) · [Risk](../coverage/02-risk-coverage.md) · [Compliance](../coverage/03-compliance-coverage.md) · [Audit](../coverage/04-audit-coverage.md) · [Privacy](../coverage/05-privacy-coverage.md)
@@ -20,14 +20,14 @@ This document explains **how** to build the five solutions as one platform: the 
 | P7 | **Standards as data** | Frameworks, taxonomies and questionnaires are versioned content (OSCAL / JSON), not code. Updating content needs no redeploy. |
 | P8 | **Three Lines separation** | RBAC and segregation of duties (SoD) enforce independence between 1st, 2nd and 3rd lines. |
 | P9 | **API-first and open** | Every UI action is available via a public API; OpenAPI 3.1, webhooks, OpenLineage, OSCAL, CycloneDX. |
-| P10 | **Govern our own AI** | AI features inside Pramaan (LLM assistants) are registered, risk-assessed and logged in Pramaan itself. |
+| P10 | **Govern our own AI** | AI features inside Attestra (LLM assistants) are registered, risk-assessed and logged in Attestra itself. |
 
 ## 2. Reference architecture
 
 ```mermaid
 flowchart TB
     subgraph L1["Experience layer"]
-        WEB[Web app — React/Next.js<br/>Pages: /governance /risk /compliance /audit /privacy]
+        WEB[Web app - React/Next.js<br/>Pages: /governance /risk /compliance /audit /privacy]
         PORTAL[External portals<br/>Auditor · Regulator · Data subject]
         APIGW[API Gateway<br/>REST + GraphQL BFF + Webhooks]
     end
@@ -45,19 +45,19 @@ flowchart TB
         UCF[Control & Obligation Service]
         EVD[Evidence Service]
         ISS[Issue Service]
-        WF[Workflow Engine — Temporal]
+        WF[Workflow Engine - Temporal]
         ASM[Assessment / Questionnaire Engine]
-        POL[Policy Engine — OPA / Cedar]
+        POL[Policy Engine - OPA / Cedar]
         NOTIF[Notification Service]
         RPT[Reporting & Analytics]
-        AILOG[Audit Log Service — hash-chained]
-        AISVC[AI Assist Service — LLM gateway]
-        CONTENT[Content Service — frameworks, taxonomies]
+        AILOG[Audit Log Service - hash-chained]
+        AISVC[AI Assist Service - LLM gateway]
+        CONTENT[Content Service - frameworks, taxonomies]
     end
 
     subgraph L4["Integration layer"]
         CONN[Connector Framework<br/>pull · push · stream]
-        BUS[[Event Bus — Kafka]]
+        BUS[[Event Bus - Kafka]]
     end
 
     subgraph L5["Data layer"]
@@ -140,18 +140,18 @@ All writes publish domain events via the **transactional outbox pattern** (outbo
 |-------|----------------|--------------|
 | Frontend | React 18 + TypeScript + Next.js; TanStack Query; component library on Radix + Tailwind; graph visualisation with Cytoscape.js / React Flow; charts with ECharts | Angular |
 | Core API | **Kotlin/Java (Spring Boot 3)** or **TypeScript (NestJS)** for domain modules | .NET 8 |
-| AI and connector services | **Python 3.12 (FastAPI)**, which has the richest ML, data and LLM ecosystem | — |
-| API | REST (OpenAPI 3.1) public API; GraphQL BFF for the UI; webhooks; gRPC internally where needed | — |
+| AI and connector services | **Python 3.12 (FastAPI)**, which has the richest ML, data and LLM ecosystem | - |
+| API | REST (OpenAPI 3.1) public API; GraphQL BFF for the UI; webhooks; gRPC internally where needed | - |
 | Workflow | **Temporal** | Camunda 8 |
 | Events | **Apache Kafka** (MSK / Confluent) + Schema Registry (Avro/Protobuf); Debezium CDC | Redpanda, Pulsar |
-| Policy | **OPA / Rego** (data and infrastructure policies), **Cedar** (application authorisation) | — |
+| Policy | **OPA / Rego** (data and infrastructure policies), **Cedar** (application authorisation) | - |
 | Authorisation | **OpenFGA** (Zanzibar-style relationship-based access) + OPA for ABAC | SpiceDB |
-| Identity | Keycloak (self-hosted) or Auth0/Okta/Entra (SaaS); SCIM 2.0 | — |
-| Storage | PostgreSQL, Neo4j / Neptune, OpenSearch, S3-compatible with Object Lock, ClickHouse | — |
-| LLM | Provider-agnostic gateway (for example LiteLLM) routing to enterprise-approved models (for example Claude via Anthropic API, AWS Bedrock or Google Vertex); option for customer-hosted models | — |
-| Infra | Kubernetes (EKS/AKS/GKE), Terraform, Helm, Argo CD (GitOps) | — |
-| Observability | OpenTelemetry → Grafana stack (Tempo, Loki, Mimir) or Datadog | — |
-| Security | Vault / cloud KMS, Trivy/Snyk, Sigstore cosign, OWASP ZAP | — |
+| Identity | Keycloak (self-hosted) or Auth0/Okta/Entra (SaaS); SCIM 2.0 | - |
+| Storage | PostgreSQL, Neo4j / Neptune, OpenSearch, S3-compatible with Object Lock, ClickHouse | - |
+| LLM | Provider-agnostic gateway (for example LiteLLM) routing to enterprise-approved models (for example Claude via Anthropic API, AWS Bedrock or Google Vertex); option for customer-hosted models | - |
+| Infra | Kubernetes (EKS/AKS/GKE), Terraform, Helm, Argo CD (GitOps) | - |
+| Observability | OpenTelemetry → Grafana stack (Tempo, Loki, Mimir) or Datadog | - |
+| Security | Vault / cloud KMS, Trivy/Snyk, Sigstore cosign, OWASP ZAP | - |
 
 ## 6. Build approach per module
 
@@ -205,7 +205,7 @@ Governance comes first because every other module links to its inventory. Audit 
 | Workpaper and finding drafting | AUD | Clearly marked AI-drafted; reviewer sign-off required |
 | Natural-language search ("Which high-risk AI systems use customer PII in the EU?") | All | Answers carry links to source records; RBAC applied before retrieval |
 
-**Controls on our own AI:** every AI feature is registered in Pramaan's Governance module with a model card; prompts and responses are logged (with PII redaction) to the audit log; tenant data is never used for model training; tenants can turn features off or bring their own model endpoint. The platform targets **ISO/IEC 42001** certification for itself.
+**Controls on our own AI:** every AI feature is registered in Attestra's Governance module with a model card; prompts and responses are logged (with PII redaction) to the audit log; tenant data is never used for model training; tenants can turn features off or bring their own model endpoint. The platform targets **ISO/IEC 42001** certification for itself.
 
 ## 9. Security, tenancy and access
 
@@ -252,12 +252,12 @@ SSO (SAML/OIDC) + MFA; SCIM; TLS 1.3; AES-256 at rest with customer-managed keys
 
 | Phase | Duration (indicative) | Scope | Exit criteria |
 |-------|----------------------|-------|---------------|
-| **0. Foundation** | Months 0–3 | Tenancy, IAM/SSO, RBAC/SoD, audit log service, workflow engine, event bus, evidence service, content service, design system, platform shell with the five pages | Platform shell live; audit trail verifiable; CI/CD and IaC in place |
-| **1. Governance + Compliance MVP** | Months 3–7 | GOV inventory, classification, ownership, policies, AI registry and gates; CMP frameworks (EU AI Act, ISO 42001, NIST AI RMF, ISO 27001, SOC 2, GDPR), UCF, manual testing, evidence, readiness | First design-partner customer runs an ISO 42001 gap assessment end to end |
-| **2. Risk + Privacy MVP** | Months 6–10 | RSK register, AI and data risk assessments, MRM workflow, treatments, KRIs (manual/API), incidents; PRV RoPA, DPIA/AI-DPIA, DSAR workflow, breach clocks | AI use case flows intake → risk → DPIA → controls → gate approval |
-| **3. Audit MVP + integration** | Months 9–12 | AUD universe, plan, engagements, RCM, workpapers, findings; cross-module events fully wired; board reporting | One internal audit of an AI system performed in the platform with 2nd-line reliance |
-| **4. Automation (v2)** | Months 12–18 | CCM, compliance-as-code, telemetry KRIs, regulatory change, DSAR orchestration and AI erasure, AI audit toolkit, external portal, policy-as-code | ≥ 60% controls with automated evidence at design partners |
-| **5. Intelligence (v3)** | Months 18–24+ | FAIR quantification, decision reconstruction, ABAC push-down, agent governance, predictive compliance | Enterprise GA across regulated industries |
+| **0. Foundation** | Months 0-3 | Tenancy, IAM/SSO, RBAC/SoD, audit log service, workflow engine, event bus, evidence service, content service, design system, platform shell with the five pages | Platform shell live; audit trail verifiable; CI/CD and IaC in place |
+| **1. Governance + Compliance MVP** | Months 3-7 | GOV inventory, classification, ownership, policies, AI registry and gates; CMP frameworks (EU AI Act, ISO 42001, NIST AI RMF, ISO 27001, SOC 2, GDPR), UCF, manual testing, evidence, readiness | First design-partner customer runs an ISO 42001 gap assessment end to end |
+| **2. Risk + Privacy MVP** | Months 6-10 | RSK register, AI and data risk assessments, MRM workflow, treatments, KRIs (manual/API), incidents; PRV RoPA, DPIA/AI-DPIA, DSAR workflow, breach clocks | AI use case flows intake → risk → DPIA → controls → gate approval |
+| **3. Audit MVP + integration** | Months 9-12 | AUD universe, plan, engagements, RCM, workpapers, findings; cross-module events fully wired; board reporting | One internal audit of an AI system performed in the platform with 2nd-line reliance |
+| **4. Automation (v2)** | Months 12-18 | CCM, compliance-as-code, telemetry KRIs, regulatory change, DSAR orchestration and AI erasure, AI audit toolkit, external portal, policy-as-code | ≥ 60% controls with automated evidence at design partners |
+| **5. Intelligence (v3)** | Months 18-24+ | FAIR quantification, decision reconstruction, ABAC push-down, agent governance, predictive compliance | Enterprise GA across regulated industries |
 
 Phases overlap on purpose; separate module teams can run in parallel once the foundation exists.
 
@@ -265,18 +265,18 @@ Phases overlap on purpose; separate module teams can run in parallel once the fo
 
 | Team | Responsibility | Indicative size |
 |------|---------------|-----------------|
-| Platform / Foundation | Tenancy, IAM, workflow, events, evidence, audit log, infra | 6–8 |
-| Governance squad | GOV module + discovery/classification/lineage | 6–8 |
-| Risk squad | RSK module + KRIs + MRM | 5–6 |
-| Compliance squad | CMP module + CCM | 5–6 |
-| Audit squad | AUD module + audit log UI + portal | 4–5 |
-| Privacy squad | PRV module + DSAR orchestration | 5–6 |
-| Connectors team | Connector SDK + priority connectors | 4–6 |
-| AI/ML team | AI assist, classification models, evaluation | 3–5 |
-| Content & Regulatory team | Framework libraries, cross-walks, templates (GRC SMEs and lawyers) | 3–5 |
-| Design / UX | Design system, page UX, research | 3–4 |
-| QA / SRE / Security | Test automation, reliability, AppSec | 4–6 |
-| Product management | One PM per module + platform PM | 6–7 |
+| Platform / Foundation | Tenancy, IAM, workflow, events, evidence, audit log, infra | 6-8 |
+| Governance squad | GOV module + discovery/classification/lineage | 6-8 |
+| Risk squad | RSK module + KRIs + MRM | 5-6 |
+| Compliance squad | CMP module + CCM | 5-6 |
+| Audit squad | AUD module + audit log UI + portal | 4-5 |
+| Privacy squad | PRV module + DSAR orchestration | 5-6 |
+| Connectors team | Connector SDK + priority connectors | 4-6 |
+| AI/ML team | AI assist, classification models, evaluation | 3-5 |
+| Content & Regulatory team | Framework libraries, cross-walks, templates (GRC SMEs and lawyers) | 3-5 |
+| Design / UX | Design system, page UX, research | 3-4 |
+| QA / SRE / Security | Test automation, reliability, AppSec | 4-6 |
+| Product management | One PM per module + platform PM | 6-7 |
 
 Each squad owns its module end to end (domain, APIs, page, events). The platform team owns shared services and the **event contract registry**.
 
@@ -290,7 +290,7 @@ Each squad owns its module end to end (domain, APIs, page, events). The platform
 | Content testing | Framework catalogues validated against OSCAL schema; mapping regression tests |
 | Release | Trunk-based development, feature flags, canary deployments, GitOps |
 | Docs | Architecture Decision Records (ADRs) for each significant choice; public API docs |
-| Dogfooding | Pramaan runs its own SOC 2 / ISO 27001 / ISO 42001 programme in Pramaan |
+| Dogfooding | Attestra runs its own SOC 2 / ISO 27001 / ISO 42001 programme in Attestra |
 
 ## 14. Build risks and mitigations
 

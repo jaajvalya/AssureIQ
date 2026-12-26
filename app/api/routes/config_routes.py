@@ -1,4 +1,4 @@
-"""Enterprise Compliance Framework Configuration Routes (Pillars A, B, C — 12 Domains)."""
+"""Enterprise Compliance Framework Configuration Routes (Pillars A, B, C - 12 Domains)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# Interdependencies — How the Five Solutions Connect
+# Interdependencies - How the Five Solutions Connect
 
 > **Related:** [Platform README](../README.md) · [Build Approach](../approach/build-approach.md)
 > **Coverage:** [Governance](../coverage/01-governance-coverage.md) · [Risk](../coverage/02-risk-coverage.md) · [Compliance](../coverage/03-compliance-coverage.md) · [Audit](../coverage/04-audit-coverage.md) · [Privacy](../coverage/05-privacy-coverage.md)
@@ -12,13 +12,13 @@ Governance, Risk, Compliance, Audit and Privacy are five views of **the same obj
 - A **dataset** (Governance) holds **personal data** (Privacy), carries **risks** (Risk), is protected by **controls** that satisfy **regulations** (Compliance), and is **audited** (Audit).
 - An **AI model** cannot go live until Governance gates pass, and those gates depend on a risk assessment (Risk), a DPIA (Privacy) and mapped controls (Compliance). Every approval is recorded in the trail (Audit).
 
-If the modules are separate, the same information is entered several times, statuses contradict each other, and nobody can answer "are we compliant right now?". Pramaan connects them through:
+If the modules are separate, the same information is entered several times, statuses contradict each other, and nobody can answer "are we compliant right now?". Attestra connects them through:
 
-1. **One shared object model** with a single owner for each entity (§2–3).
+1. **One shared object model** with a single owner for each entity (§2-3).
 2. **A dependency contract** between modules (§4).
 3. **Domain events** that propagate change (§5).
 4. **End-to-end workflows** that cross modules (§6).
-5. **Propagation and integrity rules** (§7–8).
+5. **Propagation and integrity rules** (§7-8).
 6. **Shared UI patterns** (§9).
 
 ## 2. Shared object model
@@ -97,11 +97,11 @@ Read as **row → column: what the row module provides to the column module**.
 
 | Provides ↓ to → | Governance | Risk | Compliance | Audit | Privacy |
 |-----------------|-----------|------|-----------|-------|---------|
-| **Governance** | — | Asset inventory, AI risk tier, lineage for blast radius, data quality breaches, policy exception requests | Policy statements to map, asset scope for controls, attestation evidence, gate evidence | Audit universe, stage-gate approval history, policy versions, lineage for provenance testing | PII/SPI/PHI classification, lineage for data maps, AI models and RAG indexes that use personal data, retention policy |
-| **Risk** | Risk rating on asset, risk acceptance for exceptions, risk-assessment outcome as a gate input | — | Treatments that need new or improved controls, risk-based test prioritisation | Residual risk for audit planning, RCM risks, model validation reports | AI risk results for DPIA, vendor risk for processors, incident register |
-| **Compliance** | Control status on asset, new obligations needing policies | Control effectiveness for residual risk, non-compliance exposure as risk | — | Control library, 2nd-line test results, evidence for reliance, external auditor package | Privacy obligations and applicability, regulatory change affecting privacy |
-| **Audit** | Findings on assets and policies, governance maturity opinion | Findings that raise likelihood, independent control test failures | 3rd-line test results that change control status, external audit outcomes | — | Privacy audit findings, AI decision logs for Art. 22 explanations |
-| **Privacy** | Purpose and lawful-basis tags, retention rules, DPIA outcome as a gate input | Privacy risks from DPIAs, breach events as incidents | RoPA and DSAR/breach SLA metrics as evidence, privacy control status | RoPA, DPIAs, DSAR and breach records as audit subjects; log redaction rules | — |
+| **Governance** | - | Asset inventory, AI risk tier, lineage for blast radius, data quality breaches, policy exception requests | Policy statements to map, asset scope for controls, attestation evidence, gate evidence | Audit universe, stage-gate approval history, policy versions, lineage for provenance testing | PII/SPI/PHI classification, lineage for data maps, AI models and RAG indexes that use personal data, retention policy |
+| **Risk** | Risk rating on asset, risk acceptance for exceptions, risk-assessment outcome as a gate input | - | Treatments that need new or improved controls, risk-based test prioritisation | Residual risk for audit planning, RCM risks, model validation reports | AI risk results for DPIA, vendor risk for processors, incident register |
+| **Compliance** | Control status on asset, new obligations needing policies | Control effectiveness for residual risk, non-compliance exposure as risk | - | Control library, 2nd-line test results, evidence for reliance, external auditor package | Privacy obligations and applicability, regulatory change affecting privacy |
+| **Audit** | Findings on assets and policies, governance maturity opinion | Findings that raise likelihood, independent control test failures | 3rd-line test results that change control status, external audit outcomes | - | Privacy audit findings, AI decision logs for Art. 22 explanations |
+| **Privacy** | Purpose and lawful-basis tags, retention rules, DPIA outcome as a gate input | Privacy risks from DPIAs, breach events as incidents | RoPA and DSAR/breach SLA metrics as evidence, privacy control status | RoPA, DPIAs, DSAR and breach records as audit subjects; log redaction rules | - |
 
 ### 4.1 Dependency graph
 
@@ -252,7 +252,7 @@ sequenceDiagram
     CMP->>CMP: Applicability → obligations → map UCF controls
     RSK-->>CMP: rsk.treatment.created (new controls)
     CMP->>CMP: Test control design
-    RSK->>RSK: Independent validation (Tier 1–2)
+    RSK->>RSK: Independent validation (Tier 1-2)
     RSK-->>GOV: rsk.assessment.completed + rsk.validation.completed
     PRV-->>GOV: prv.dpia.completed (approved)
     CMP-->>GOV: cmp.control.tested (design effective)
@@ -267,7 +267,7 @@ sequenceDiagram
 - `RiskAssessment.status = Approved` and residual risk is within appetite, or an approved `RiskAcceptance` exists.
 - `PrivacyAssessment.outcome ∈ {Approved, NotRequired}` and no prior consultation is pending.
 - All **key** controls mapped to the use case have `design_effective = true`.
-- `ModelValidation.outcome = Pass` (Tier 1–2) and the model card is complete.
+- `ModelValidation.outcome = Pass` (Tier 1-2) and the model card is complete.
 
 ### 6.2 Regulatory change ripple
 
@@ -421,8 +421,8 @@ RETURN u, d, p, c, f
 - [ ] Event catalogue in AsyncAPI, registered in Schema Registry
 - [ ] Outbox + CDC pipeline per module
 - [ ] Consumer handlers for every event in §5, with idempotency keys
-- [ ] Propagation rules R1–R8 implemented as tested domain services
+- [ ] Propagation rules R1-R8 implemented as tested domain services
 - [ ] Gate rule (§6.1) implemented in the workflow engine
 - [ ] Asset 360 micro-frontend tabs for each module
-- [ ] Cross-module E2E tests for flows 6.1–6.6
+- [ ] Cross-module E2E tests for flows 6.1-6.6
 - [ ] Nightly integrity job (§8) with dashboard

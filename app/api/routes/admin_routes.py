@@ -1,4 +1,4 @@
-"""Admin IAM Setup Routes — 1. Persona, 2. User Group, 3. Users, 4. Role."""
+"""Admin IAM Setup Routes - 1. Persona, 2. User Group, 3. Users, 4. Role."""
 
 from __future__ import annotations
 
@@ -70,8 +70,8 @@ def _build_admin_payload(conn: sqlite3.Connection) -> dict[str, Any]:
     for p in personas_raw:
         item = dict(p)
         role_ref = role_by_id.get(item.get("default_role_id"))
-        item["default_role_name"] = role_ref["name"] if role_ref else "—"
-        item["default_role_code"] = role_ref["code"] if role_ref else "—"
+        item["default_role_name"] = role_ref["name"] if role_ref else "-"
+        item["default_role_code"] = role_ref["code"] if role_ref else "-"
         item["is_system"] = bool(item["is_system"])
         item["user_count"] = persona_user_counts.get(item["id"], 0)
         personas.append(item)
@@ -80,7 +80,7 @@ def _build_admin_payload(conn: sqlite3.Connection) -> dict[str, Any]:
     for g in groups_raw:
         item = dict(g)
         role_ref = role_by_id.get(item.get("default_role_id"))
-        item["default_role_name"] = role_ref["name"] if role_ref else "—"
+        item["default_role_name"] = role_ref["name"] if role_ref else "-"
         m_ids = group_users_map.get(item["id"], [])
         item["member_ids"] = m_ids
         item["member_count"] = len(m_ids)
@@ -97,9 +97,9 @@ def _build_admin_payload(conn: sqlite3.Connection) -> dict[str, Any]:
         role_ref = role_by_id.get(item.get("role_id"))
         pers_ref = persona_by_id.get(item.get("persona_id"))
         g_ids = user_groups_map.get(item["id"], [])
-        item["role_name"] = role_ref["name"] if role_ref else "—"
-        item["role_code"] = role_ref["code"] if role_ref else "—"
-        item["persona_name"] = pers_ref["name"] if pers_ref else "—"
+        item["role_name"] = role_ref["name"] if role_ref else "-"
+        item["role_code"] = role_ref["code"] if role_ref else "-"
+        item["persona_name"] = pers_ref["name"] if pers_ref else "-"
         item["persona_color"] = pers_ref["accent_color"] if pers_ref else "#2563EB"
         item["group_ids"] = g_ids
         item["group_names"] = [group_by_id[gid]["name"] for gid in g_ids if gid in group_by_id]
@@ -252,7 +252,7 @@ def register_admin_routes(router: Router) -> None:
                 (b.get("group_type") or "Functional").strip(),
                 b.get("default_role_id") or None,
                 (b.get("owner") or ctx.persona["name"]).strip(),
-                (b.get("edp_scope") or "All Areas (A01–A10)").strip(),
+                (b.get("edp_scope") or "All Areas (A01-A10)").strip(),
                 now,
                 now,
             ),

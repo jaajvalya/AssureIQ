@@ -12,7 +12,7 @@ export async function renderIssues(container) {
       <div class="page-title-wrap">
         <div class="page-eyebrow">Module M09 · FR-033..FR-035 · COSO P17, ISO 42001 10.2 &amp; GIAS 15.2</div>
         <h1 class="page-title">Issues, Deficiencies &amp; Remediation</h1>
-        <p class="page-subtitle">Track deficiencies from CCM, periodic tests, discovery scans, and maturity gaps through corrective action plans—enforcing mandatory independent retest evidence prior to closure.</p>
+        <p class="page-subtitle">Track deficiencies from CCM, periodic tests, discovery scans, and maturity gaps through corrective action plans - enforcing mandatory independent retest evidence prior to closure.</p>
       </div>
       <div class="page-actions">
         <button class="btn btn-primary" id="btn-new-issue">+ Log Issue / Deficiency</button>
@@ -102,7 +102,7 @@ export async function renderIssues(container) {
             <div class="form-field full">
               <label>Retest Evidence Reference (M07)</label>
               <select class="select" id="cl-evd">
-                ${data.evidence.map((e) => `<option value="${esc(e.id)}">${esc(e.id)} — ${esc(e.title)}</option>`).join("")}
+                ${data.evidence.map((e) => `<option value="${esc(e.id)}">${esc(e.id)} - ${esc(e.title)}</option>`).join("")}
               </select>
             </div>
             <div class="form-field full">
@@ -137,7 +137,7 @@ export async function renderIssues(container) {
       bodyHtml: `
         <div class="form-grid">
           <div class="form-field full"><label>Issue Title</label><input class="input" id="ni-title" placeholder="e.g., Missing RoPA linkage on new analytics mart" /></div>
-          <div class="form-field"><label>Control</label><select class="select" id="ni-ctl"><option value="">— Optional —</option>${data.controls.map((c) => `<option value="${esc(c.id)}">${esc(c.id)} — ${esc(c.title.slice(0, 32))}</option>`).join("")}</select></div>
+          <div class="form-field"><label>Control</label><select class="select" id="ni-ctl"><option value="">- Optional -</option>${data.controls.map((c) => `<option value="${esc(c.id)}">${esc(c.id)} - ${esc(c.title.slice(0, 32))}</option>`).join("")}</select></div>
           <div class="form-field"><label>EDP Area</label><select class="select" id="ni-area">${["A01","A02","A03","A04","A05","A06","A07","A08","A09","A10"].map((a) => `<option value="${a}">${a}</option>`).join("")}</select></div>
           <div class="form-field"><label>Severity</label><select class="select" id="ni-sev"><option value="critical">Critical</option><option value="high" selected>High</option><option value="medium">Medium</option><option value="low">Low</option></select></div>
           <div class="form-field"><label>Owner</label><input class="input" id="ni-owner" value="Priya Nair" /></div>

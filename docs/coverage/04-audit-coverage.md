@@ -1,4 +1,4 @@
-# 04 — Audit: Solution Coverage
+# 04 - Audit: Solution Coverage
 
 > **Module code:** `AUD` · **Route:** `/audit` · **Owner persona:** Chief Audit Executive / Head of IT & AI Audit
 > **Related:** [Governance](01-governance-coverage.md) · [Risk](02-risk-coverage.md) · [Compliance](03-compliance-coverage.md) · [Privacy](05-privacy-coverage.md) · [Interdependencies](../integration/interdependencies.md)
@@ -7,7 +7,7 @@
 
 ## 1. Purpose and outcomes
 
-Audit provides **independent assurance** (the 3rd line) that data and AI governance, risk management and controls are designed well and work. It also provides the **platform-wide audit trail**: an immutable record of every material action in Pramaan and in connected AI systems.
+Audit provides **independent assurance** (the 3rd line) that data and AI governance, risk management and controls are designed well and work. It also provides the **platform-wide audit trail**: an immutable record of every material action in Attestra and in connected AI systems.
 
 The module has two parts:
 1. **Audit management.** Plan, execute and report on audits; manage findings. Used by Internal Audit and external auditors.
@@ -31,7 +31,7 @@ The module has two parts:
 
 | Standard | How Audit supports it |
 |----------|----------------------|
-| IIA Global Internal Audit Standards (2024) | Domains III–V: governing the function, managing it, performing engagements (planning, execution, communication, monitoring) |
+| IIA Global Internal Audit Standards (2024) | Domains III-V: governing the function, managing it, performing engagements (planning, execution, communication, monitoring) |
 | IIA Three Lines Model (2020) | Clear separation of 1st, 2nd and 3rd line roles and views |
 | COSO Internal Control 2013 | 5 components and 17 principles as the audit evaluation criteria |
 | COBIT 2019 | IT governance objectives (APO, BAI, DSS, MEA) |
@@ -99,7 +99,7 @@ The module has two parts:
 
 | Capability | Description | Priority |
 |------------|-------------|----------|
-| Immutable activity log | Every create, update, delete, approve and export in Pramaan: who, what, when, before/after values | MVP |
+| Immutable activity log | Every create, update, delete, approve and export in Attestra: who, what, when, before/after values | MVP |
 | Tamper evidence | Hash-chained (Merkle) log segments; periodic anchoring; WORM storage (S3 Object Lock / Azure immutable blob) | MVP |
 | Approval provenance | Full chain of approvals for stage gates, risk acceptances, policy versions | MVP |
 | Search and export | Search by object, user, time; export for regulators with integrity proof | MVP |
@@ -173,7 +173,7 @@ Other workflows: external certification audit (ISO 42001 stage 1 and 2), regulat
 |----------|-----|---------------|---------|------------------------|---------------------------|-----------------|
 | Approve audit plan | R | C | I | I | C | A |
 | Plan engagement | A | R | C | C | C | I |
-| Perform fieldwork | I | A | R | C | C | – |
+| Perform fieldwork | I | A | R | C | C | - |
 | Agree action plans | I | A | R | R | C | I |
 | Validate remediation | I | A | R | C | I | I |
 | Report to committee | R | C | I | I | I | A |

@@ -85,7 +85,7 @@ function row(f, canAudit, canManage) {
         <span class="cell-sub">${esc(f.finding_detail)}</span>
         ${f.recommendation ? `<span class="cell-sub"><strong>Recommendation:</strong> ${esc(f.recommendation)}</span>` : ""}
       </td>
-      <td>${f.platform_area ? `<strong>${esc(f.platform_area)}</strong>` : "–"}<span class="cell-sub mono">${esc(f.control_id)}</span></td>
+      <td>${f.platform_area ? `<strong>${esc(f.platform_area)}</strong>` : "-"}<span class="cell-sub mono">${esc(f.control_id)}</span></td>
       <td>${statusBadge(f.rating)}<span class="cell-sub">${esc(f.auditor)}, ${fmtDate(f.recorded_at)}</span></td>
       <td style="min-width:200px;max-width:300px;">${f.action_plan
         ? `${esc(f.action_plan)}<span class="cell-sub">${esc(f.action_owner)}, due ${fmtDate(f.due_date)}</span>${f.completion_note ? `<span class="cell-sub"><strong>Done:</strong> ${esc(f.completion_note)}</span>` : ""}`
@@ -120,7 +120,7 @@ export async function renderAuditFindings(container) {
       </div>
       ${canAudit ? `<div class="page-actions"><button class="btn btn-primary" id="au-new" ${openAudits.length ? "" : 'disabled title="No audit has started yet"'}>Record a finding</button></div>` : ""}
     </div>
-    <div class="grid-4" style="margin-bottom:14px;">${stats.map(([label, value, tone]) => `
+    <div class="grid-4" style="margin-bottom:10px;">${stats.map(([label, value, tone]) => `
       <div class="kpi-card"><span class="kpi-label">${label}</span><span class="kpi-value tnum" ${tone && value ? `style="color:var(--${tone}-700);"` : ""}>${value}</span></div>`).join("")}</div>
     <div class="card">
       <div class="card-header">

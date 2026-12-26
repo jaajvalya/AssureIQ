@@ -88,7 +88,7 @@ def _position(conn: sqlite3.Connection, stream: str) -> int:
 
 
 def _installation_id(conn: sqlite3.Connection) -> str:
-    """Identifies this Pramaan, so several can share one MongoDB database."""
+    """Identifies this Attestra, so several can share one MongoDB database."""
     conn.execute("INSERT OR IGNORE INTO platform_settings (key, value) VALUES ('installation_id', ?)", (uuid.uuid4().hex[:12],))
     conn.commit()
     return conn.execute("SELECT value FROM platform_settings WHERE key = 'installation_id'").fetchone()["value"]
@@ -244,7 +244,7 @@ class LogExporter:
 def _connect(uri: str) -> Any:
     from pymongo import MongoClient  # Only needed when MongoDB is used.
 
-    return MongoClient(uri, serverSelectionTimeoutMS=5000, connectTimeoutMS=5000, socketTimeoutMS=20000, appname="Pramaan")
+    return MongoClient(uri, serverSelectionTimeoutMS=5000, connectTimeoutMS=5000, socketTimeoutMS=20000, appname="Attestra")
 
 
 def last_copied_log_id(conn: sqlite3.Connection) -> int:

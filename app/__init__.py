@@ -1,1 +1,1 @@
-"""Pramaan Enterprise Data Platform Compliance Engine."""
+"""Attestra Enterprise Data Platform Compliance Engine."""

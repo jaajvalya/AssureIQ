@@ -9,7 +9,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from app.api.http_server import PramaanHandler
+from app.api.http_server import AttestraHandler
 from app.seed import empty_workspace
 from app.services.evidence_service import verify_all_evidence
 from app.services.upload_service import MAX_UPLOAD_BYTES
@@ -58,7 +58,7 @@ class UploadTests(HttpApiTestCase):
         self.assertEqual(self.count("uploaded_files"), 1)
 
     def test_file_is_not_read_before_the_access_check(self) -> None:
-        with mock.patch.object(PramaanHandler, "_read_upload") as read:
+        with mock.patch.object(AttestraHandler, "_read_upload") as read:
             for role, expected in (("owner", 403), (None, 401)):
                 self.assertEqual(self.upload(b"%PDF-" + b"x" * 3_000_000, role=role)[0], expected)
         read.assert_not_called()

@@ -18,7 +18,7 @@ const options = (entries, selected) =>
   entries.map(([value, label]) => `<option value="${esc(value)}" ${String(value) === String(selected ?? "") ? "selected" : ""}>${esc(label)}</option>`).join("");
 
 function ratingField(id, label, names, selected) {
-  const entries = [["", "Choose"], ...names.map((name, i) => [i + 1, `${i + 1} – ${name}`])];
+  const entries = [["", "Choose"], ...names.map((name, i) => [i + 1, `${i + 1} - ${name}`])];
   return `<div class="form-field"><label for="${id}">${label}</label><select class="select" id="${id}">${options(entries, selected)}</select></div>`;
 }
 
@@ -113,7 +113,7 @@ function openRiskForm(data, r, done) {
         ${ratingField("rk-rl", "Likelihood", LIKELIHOOD, r?.residual_likelihood)}
         ${ratingField("rk-ri", "Impact", IMPACT, r?.residual_impact)}
 
-        ${textField("rk-appetite", "Highest acceptable score (1–25)", r?.appetite_threshold ?? data.default_appetite, 'type="number" min="1" max="25"')}
+        ${textField("rk-appetite", "Highest acceptable score (1-25)", r?.appetite_threshold ?? data.default_appetite, 'type="number" min="1" max="25"')}
         <div class="form-field"><label for="rk-treatment">Response</label><select class="select" id="rk-treatment">${options(Object.entries(TREATMENTS), r?.treatment ?? "mitigate")}</select></div>
         <div class="form-field full"><label for="rk-plan">Response plan</label><textarea class="textarea" id="rk-plan" style="min-height:52px;">${esc(r?.preplanned_action ?? "")}</textarea></div>
         ${textField("rk-next", "Next review", r?.next_review_date ?? inDays(REVIEW_DAYS), 'type="date"')}
@@ -222,7 +222,7 @@ async function openHistory(r) {
             <td style="white-space:nowrap;">${fmtDateTime(h.recorded_at)}<span class="cell-sub">${esc(h.actor)}</span></td>
             <td>${esc(EVENTS[h.event])}${h.note ? `<span class="cell-sub" style="overflow-wrap:anywhere;">${esc(h.note)}</span>` : ""}</td>
             <td class="tnum">${h.residual_score}<span class="cell-sub">Appetite ${h.appetite_threshold}</span></td>
-            <td>${h.kri_status ? `${statusBadge(h.kri_status)}<span class="cell-sub tnum">${h.kri_current}</span>` : "—"}</td>
+            <td>${h.kri_status ? `${statusBadge(h.kri_status)}<span class="cell-sub tnum">${h.kri_current}</span>` : "-"}</td>
           </tr>`).join("") || `<tr><td colspan="4" class="muted">No changes recorded yet.</td></tr>`}</tbody>
       </table></div>
     `,
@@ -250,15 +250,14 @@ export async function renderRisks(container) {
       ${canEdit ? `<div class="page-actions"><button class="btn btn-primary" id="rk-add">Add risk</button></div>` : ""}
     </div>
 
-    <div class="grid-2" style="margin-bottom:14px;">
-      <div class="card" style="margin:0;">
-        <div class="card-header"><div><h2 class="card-title">Open risks with today's controls</h2><p class="card-desc">Likelihood up the side, impact along the bottom</p></div></div>
-        <div class="card-body">${riskMatrix(open)}</div>
-      </div>
-      <div class="grid-2" style="align-content:stretch;">
+    <div class="grid-4" style="margin-bottom:10px;">
         ${stats.map(([label, value, tone]) => `
           <div class="kpi-card"><span class="kpi-label">${label}</span><span class="kpi-value tnum" ${tone && value ? `style="color:var(--${tone}-700);"` : ""}>${value}</span></div>`).join("")}
-      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:10px;">
+      <div class="card-header"><div><h2 class="card-title">Open risks with today's controls</h2><p class="card-desc">Likelihood up the side, impact along the bottom</p></div></div>
+      <div class="card-body">${riskMatrix(open)}</div>
     </div>
 
     <div class="card">

@@ -36,7 +36,7 @@ def build_audit_pack_dict(conn: sqlite3.Connection, scope: str = "ALL", period: 
     """Assemble complete RPT-15 audit pack dictionary including hash-chain verification proof."""
     pack: dict[str, Any] = {
         "pack_metadata": {
-            "platform": "Pramaan EDP Compliance Platform",
+            "platform": "Attestra EDP Compliance Platform",
             "report_code": "RPT-15",
             "scope": scope,
             "period": period,
@@ -59,7 +59,7 @@ def build_audit_pack_zip(conn: sqlite3.Connection, scope: str = "ALL", period: s
             zf.writestr(f"{section}.json", json.dumps(pack[section], indent=2))
         chain = pack["pack_metadata"]["audit_chain_verification"]
         readme = (
-            f"Pramaan Audit Pack ({period})\n"
+            f"Attestra Audit Pack ({period})\n"
             f"Scope: {scope}\n"
             f"Generated: {pack['pack_metadata']['generated_at']}\n"
             f"Audit Log Hash-Chain Verified: {chain['verified']}\n"
@@ -82,7 +82,7 @@ def generate_board_report(conn: sqlite3.Connection, persona: dict[str, Any]) -> 
         "active_exceptions": conn.execute("SELECT COUNT(*) AS c FROM exceptions WHERE status='approved'").fetchone()["c"],
         "breach_clocks_on_time": "100%",
     }
-    title = f"Board Compliance & Risk Summary — {datetime.now(timezone.utc).strftime('%d %b %Y')}"
+    title = f"Board Compliance & Risk Summary - {datetime.now(timezone.utc).strftime('%d %b %Y')}"
     conn.execute(
         """INSERT INTO board_reports (id, report_code, title, audience, generated_by, generated_at, posture_score, summary_json)
            VALUES (?, 'RPT-01', ?, 'Board Audit & Risk Committee', ?, ?, ?, ?)""",
