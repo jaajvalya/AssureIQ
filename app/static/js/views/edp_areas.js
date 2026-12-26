@@ -1,4 +1,4 @@
-/** All 10 EDP Areas (A01–A10), 45 Elements, Assets, Lineage Impact DAG & RoPA. */
+/** All 10 EDP Areas (A01-A10), 45 Elements, Assets, Lineage Impact DAG & RoPA. */
 import { apiGet, apiPost } from "../core/api.js";
 import { esc, statusBadge, fmtQuality } from "../core/formatters.js";
 import { state } from "../core/state.js";
@@ -33,9 +33,9 @@ export async function renderEdpAreas(container) {
     container.innerHTML = `
       <div class="page-header">
         <div class="page-title-wrap">
-          <div class="page-eyebrow">EDP Coverage · Areas A01–A10 (FR-049..FR-183 · RPT-05, RPT-09..13)</div>
+          <div class="page-eyebrow">EDP Coverage · Areas A01-A10 (FR-049..FR-183 · RPT-05, RPT-09..13)</div>
           <h1 class="page-title">Enterprise Data Platform Areas &amp; Asset Governance</h1>
-          <p class="page-subtitle">Inspect all 45 compliance elements across the 10 EDP areas—each tracking enforcement point, SP 800-55 measure, and evidence—plus interactive lineage impact and retention enforcement.</p>
+          <p class="page-subtitle">Inspect all 45 compliance elements across the 10 EDP areas - each tracking enforcement point, SP 800-55 measure, and evidence - plus interactive lineage impact and retention enforcement.</p>
         </div>
         <div class="page-actions">
           <button class="btn btn-secondary" id="btn-discovery-scan">Run Catalog Discovery Scan</button>
@@ -62,10 +62,10 @@ export async function renderEdpAreas(container) {
       </div>
 
       <!-- Selected Area Elements Table -->
-      <div class="card" style="margin-bottom:14px;">
+      <div class="card" style="margin-bottom:10px;">
         <div class="card-header">
           <div>
-            <h2 class="card-title">${esc(activeArea)} — ${esc(areaName)}</h2>
+            <h2 class="card-title">${esc(activeArea)} - ${esc(areaName)}</h2>
             <p class="card-desc">Enforce → Measure → Evidence requirements mapped to official regulatory anchors</p>
           </div>
           <span class="badge badge-blue tnum">Area Score: ${avgScore}%</span>
@@ -99,7 +99,7 @@ export async function renderEdpAreas(container) {
       </div>
 
       <!-- End-to-End Lineage & Change Impact Blast Radius (A06) -->
-      <div class="card" style="margin-bottom:14px;">
+      <div class="card" style="margin-bottom:10px;">
         <div class="card-header">
           <div>
             <h2 class="card-title">End-to-End Lineage &amp; Change Impact Analyzer (A06)</h2>
@@ -129,7 +129,7 @@ export async function renderEdpAreas(container) {
       </div>
 
       <!-- Platform Asset Inventory & Retention Enforcement (A01, A07, A09) -->
-      <div class="card" style="margin-bottom:14px;">
+      <div class="card" style="margin-bottom:10px;">
         <div class="card-header">
           <div>
             <h2 class="card-title">Unified Asset Inventory, Classification &amp; Retention Enforcement (A01 / A07 / A09)</h2>
@@ -197,7 +197,7 @@ export async function renderEdpAreas(container) {
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Records of Processing Activities (GDPR Art. 30 RoPA Linkage — A07)</h2>
+            <h2 class="card-title">Records of Processing Activities (GDPR Art. 30 RoPA Linkage - A07)</h2>
             <p class="card-desc">Processing activities directly linked to catalog assets, lawful basis, transfers, and DPIA status</p>
           </div>
         </div>

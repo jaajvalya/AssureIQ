@@ -1,1 +1,1 @@
-"""HTTP API package for Pramaan EDP Compliance Platform."""
+"""HTTP API package for Attestra EDP Compliance Platform."""

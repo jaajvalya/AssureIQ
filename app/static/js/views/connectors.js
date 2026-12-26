@@ -48,7 +48,7 @@ function connectorCard(c) {
 function runRow(run, names) {
   const changes = run.run_type === "sync" && run.status === "success"
     ? `${run.records_created} new · ${run.records_updated} changed · ${run.records_removed} no longer found`
-    : "—";
+    : "-";
   return `
     <tr>
       <td style="white-space:nowrap;">${fmtDateTime(run.started_at)}</td>
@@ -80,7 +80,7 @@ function openSetup(c, controls, onSaved) {
         <div class="form-field"><label for="cn-control">Keep as evidence for</label>
           <select class="select" id="cn-control">
             <option value="">No control</option>
-            ${controls.map((ctl) => `<option value="${esc(ctl.id)}" ${ctl.id === c.control_id ? "selected" : ""}>${esc(ctl.id)} — ${esc(ctl.title)}</option>`).join("")}
+            ${controls.map((ctl) => `<option value="${esc(ctl.id)}" ${ctl.id === c.control_id ? "selected" : ""}>${esc(ctl.id)} - ${esc(ctl.title)}</option>`).join("")}
           </select></div>
         <div class="form-field full">
           <label>${esc(c.token_label)}: ${c.has_token ? "found on the server" : "not found on the server"}</label>
@@ -153,7 +153,7 @@ function openUpload(controls, columns, onSaved) {
         <div class="form-field full" id="up-control-field"><label for="up-control">Keep as evidence for</label>
           <select class="select" id="up-control">
             <option value="">No control</option>
-            ${controls.map((ctl) => `<option value="${esc(ctl.id)}">${esc(ctl.id)} — ${esc(ctl.title)}</option>`).join("")}
+            ${controls.map((ctl) => `<option value="${esc(ctl.id)}">${esc(ctl.id)} - ${esc(ctl.title)}</option>`).join("")}
           </select></div>
         <div class="form-field full text-rose" id="up-error" role="alert" style="font-size:13px;overflow-wrap:anywhere;"></div>
       </div>
@@ -211,9 +211,9 @@ async function openRecords(c) {
           <tbody>${data.records.map((r) => `
             <tr>
               <td>${title(r)}<span class="cell-sub mono">${esc(r.external_id)}</span></td>
-              <td>${esc(r.status || "—")}${r.present ? "" : `<span class="cell-sub text-rose">No longer found</span>`}</td>
-              <td>${esc(r.owner || "—")}</td>
-              <td class="mono">${esc(r.linked_id || "—")}</td>
+              <td>${esc(r.status || "-")}${r.present ? "" : `<span class="cell-sub text-rose">No longer found</span>`}</td>
+              <td>${esc(r.owner || "-")}</td>
+              <td class="mono">${esc(r.linked_id || "-")}</td>
             </tr>`).join("")}
           </tbody>
         </table>
@@ -234,10 +234,10 @@ export async function renderConnectors(container) {
       <div class="page-title-wrap">
         <div class="page-eyebrow">Platform</div>
         <h1 class="page-title">Connectors</h1>
-        <p class="page-subtitle">Connect the systems that feed Pramaan, or upload files. Every connector only reads; nothing is changed in the source system.</p>
+        <p class="page-subtitle">Connect the systems that feed Attestra, or upload files. Every connector only reads; nothing is changed in the source system.</p>
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin-bottom:12px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px;margin-bottom:10px;">
       ${data.connectors.map(connectorCard).join("")}
       ${uploadCard(data.uploads)}
     </div>
@@ -254,7 +254,7 @@ export async function renderConnectors(container) {
         </table>
       </div>
     </div>
-    <div class="card" style="margin-top:12px;">
+    <div class="card" style="margin-top:10px;">
       <div class="card-header"><div>
         <h2 class="card-title">Uploaded files</h2>
         <p class="card-desc">Newest first</p>

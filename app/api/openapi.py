@@ -1,4 +1,4 @@
-"""OpenAPI 3.1 Specification Generator (NFR-15 — API-first contract)."""
+"""OpenAPI 3.1 Specification Generator (NFR-15 - API-first contract)."""
 
 from __future__ import annotations
 
@@ -9,11 +9,11 @@ def build_openapi_spec() -> dict[str, Any]:
     return {
         "openapi": "3.1.0",
         "info": {
-            "title": "Pramaan — Enterprise Data Platform Compliance Management API",
+            "title": "Attestra - Enterprise Data Platform Compliance Management API",
             "version": "2.0.0",
             "description": (
                 "API-first Enterprise Data Platform (EDP) Compliance Management Platform covering "
-                "Modules M01–M15, EDP Areas A01–A10 (45 elements), Policy-as-Code Enforcement Gates, "
+                "Modules M01-M15, EDP Areas A01-A10 (45 elements), Policy-as-Code Enforcement Gates, "
                 "NIST SP 800-55 Measures, SHA-256 WORM Evidence, Three Lines RBAC & Hash-Chained Audit Log."
             ),
         },
@@ -31,13 +31,13 @@ def build_openapi_spec() -> dict[str, Any]:
             "/api/dashboard": {"get": {"summary": "Figures for the Home Page, Menu Badges & Board Report"}},
             "/api/overview": {"get": {"summary": "Governance, Compliance & Audit Records for the Home Page"}},
             "/api/compliance-config": {
-                "get": {"summary": "Enterprise Compliance Framework Configuration (Pillars A, B, C — 12 Domains)"},
+                "get": {"summary": "Enterprise Compliance Framework Configuration (Pillars A, B, C - 12 Domains)"},
                 "post": {"summary": "Create Custom Compliance Framework Configuration Rule"},
             },
             "/api/compliance-config/{id}/toggle": {"post": {"summary": "Toggle Configuration Rule Enabled/Disabled State"}},
             "/api/compliance-config/{id}/update": {"post": {"summary": "Update Configuration Rule Mode, Scope, Owner & Parameters"}},
             "/api/compliance-config/pillar/{pillar_code}/mode": {"post": {"summary": "Bulk Update Enforcement Mode Across a Compliance Pillar (A/B/C)"}},
-            "/api/admin": {"get": {"summary": "Admin IAM Directory — Personas, User Groups, Users & RBAC Roles"}},
+            "/api/admin": {"get": {"summary": "Admin IAM Directory - Personas, User Groups, Users & RBAC Roles"}},
             "/api/admin/personas": {"post": {"summary": "Create Compliance Persona"}},
             "/api/admin/personas/{id}/update": {"post": {"summary": "Update Compliance Persona"}},
             "/api/admin/groups": {"post": {"summary": "Create User Group & Initial Membership"}},
@@ -91,7 +91,7 @@ def build_openapi_spec() -> dict[str, Any]:
                 "get": {"summary": "List Incidents & 72h Breach Clocks (M11)"},
                 "post": {"summary": "Log Data Incident / Start Statutory 72h GDPR Breach Clock (FR-135)"}},
             "/api/incidents/{id}/notify": {"post": {"summary": "Record Supervisory Authority / Individual Notification Timestamp (FR-136)"}},
-            "/api/edp-areas": {"get": {"summary": "List All 10 EDP Areas (45 Elements), Assets, RoPA & Lineage Graph (A01–A10)"}},
+            "/api/edp-areas": {"get": {"summary": "List All 10 EDP Areas (45 Elements), Assets, RoPA & Lineage Graph (A01-A10)"}},
             "/api/assets/discovery-scan": {"post": {"summary": "Trigger Automated Asset Discovery Scan & Flag Unregistered Tables (A01)"}},
             "/api/assets/{id}/impact": {"get": {"summary": "Run Downstream Lineage Blast-Radius Impact Analysis (A06)"}},
             "/api/assets/{id}/retention-action": {"post": {"summary": "Execute GDPR Retention Purge or Apply Legal Hold (A07, FR-089)"}},

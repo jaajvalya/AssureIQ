@@ -1,4 +1,4 @@
-/** Pramaan Main Application Bootstrap — Signed-in User, Global Search, Audit Pack & Router. */
+/** Attestra Main Application Bootstrap - Signed-in User, Global Search, Audit Pack & Router. */
 import { apiGet } from "./core/api.js";
 import { navigate, renderMenus } from "./core/router.js";
 import { state } from "./core/state.js";

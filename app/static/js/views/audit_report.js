@@ -31,12 +31,12 @@ function executiveBody(r) {
     section("What needs to improve", ["Finding", "Rating", "Agreed action", "Status"],
       problems.map((f) => [`<strong>${esc(f.title)}</strong><span class="cell-sub">${esc(f.id)}${f.platform_area ? ` · ${esc(f.platform_area)}` : ""}</span>`, statusBadge(f.rating), action(f), statusBadge(f.status)]),
       "No findings need improvement."),
-    section("What works well", ["Finding", "Area"], strengths.map((f) => [`${code(f.id)} ${esc(f.title)}`, esc(f.platform_area || "–")]), "No satisfactory results have been recorded."),
+    section("What works well", ["Finding", "Area"], strengths.map((f) => [`${code(f.id)} ${esc(f.title)}`, esc(f.platform_area || "-")]), "No satisfactory results have been recorded."),
     section("Risks above appetite", ["Risk", "Score", "Appetite", "Owner", "Response"],
       r.risks.map((k) => [`${code(k.id)} ${esc(k.title)}`, `<strong>${k.residual_score}</strong>`, k.appetite_threshold, esc(k.owner), `<strong>${esc(TREATMENTS[k.treatment])}</strong><span class="cell-sub">${esc(k.preplanned_action)}</span>`]),
       "No open risk is above appetite."),
     section("Open personal data breaches", ["Breach", "Owner", "Authority"],
-      r.breaches.map((b) => [`${code(b.id)} ${esc(b.title)}`, esc(b.owner), b.authority_notified_at ? `Notified ${fullDate(b.authority_notified_at)}` : b.authority_deadline ? `Deadline ${fullDate(b.authority_deadline)}` : "–"]),
+      r.breaches.map((b) => [`${code(b.id)} ${esc(b.title)}`, esc(b.owner), b.authority_notified_at ? `Notified ${fullDate(b.authority_notified_at)}` : b.authority_deadline ? `Deadline ${fullDate(b.authority_deadline)}` : "-"]),
       "No personal data breaches are open."),
   ].join("");
 }

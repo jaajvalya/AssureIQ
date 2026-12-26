@@ -1,4 +1,4 @@
-# 03 — Compliance: Solution Coverage
+# 03 - Compliance: Solution Coverage
 
 > **Module code:** `CMP` · **Route:** `/compliance` · **Owner persona:** Chief Compliance Officer / CISO / Head of AI Compliance
 > **Related:** [Governance](01-governance-coverage.md) · [Risk](02-risk-coverage.md) · [Audit](04-audit-coverage.md) · [Privacy](05-privacy-coverage.md) · [Interdependencies](../integration/interdependencies.md)
@@ -93,8 +93,8 @@ Content is kept as versioned, machine-readable catalogues (**NIST OSCAL** JSON) 
 | Readiness dashboards | % compliant per framework and requirement; gap list | MVP |
 | Gap assessment | Guided self-assessment against a new framework | MVP |
 | Statement of Applicability | Auto-generated ISO 27001 / ISO 42001 SoA | MVP |
-| EU AI Act conformity | High-risk obligations tracker (Art. 8–15, 17, 26, 27, 43, 47–49, 72, 73); technical documentation pack (Annex IV); EU declaration of conformity; EU database registration | v2 |
-| GPAI obligations | Transparency, copyright policy, training-content summary, systemic-risk duties (Art. 53–55) | v2 |
+| EU AI Act conformity | High-risk obligations tracker (Art. 8-15, 17, 26, 27, 43, 47-49, 72, 73); technical documentation pack (Annex IV); EU declaration of conformity; EU database registration | v2 |
+| GPAI obligations | Transparency, copyright policy, training-content summary, systemic-risk duties (Art. 53-55) | v2 |
 | Certification audit support | External auditor portal (via **Audit**) | v2 |
 
 ### 4.7 Issues, gaps and remediation
@@ -162,9 +162,9 @@ Other workflows: quarterly control self-certification, PBC evidence request cycl
 |----------|------------------------|--------------------|-------------------------|---------------------------|-------|----------------|
 | Interpret regulation | A | R | I | I | R | I |
 | Design and map control | A | R | C | C | C | I |
-| Operate control and provide evidence | I | I | A/R | I | – | I |
-| Test control (2nd line) | A | C | C | R | – | I |
-| Remediate deficiency | I | C | A/R | C | – | I |
+| Operate control and provide evidence | I | I | A/R | I | - | I |
+| Test control (2nd line) | A | C | C | R | - | I |
+| Remediate deficiency | I | C | A/R | C | - | I |
 | Independent assurance | I | I | I | I | I | A/R |
 
 ## 9. KPIs and KRIs

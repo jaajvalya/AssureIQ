@@ -12,7 +12,7 @@ export function openControlTestModal({ controls, testType = "ongoing", onDone })
       <div class="form-grid">
         <div class="form-field full">
           <label>Control to Evaluate</label>
-          <select class="select" id="ct-ctl">${controls.map((c) => `<option value="${esc(c.id)}">${esc(c.id)} — ${esc(c.title)}</option>`).join("")}</select>
+          <select class="select" id="ct-ctl">${controls.map((c) => `<option value="${esc(c.id)}">${esc(c.id)} - ${esc(c.title)}</option>`).join("")}</select>
         </div>
         <div class="form-field">
           <label>Evaluation Type</label>

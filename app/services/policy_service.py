@@ -110,14 +110,14 @@ def _evaluate_rule(
             return (
                 True,
                 default_severity,
-                f"Critical DQ expectation failed ({dq_score:.1f}% < {rule['critical_min_score']}% threshold) — pipeline run halted.",
+                f"Critical DQ expectation failed ({dq_score:.1f}% < {rule['critical_min_score']}% threshold) - pipeline run halted.",
                 None,
             )
         if dq_score < float(rule.get("warn_min_score", 95.0)):
             return (
                 True,
                 "WARN",
-                f"Non-critical DQ rule warning ({dq_score:.1f}% < {rule['warn_min_score']}%) — logged with warning.",
+                f"Non-critical DQ rule warning ({dq_score:.1f}% < {rule['warn_min_score']}%) - logged with warning.",
                 None,
             )
         return False, default_severity, f"Data quality expectations passed ({dq_score:.1f}%).", None
@@ -133,7 +133,7 @@ def _evaluate_rule(
             return (
                 True,
                 default_severity,
-                f"Source '{asset_name}' is not on the governed AI Context Layer allowlist — vector indexing blocked (COSO GenAI / OWASP LLM08).",
+                f"Source '{asset_name}' is not on the governed AI Context Layer allowlist - vector indexing blocked (COSO GenAI / OWASP LLM08).",
                 None,
             )
         return False, default_severity, f"Source '{asset_name}' verified approved, owned, and access-aware for RAG retrieval.", None
@@ -167,7 +167,7 @@ def _evaluate_rule(
             return (
                 True,
                 default_severity,
-                f"DLP Gateway detected sensitive pattern(s) {matched} in prompt/output — interaction quarantined.",
+                f"DLP Gateway detected sensitive pattern(s) {matched} in prompt/output - interaction quarantined.",
                 None,
             )
         return False, default_severity, "GenAI prompt & output cleared DLP filter and logged with PII redaction.", None

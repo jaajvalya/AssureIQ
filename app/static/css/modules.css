@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Domain Module Styles — Progress Bars, Policy Code Blocks, 72h Breach Clocks,
+   Domain Module Styles - Progress Bars, Policy Code Blocks, 72h Breach Clocks,
    EDP Area Tiles, Maturity Heatmap & Interactive Lineage Canvas
    ========================================================================== */
 
@@ -39,7 +39,7 @@
   border: 1px solid var(--rose-border);
   border-left: 4px solid var(--rose-600);
   border-radius: var(--radius-lg);
-  padding: 14px 16px;
+  padding: 10px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -59,8 +59,8 @@
 .area-pill-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
 .area-pill {
@@ -107,7 +107,7 @@
    ========================================================================== */
 
 .home-hero-bar {
-  margin-bottom: 16px;
+  margin-bottom: 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -232,7 +232,7 @@
   width: 100%;
   text-align: left;
   font-family: inherit;
-  padding: 10px 12px;
+  padding: 7px 10px;
   border-radius: 8px;
   border: 1px solid var(--border);
   border-left-width: 3px;
@@ -271,8 +271,8 @@
   text-overflow: ellipsis;
 }
 
-.ov-section { margin-top: 28px; scroll-margin-top: calc(var(--topbar-h) + 48px); }
-.ov-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.ov-section { margin-top: 18px; scroll-margin-top: calc(var(--topbar-h) + 48px); }
+.ov-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
 .ov-heading h2 { margin: 0; font-size: 17px; font-weight: 700; color: var(--ink-900); }
 .ov-heading p { margin: 0; font-size: 13px; color: var(--ink-500); }
 .ov-icon { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--bar); color: #FFFFFF; }
@@ -281,10 +281,10 @@
 .ov-empty { margin: 0; font-size: 12.5px; }
 .ov-donut { display: flex; align-items: center; gap: 14px; }
 .ov-donut .legend-stack { flex: 1; }
-.ov-subhead { margin: 16px 0 8px; font-size: 12px; font-weight: 600; color: var(--ink-700); }
+.ov-subhead { margin: 12px 0 6px; font-size: 12px; font-weight: 600; color: var(--ink-700); }
 .ov-key { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; margin-top: 8px; font-size: 11.5px; color: var(--ink-700); }
 .ov-rows { list-style: none; margin: 0; padding: 0; }
-.ov-rows li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--border-subtle); }
+.ov-rows li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--border-subtle); }
 .ov-rows li:first-child { border-top: none; padding-top: 0; }
 .ov-rows li > .badge, .ov-rows li > svg { flex-shrink: 0; }
 .ov-donut + .ov-rows { margin-top: 10px; }
@@ -296,7 +296,7 @@
 .ov-stages .done { background: var(--emerald-600); }
 .ov-stages .current { background: var(--blue-600); }
 .ov-meetings { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; font-size: 12px; color: var(--ink-700); }
-.ov-risk + .ov-risk { margin-top: 13px; }
+.ov-risk + .ov-risk { margin-top: 10px; }
 .ov-risk strong { white-space: nowrap; }
 .ov-risk > div:first-child { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; font-size: 12px; }
 
@@ -324,7 +324,7 @@
 .rag-emerald { background: var(--emerald-50); color: var(--emerald-700); border-color: var(--emerald-border); }
 
 /* ==========================================================================
-   Compliance Configuration — Pillars A, B, C & Interactive Framework Controls
+   Compliance Configuration - Pillars A, B, C & Interactive Framework Controls
    ========================================================================== */
 
 .pillar-card {
@@ -405,7 +405,7 @@
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .cfg-pillar-section {
@@ -571,8 +571,8 @@
 
 /* Audit: process flow */
 .flow-map, .flow-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.flow-map { margin-bottom: 14px; }
-.flow-map li { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 10px; background: var(--bg-surface); border: 1px solid var(--border); border-top: 3px solid var(--blue-600); border-radius: 8px; }
+.flow-map { margin-bottom: 10px; }
+.flow-map li { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 10px; background: var(--bg-surface); border: 1px solid var(--border); border-top: 3px solid var(--blue-600); border-radius: 8px; }
 .flow-map .badge { margin-top: auto; }
 .flow-map-top { display: flex; align-items: center; gap: 7px; }
 .flow-who { font-size: 11.5px; font-weight: 600; color: var(--ink-700); }
@@ -582,7 +582,7 @@
 .flow-steps li.done .flow-dot { background: var(--emerald-50); color: var(--emerald-700); }
 .flow-steps li.current { border-color: var(--blue-600); color: var(--blue-700); font-weight: 700; }
 .flow-steps li.current .flow-dot { background: var(--blue-600); color: #FFFFFF; }
-.flow-now { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-top: 12px; }
+.flow-now { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
 .flow-missing { margin: 5px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--amber-700); }
 
 /* Audit: heatmap */
@@ -607,19 +607,19 @@
 .heat-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 12px; color: var(--ink-600); }
 
 /* Audit: reports */
-.audit-report { max-width: 1000px; margin: 0 auto; padding: 24px 28px; }
-.audit-report header { padding-bottom: 12px; border-bottom: 2px solid var(--blue-600); }
-.audit-report h1 { margin: 8px 0; font-size: 21px; line-height: 1.25; }
+.audit-report { padding: 14px 16px; }
+.audit-report header { padding-bottom: 8px; border-bottom: 2px solid var(--blue-600); }
+.audit-report h1 { margin: 6px 0; font-size: 21px; line-height: 1.25; }
 .audit-report header p { margin: 2px 0; font-size: 12.5px; }
 .report-marks { display: flex; gap: 6px; }
-.report-section { margin-top: 20px; }
+.report-section { margin-top: 14px; }
 .report-section h2 { margin: 0 0 7px; font-size: 15px; }
 .report-section > p { margin: 6px 0; }
 .report-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
 .report-totals div { display: flex; flex-direction: column; padding: 9px 11px; border: 1px solid var(--border); border-radius: 7px; }
 .report-totals strong { font-size: 18px; }
 .report-totals span { font-size: 11.5px; color: var(--ink-500); }
-.audit-report footer { margin-top: 20px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11px; overflow-wrap: anywhere; }
+.audit-report footer { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11px; overflow-wrap: anywhere; }
 
 @media (max-width: 1180px) {
   .flow-map { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -638,7 +638,7 @@
   .workspace { margin-left: 0 !important; }
   .main-content { padding: 0 !important; }
   .table-wrap { overflow: visible; }
-  .audit-report { max-width: none; padding: 0; border: none; box-shadow: none; }
+  .audit-report { padding: 0; border: none; box-shadow: none; }
   .report-section h2 { break-after: avoid; }
   tr, .report-totals { break-inside: avoid; }
 }

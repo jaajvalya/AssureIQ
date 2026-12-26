@@ -43,7 +43,7 @@ def ensure_platform_admin(conn: sqlite3.Connection, now: str) -> None:
         """INSERT OR IGNORE INTO admin_users (
                id, username, full_name, email, job_title, department, persona_id, role_id,
                mfa_enabled, sso_provider, status, last_login_at, created_at, updated_at
-           ) SELECT 'USR-ADMIN', ?, 'Pramaan Administrator', 'pramaan@pramaan.io', 'Platform Administrator',
+           ) SELECT 'USR-ADMIN', ?, 'Attestra Administrator', 'pramaan@pramaan.io', 'Platform Administrator',
                     'Platform', id, 'ROL-006', 0, 'Local', 'active', NULL, ?, ?
              FROM admin_personas WHERE key = 'platform_admin'""",
         (PLATFORM_ADMIN_USERNAME, now, now),
@@ -133,7 +133,7 @@ def seed_admin_iam(conn: sqlite3.Connection, now: str) -> None:
         (
             "PER-003", "owner", "1st Line Data Owner", "Domain Data Owner (1st Line)",
             "First Line", "ROL-003", "#059669", "edp-areas",
-            "Operates data assets across A01–A10, resolves DQ/remediation issues, and uploads evidence.",
+            "Operates data assets across A01-A10, resolves DQ/remediation issues, and uploads evidence.",
             1, "active", now, now,
         ),
         (
@@ -161,12 +161,12 @@ def seed_admin_iam(conn: sqlite3.Connection, now: str) -> None:
         (
             "GRP-001", "GRP-2ND-COMP", "2nd Line Compliance & Risk",
             "Enterprise compliance officers responsible for control approvals, obligations, and independent retesting.",
-            "Three Lines", "ROL-002", "Marcus Chen", "All Areas (A01–A10)", "active", now, now,
+            "Three Lines", "ROL-002", "Marcus Chen", "All Areas (A01-A10)", "active", now, now,
         ),
         (
             "GRP-002", "GRP-1ST-OWNERS", "1st Line Data Owners & Stewards",
             "Domain data owners and technical stewards operating lakehouse pipelines, DQ rules, and catalog assets.",
-            "Three Lines", "ROL-003", "Priya Nair", "A01–A06, A08, A10", "active", now, now,
+            "Three Lines", "ROL-003", "Priya Nair", "A01-A06, A08, A10", "active", now, now,
         ),
         (
             "GRP-003", "GRP-DPO-PRIV", "Privacy & DPO Office",

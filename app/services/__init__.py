@@ -1,4 +1,4 @@
-"""Bounded-context compliance domain services for Pramaan."""
+"""Bounded-context compliance domain services for Attestra."""
 
 from app.services.assurance_service import build_audit_pack_dict, build_audit_pack_zip, generate_board_report
 from app.services.dashboard_service import build_dashboard_payload, global_search

@@ -27,7 +27,7 @@ function logRow(log) {
 
 function storageLine(m) {
   if (m.state === "off") {
-    return `<span class="badge badge-slate">MongoDB: not set up</span> Data and logs are kept in Pramaan only. To copy them, set <span class="mono">PRAMAAN_MONGODB_URI</span> on the server.`;
+    return `<span class="badge badge-slate">MongoDB: not set up</span> Data and logs are kept in Attestra only. To copy them, set <span class="mono">PRAMAAN_MONGODB_URI</span> on the server.`;
   }
   const waiting = `${m.waiting.toLocaleString()} waiting to be copied`;
   if (m.state === "ok") {
@@ -47,7 +47,7 @@ export async function renderLogs(container) {
       </div>
       <div class="page-actions"><button class="btn btn-secondary" id="log-refresh">Refresh</button></div>
     </div>
-    <div class="card" style="margin-bottom:14px;"><div class="card-body" id="log-storage" style="font-size:13px;"></div></div>
+    <div class="card" style="margin-bottom:10px;"><div class="card-body" id="log-storage" style="font-size:13px;"></div></div>
     <div class="card">
       <div class="card-body">
         <div class="form-grid">

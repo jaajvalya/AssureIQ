@@ -18,7 +18,7 @@ export async function renderObligations(container) {
         <div class="page-title-wrap">
           <div class="page-eyebrow">Module M01 · FR-001..FR-005 · Regulatory, Standard, Contractual &amp; Internal</div>
           <h1 class="page-title">Obligations Register &amp; Regulatory Change</h1>
-          <p class="page-subtitle">Single source of truth for all applicable laws, standards, DPAs/BAAs, and internal policies—with entity/domain/role applicability filtering and automated control review flagging on amendment.</p>
+          <p class="page-subtitle">Single source of truth for all applicable laws, standards, DPAs/BAAs, and internal policies - with entity/domain/role applicability filtering and automated control review flagging on amendment.</p>
         </div>
         <div class="page-actions">
           <button class="btn btn-secondary" id="btn-bulk-import">Bulk CSV Import (FR-005)</button>
@@ -28,7 +28,7 @@ export async function renderObligations(container) {
 
       <div class="tabs">
         <button class="tab-btn ${tab === "register" ? "active" : ""}" data-tab="register">Obligations Register (${data.obligations.length})</button>
-        <button class="tab-btn ${tab === "contracts" ? "active" : ""}" data-tab="contracts">Contractual Obligations — DPA / BAA / DSA / SLA (${data.contracts.length})</button>
+        <button class="tab-btn ${tab === "contracts" ? "active" : ""}" data-tab="contracts">Contractual Obligations - DPA / BAA / DSA / SLA (${data.contracts.length})</button>
       </div>
 
       ${tab === "register" ? `
@@ -170,7 +170,7 @@ export async function renderObligations(container) {
         const curVer = btn.dataset.curVer;
         const nextVer = (parseFloat(curVer) + 0.1).toFixed(1);
         openModal({
-          title: `Record Regulatory Amendment — ${oid}`,
+          title: `Record Regulatory Amendment - ${oid}`,
           bodyHtml: `
             <p class="muted" style="margin-top:0;">Recording an amendment creates a new version history entry and automatically flags all mapped controls as <strong>review_required</strong> (FR-003).</p>
             <div class="form-grid">

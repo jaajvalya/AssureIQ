@@ -1,4 +1,4 @@
-/** Admin IAM Setup — 1. Persona, 2. User Group, 3. Users, 4. Role. */
+/** Admin IAM Setup - 1. Persona, 2. User Group, 3. Users, 4. Role. */
 import { apiGet, apiPost } from "../core/api.js";
 import { esc, fmtDateTime, statusBadge } from "../core/formatters.js";
 import { closeModal, openModal } from "../components/modal.js";
@@ -19,7 +19,7 @@ const LINES = [
 
 const LANDING_ROUTES = [
   ["home", "Home"],
-  ["edp-areas", "EDP Areas (A01–A10)"],
+  ["edp-areas", "EDP Areas (A01-A10)"],
   ["configuration", "Compliance Config"],
   ["obligations", "Obligations Register"],
   ["controls", "Controls & Mapping"],
@@ -331,7 +331,7 @@ export async function renderAdmin(container, navigate) {
     <div class="page-header">
       <div class="page-title-wrap">
         <div class="page-eyebrow">Platform Administration · Identity, Access &amp; Three Lines IAM</div>
-        <h1 class="page-title">Admin — Personas, User Groups, Users &amp; Roles</h1>
+        <h1 class="page-title">Admin - Personas, User Groups, Users &amp; Roles</h1>
         <p class="page-subtitle">Configure enterprise Personas, User Groups, Users, and RBAC Roles with Segregation of Duties (SoD) and M15 immutable audit logging.</p>
       </div>
       <div class="page-actions">
@@ -341,7 +341,7 @@ export async function renderAdmin(container, navigate) {
     </div>
 
     <!-- Interactive 4-Pillar IAM Summary Strip -->
-    <div class="grid-4" style="margin-bottom:14px;">
+    <div class="grid-4" style="margin-bottom:10px;">
       <button class="kpi-card kpi-interactive" data-switch-tab="personas">
         <div class="kpi-top">
           <span class="kpi-label">1. Personas</span>
@@ -425,7 +425,7 @@ export async function renderAdmin(container, navigate) {
   const openPersonaModal = (existing = null) => {
     const isEdit = Boolean(existing);
     openModal({
-      title: isEdit ? `Edit Persona — ${existing.name}` : "Create New Persona",
+      title: isEdit ? `Edit Persona - ${existing.name}` : "Create New Persona",
       bodyHtml: `
         <div class="form-grid">
           <div class="form-field">
@@ -510,7 +510,7 @@ export async function renderAdmin(container, navigate) {
     const isEdit = Boolean(existing);
     const currentMembers = new Set(existing?.member_ids || []);
     openModal({
-      title: isEdit ? `Manage User Group — ${existing.name}` : "Create New User Group",
+      title: isEdit ? `Manage User Group - ${existing.name}` : "Create New User Group",
       bodyHtml: `
         <div class="form-grid">
           <div class="form-field">
@@ -541,7 +541,7 @@ export async function renderAdmin(container, navigate) {
           </div>
           <div class="form-field">
             <label>EDP Area Scope</label>
-            <input class="input" id="ag-scope" value="${esc(existing?.edp_scope || "All Areas (A01–A10)")}" />
+            <input class="input" id="ag-scope" value="${esc(existing?.edp_scope || "All Areas (A01-A10)")}" />
           </div>
           ${isEdit ? `
             <div class="form-field">
@@ -607,7 +607,7 @@ export async function renderAdmin(container, navigate) {
     const isEdit = Boolean(existing);
     const currentGroups = new Set(existing?.group_ids || []);
     openModal({
-      title: isEdit ? `Edit User — ${existing.full_name}` : "Provision Enterprise User",
+      title: isEdit ? `Edit User - ${existing.full_name}` : "Provision Enterprise User",
       bodyHtml: `
         <div class="form-grid">
           <div class="form-field">
@@ -616,7 +616,7 @@ export async function renderAdmin(container, navigate) {
           </div>
           <div class="form-field">
             <label>Work Email</label>
-            <input class="input" id="au-email" value="${esc(existing?.email || "")}" placeholder="meera.krishnan@pramaan.io" ${isEdit ? "disabled" : ""} />
+            <input class="input" id="au-email" value="${esc(existing?.email || "")}" placeholder="name@company.com" ${isEdit ? "disabled" : ""} />
           </div>
           <div class="form-field">
             <label>Job Title</label>
@@ -721,7 +721,7 @@ export async function renderAdmin(container, navigate) {
     const isEdit = Boolean(existing);
     const currentPerms = new Set(existing?.permissions || ["dashboard:read"]);
     openModal({
-      title: isEdit ? `Edit RBAC Role — ${existing.name}` : "Define New RBAC Role",
+      title: isEdit ? `Edit RBAC Role - ${existing.name}` : "Define New RBAC Role",
       bodyHtml: `
         <div class="form-grid">
           <div class="form-field">

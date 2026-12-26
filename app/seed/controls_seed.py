@@ -66,7 +66,7 @@ def seed_controls_and_policies(conn: sqlite3.Connection, now: str) -> None:
         ("CTL-A07-01", "OBL-003", "partial", "Supports rapid scoping of personal data during breaches"),
         ("CTL-A08-01", "OBL-001", "partial", "Documents lawful basis & explicit business purposes"),
         ("CTL-A08-01", "OBL-005", "partial", "Documents EU AI Act Art. 10(2)(d) data assumptions"),
-        ("CTL-A08-01", "OBL-010", "full", "Satisfies NIST AI RMF MAP 1.1–1.4 context documentation"),
+        ("CTL-A08-01", "OBL-010", "full", "Satisfies NIST AI RMF MAP 1.1-1.4 context documentation"),
         ("CTL-A09-01", "OBL-005", "full", "Governs context data feeding AI/RAG pipelines"),
         ("CTL-A09-01", "OBL-009", "full", "Implements ISO 42001 data source & access controls for AI"),
         ("CTL-A09-01", "OBL-011", "full", "Implements COSO GenAI retrieval provenance & entitlement control"),

@@ -22,7 +22,7 @@ export async function renderPolicies(container) {
       </div>
 
       <!-- Interactive Policy Simulator & Enforcement Workbench -->
-      <div class="card" style="margin-bottom:14px;">
+      <div class="card" style="margin-bottom:10px;">
         <div class="card-header">
           <div>
             <h2 class="card-title">Interactive Policy-as-Code Evaluator &amp; Dry-Run Simulator (FR-011..013)</h2>
@@ -31,11 +31,11 @@ export async function renderPolicies(container) {
           <span class="badge badge-blue">Inline Latency &lt; 10ms</span>
         </div>
         <div class="card-body">
-          <div class="form-grid" style="margin-bottom:14px;">
+          <div class="form-grid" style="margin-bottom:10px;">
             <div class="form-field">
               <label>Select Policy (M03)</label>
               <select class="select" id="sim-policy">
-                ${data.policies.map((p) => `<option value="${esc(p.id)}">${esc(p.id)} — ${esc(p.name)} (${esc(p.severity.toUpperCase())})</option>`).join("")}
+                ${data.policies.map((p) => `<option value="${esc(p.id)}">${esc(p.id)} - ${esc(p.name)} (${esc(p.severity.toUpperCase())})</option>`).join("")}
               </select>
             </div>
             <div class="form-field">
@@ -52,7 +52,7 @@ export async function renderPolicies(container) {
               <label>Execution Mode</label>
               <select class="select" id="sim-mode">
                 <option value="enforce">Enforce Gate &amp; Record SHA-256 Evidence (M04 + M07)</option>
-                <option value="dry_run">Dry-Run Simulation Only (FR-012 — No Block/Write)</option>
+                <option value="dry_run">Dry-Run Simulation Only (FR-012 - No Block/Write)</option>
               </select>
             </div>
           </div>
@@ -89,7 +89,7 @@ export async function renderPolicies(container) {
       </div>
 
       <!-- Machine-Readable Policy Library -->
-      <div class="grid-2" style="margin-bottom:14px;">
+      <div class="grid-2" style="margin-bottom:10px;">
         ${data.policies.map((p) => `
           <div class="card">
             <div class="card-header">
@@ -142,7 +142,7 @@ export async function renderPolicies(container) {
                   <td><span class="cell-title mono">${esc(d.object_asset)}</span><span class="cell-sub">${esc(d.subject)}</span></td>
                   <td>${statusBadge(d.outcome)}</td>
                   <td style="max-width:340px;">${esc(d.reason)}${d.waiver_ref ? `<span class="cell-sub mono text-blue">Ref: ${esc(d.waiver_ref)}</span>` : ""}</td>
-                  <td class="mono">${esc(d.evidence_id || "—")}</td>
+                  <td class="mono">${esc(d.evidence_id || "-")}</td>
                 </tr>
               `).join("")}
             </tbody>
@@ -197,14 +197,14 @@ export async function renderPolicies(container) {
           <div class="form-grid">
             <div class="form-field">
               <label>Policy to Bypass</label>
-              <select class="select" id="bg-pol">${data.policies.map((p) => `<option value="${esc(p.id)}">${esc(p.id)} — ${esc(p.name)}</option>`).join("")}</select>
+              <select class="select" id="bg-pol">${data.policies.map((p) => `<option value="${esc(p.id)}">${esc(p.id)} - ${esc(p.name)}</option>`).join("")}</select>
             </div>
             <div class="form-field">
               <label>Target Asset</label>
               <input class="input" id="bg-asset" value="doe_efficiency_cert_gold" />
             </div>
             <div class="form-field full">
-              <label>Authorizing Approver (Cannot be yourself — SoD)</label>
+              <label>Authorizing Approver (Cannot be yourself - SoD)</label>
               <input class="input" id="bg-approver" value="Elena Vance" />
             </div>
             <div class="form-field full">

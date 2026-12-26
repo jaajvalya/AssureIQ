@@ -234,7 +234,7 @@ def register_edp_governance_routes(router: Router) -> None:
                 (b.get("chair") or ctx.persona["name"]).strip(),
                 (b.get("cadence") or "Monthly").strip(),
                 (b.get("quorum_rule") or "Chair + 2nd Line Compliance + >= 2 Domain Owners").strip(),
-                (b.get("edp_scope") or "Enterprise-Wide (A01–A10)").strip(),
+                (b.get("edp_scope") or "Enterprise-Wide (A01-A10)").strip(),
                 json.dumps(members),
                 now,
                 b.get("next_session_at") or now,

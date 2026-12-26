@@ -128,7 +128,7 @@ export async function renderMonitoring(container) {
         const mid = btn.dataset.recompute;
         const res = await apiPost(`/api/measures/${mid}/recompute`, {});
         toast(
-          `${mid} recomputed deterministically: ${res.recomputed_value}${res.unit} — Identical Match: ${res.reproducible_identical ? "VERIFIED" : "DIFF"} (${res.snapshot_hash.slice(0, 12)}...).`,
+          `${mid} recomputed deterministically: ${res.recomputed_value}${res.unit} - Identical Match: ${res.reproducible_identical ? "VERIFIED" : "DIFF"} (${res.snapshot_hash.slice(0, 12)}...).`,
           "success"
         );
       });

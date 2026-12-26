@@ -59,7 +59,7 @@ export async function renderAssurance(container) {
                     <span class="cell-sub">Assessed ${fmtDate(m.assessed_at)}</span>
                   </td>
                   <td style="max-width:300px;font-size:12.5px;">${esc(m.gaps)}</td>
-                  <td class="mono">${m.gap_issue_id ? `<span class="badge badge-blue">${esc(m.gap_issue_id)}</span>` : `<span class="muted">—</span>`}</td>
+                  <td class="mono">${m.gap_issue_id ? `<span class="badge badge-blue">${esc(m.gap_issue_id)}</span>` : `<span class="muted">-</span>`}</td>
                   <td>
                     <button class="btn btn-soft-blue btn-xs" data-edit-mat="${esc(m.area_code)}" data-cur="${m.current_tier}" data-tgt="${m.target_tier}" data-gaps="${esc(m.gaps)}">Assess / Gap Plan</button>
                   </td>
@@ -79,7 +79,7 @@ export async function renderAssurance(container) {
       const tgt = Number(btn.dataset.tgt);
       const gaps = btn.dataset.gaps;
       openModal({
-        title: `Maturity Assessment & Gap Action Plan — ${area}`,
+        title: `Maturity Assessment & Gap Action Plan - ${area}`,
         bodyHtml: `
           <div class="form-grid">
             <div class="form-field"><label>Current CSF 2.0 Tier</label><select class="select" id="mt-cur">${[1,2,3,4].map((t)=>`<option value="${t}" ${t===cur?"selected":""}>${TIER_LABELS[t]}</option>`).join("")}</select></div>

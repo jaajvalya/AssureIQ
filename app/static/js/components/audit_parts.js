@@ -46,7 +46,7 @@ export function wireForm(send, done) {
 export function heatGrid(heatmap, canOpen = false) {
   const cell = (area, column) => {
     const c = area.cells[column.key];
-    if (!c.total) return `<td class="heat-cell heat-none" title="No records">–</td>`;
+    if (!c.total) return `<td class="heat-cell heat-none" title="No records">-</td>`;
     const text = c.attention ? `${c.attention} of ${c.total}` : `${c.total} OK`;
     return `<td class="heat-cell heat-${HEAT_TONES[c.tone]}">${canOpen
       ? `<button type="button" data-area="${esc(area.code)}" data-column="${esc(column.key)}" aria-label="${esc(`${area.code || area.name}, ${column.name}: ${text}, ${c.tone}`)}">${text}</button>`

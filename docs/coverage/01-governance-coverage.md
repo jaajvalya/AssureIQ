@@ -1,4 +1,4 @@
-# 01 — Governance: Solution Coverage
+# 01 - Governance: Solution Coverage
 
 > **Module code:** `GOV` · **Route:** `/governance` · **Owner persona:** Chief Data Officer / Head of AI Governance
 > **Related:** [Risk](02-risk-coverage.md) · [Compliance](03-compliance-coverage.md) · [Audit](04-audit-coverage.md) · [Privacy](05-privacy-coverage.md) · [Interdependencies](../integration/interdependencies.md)
@@ -62,7 +62,7 @@ Governance is the **system of record** for the platform. It answers four questio
 | Sensitivity classification | Public / Internal / Confidential / Restricted; automatic classification through pattern, ML and LLM classifiers | MVP |
 | Personal data detection | PII, SPI and PHI detection at column level, sent to **Privacy** | MVP |
 | Regulatory tags | GDPR, HIPAA, PCI, export control (ITAR/EAR), data residency | MVP |
-| AI risk tier | EU AI Act category plus internal tier (Tier 1–4) from an intake questionnaire, sent to **Risk** | MVP |
+| AI risk tier | EU AI Act category plus internal tier (Tier 1-4) from an intake questionnaire, sent to **Risk** | MVP |
 | Tag propagation | Tags flow downstream through lineage | v2 |
 
 ### 4.3 Lineage
@@ -184,10 +184,10 @@ Other workflows: policy authoring and approval, policy attestation, exception re
 | Activity | CDO / Head of AI Gov | Data Owner | Data Steward | AI Product Owner | Model Validator (2nd line) | Internal Audit (3rd line) |
 |----------|---------------------|-----------|-------------|-----------------|---------------------------|--------------------------|
 | Approve data/AI policy | A | C | C | C | C | I |
-| Classify asset | I | A | R | – | – | I |
-| AI use-case intake | I | C | – | A/R | C | I |
-| Stage-gate approval (Tier 1–2) | A | C | – | R | R | I |
-| Quality rule definition | I | A | R | C | – | – |
+| Classify asset | I | A | R | - | - | I |
+| AI use-case intake | I | C | - | A/R | C | I |
+| Stage-gate approval (Tier 1-2) | A | C | - | R | R | I |
+| Quality rule definition | I | A | R | C | - | - |
 | Independent review of governance | I | I | I | I | I | A/R |
 
 ## 9. KPIs and KRIs

@@ -27,7 +27,7 @@ export const NAV_GROUPS = [
         label: "Data Ownership",
         items: [
           { id: "gov-domains", label: "Domain Stewardship", icon: "layers", badgeKey: "domains" },
-          { id: "edp-areas", label: "EDP Areas (A01–A10)", icon: "layers", badgeKey: "areas" },
+          { id: "edp-areas", label: "EDP Areas (A01-A10)", icon: "layers", badgeKey: "areas" },
         ],
       },
     ],

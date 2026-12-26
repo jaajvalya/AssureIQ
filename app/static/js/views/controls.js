@@ -40,7 +40,7 @@ export async function renderControls(container) {
       </div>
 
       <!-- Coverage Gap Summary Strip (FR-007 / RPT-02) -->
-      <div class="grid-2" style="margin-bottom:14px;">
+      <div class="grid-2" style="margin-bottom:10px;">
         <div class="card">
           <div class="card-body" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
             <div>
@@ -70,7 +70,7 @@ export async function renderControls(container) {
         </div>
       </div>
 
-      <div class="tabs" style="margin-bottom:14px;">
+      <div class="tabs" style="margin-bottom:10px;">
         <button class="tab-btn ${categoryFilter === "all" ? "active" : ""}" data-cat="all">All Controls (${data.controls.length})</button>
         <button class="tab-btn ${categoryFilter === "governance" ? "active" : ""}" data-cat="governance">EDP Governance Controls (${govCount})</button>
         <button class="tab-btn ${categoryFilter === "compliance" ? "active" : ""}" data-cat="compliance">Compliance &amp; Technical (${compCount})</button>
@@ -180,7 +180,7 @@ export async function renderControls(container) {
               <div class="form-field full">
                 <label>Select Obligation</label>
                 <select class="select" id="map-obl-id">
-                  ${data.all_obligations.map((o) => `<option value="${esc(o.id)}">${esc(o.id)} — ${esc(o.title)}</option>`).join("")}
+                  ${data.all_obligations.map((o) => `<option value="${esc(o.id)}">${esc(o.id)} - ${esc(o.title)}</option>`).join("")}
                 </select>
               </div>
               <div class="form-field">
@@ -221,13 +221,13 @@ export async function renderControls(container) {
             <div class="form-field full"><label>Control Title</label><input class="input" id="nc-title" placeholder="e.g., Synthetic AI Output Watermark Verification" /></div>
             <div class="form-field full"><label>Control Objective</label><textarea class="textarea" id="nc-obj" placeholder="Describe what this control prevents or detects..."></textarea></div>
             <div class="form-field"><label>Control Category</label><select class="select" id="nc-cat"><option value="compliance">Compliance &amp; Technical</option><option value="governance">EDP Governance</option></select></div>
-            <div class="form-field"><label>Governance Pillar (if Governance)</label><select class="select" id="nc-pillar"><option value="">— None —</option>${GOV_PILLARS.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("")}</select></div>
+            <div class="form-field"><label>Governance Pillar (if Governance)</label><select class="select" id="nc-pillar"><option value="">- None -</option>${GOV_PILLARS.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("")}</select></div>
             <div class="form-field"><label>Nature</label><select class="select" id="nc-nat"><option value="preventive">Preventive</option><option value="detective">Detective</option><option value="corrective">Corrective</option><option value="directive">Directive</option></select></div>
             <div class="form-field"><label>Automation Level</label><select class="select" id="nc-auto"><option value="automated">Automated</option><option value="semi-automated">Semi-Automated</option><option value="manual">Manual</option></select></div>
             <div class="form-field"><label>EDP Area</label><select class="select" id="nc-area">${EDP_AREAS.map((a) => `<option value="${a}">${a}</option>`).join("")}</select></div>
             <div class="form-field"><label>Owner</label><input class="input" id="nc-owner" value="Priya Nair" /></div>
             <div class="form-field"><label>Frequency</label><input class="input" id="nc-freq" value="Continuous" /></div>
-            <div class="form-field"><label>Map to Obligation</label><select class="select" id="nc-obl"><option value="">— None —</option>${data.all_obligations.map((o) => `<option value="${esc(o.id)}">${esc(o.id)} — ${esc(o.title.slice(0, 40))}</option>`).join("")}</select></div>
+            <div class="form-field"><label>Map to Obligation</label><select class="select" id="nc-obl"><option value="">- None -</option>${data.all_obligations.map((o) => `<option value="${esc(o.id)}">${esc(o.id)} - ${esc(o.title.slice(0, 40))}</option>`).join("")}</select></div>
             <div class="form-field full"><label>Test Procedure</label><input class="input" id="nc-proc" placeholder="How effectiveness is verified..." /></div>
           </div>
         `,

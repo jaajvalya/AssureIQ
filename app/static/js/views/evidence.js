@@ -12,7 +12,7 @@ export async function renderEvidence(container) {
       <div class="page-title-wrap">
         <div class="page-eyebrow">Module M07 · FR-026..FR-029 · WORM Storage, SHA-256 Hashing &amp; Retention</div>
         <h1 class="page-title">Tamper-Evident Evidence Repository</h1>
-        <p class="page-subtitle">Immutable, SHA-256 hashed proof linked to controls, obligations, periods, and EDP assets—enforcing statutory retention (minimum 180 days for EU AI Act deployers) and stale evidence detection.</p>
+        <p class="page-subtitle">Immutable, SHA-256 hashed proof linked to controls, obligations, periods, and EDP assets - enforcing statutory retention (minimum 180 days for EU AI Act deployers) and stale evidence detection.</p>
       </div>
       <div class="page-actions">
         <button class="btn btn-primary" id="btn-add-evd">+ Record Evidence</button>
@@ -99,7 +99,7 @@ export async function renderEvidence(container) {
       bodyHtml: `
         <div class="form-grid">
           <div class="form-field full"><label>Evidence Title</label><input class="input" id="ev-title" placeholder="e.g., Q4 High-Risk AI Dataset Bias Re-Examination Sign-Off" /></div>
-          <div class="form-field"><label>Linked Control</label><select class="select" id="ev-ctl">${data.controls.map((c) => `<option value="${esc(c.id)}">${esc(c.id)} — ${esc(c.title.slice(0, 38))}</option>`).join("")}</select></div>
+          <div class="form-field"><label>Linked Control</label><select class="select" id="ev-ctl">${data.controls.map((c) => `<option value="${esc(c.id)}">${esc(c.id)} - ${esc(c.title.slice(0, 38))}</option>`).join("")}</select></div>
           <div class="form-field"><label>Evidence Type</label><select class="select" id="ev-type"><option>Attestation</option><option>Config Scan</option><option>Automated Test Output</option><option>Bias Audit Report</option><option>Deletion Job Log</option></select></div>
           <div class="form-field"><label>Retention Days (min 180d EU AI Act)</label><input class="input" type="number" id="ev-ret" value="365" min="180" /></div>
           <div class="form-field"><label>Asset References</label><input class="input" id="ev-assets" value="AST-003" /></div>
