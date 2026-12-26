@@ -5,6 +5,8 @@ This guide answers two questions:
 1. How do we work out what compliance means for our EDP? (Sections 2 and 3)
 2. How do we measure whether we are keeping to it? (Sections 4 to 6)
 
+This is the summary and the metrics reference. The [guide index](README.md) links to the detailed procedures.
+
 > **About the figures.** Every "today" figure comes from the Attestra database on 26 December 2026, which holds **sample data**. The figures show how the calculations work. They are not Rheem's real compliance position.
 
 ---
@@ -263,24 +265,42 @@ Two limits:
 
 ### 5.3 Pipeline runs that pass critical quality checks (A04)
 
-This assumes your critical expectation names start with `critical_`.
+When a rule uses `ON VIOLATION FAIL UPDATE`, Databricks stops the run and **does not record pass or fail counts**. A query that reads only those counts would miss the worst failures. This one therefore starts from every run, and passes a run only if it completed and no critical rule reported bad records.
+
+It assumes your critical rule names start with `critical_`. List the pipelines in scope yourself, because a pipeline whose rules always stop the run may never appear in the counts.
 
 ```sql
 WITH runs AS (
-  SELECT pipeline_id, update_id, SUM(e.failed_records) AS failed
+  SELECT workspace_id, pipeline_id, update_id, MAX(result_state) AS result_state
+  FROM system.lakeflow.pipeline_update_timeline
+  WHERE period_start_time >= current_timestamp() - INTERVAL 30 DAYS
+    AND update_type <> 'VALIDATE'
+    AND pipeline_id IN ('<pipeline-id-1>', '<pipeline-id-2>')
+  GROUP BY workspace_id, pipeline_id, update_id
+),
+bad_records AS (
+  SELECT workspace_id, pipeline_id, update_id, SUM(e.failed_records) AS failed
   FROM system.lakeflow.pipeline_events
   LATERAL VIEW EXPLODE(variant_get(details, '$.flow_progress.data_quality.expectations',
     'ARRAY<STRUCT<name:STRING,dataset:STRING,passed_records:BIGINT,failed_records:BIGINT>>')) x AS e
   WHERE event_type = 'flow_progress'
     AND event_time >= current_timestamp() - INTERVAL 30 DAYS
     AND e.name LIKE 'critical_%'
-  GROUP BY pipeline_id, update_id
+  GROUP BY workspace_id, pipeline_id, update_id
+),
+checked AS (
+  SELECT r.result_state = 'COMPLETED' AND COALESCE(b.failed, 0) = 0 AS passed
+  FROM runs r
+  LEFT JOIN bad_records b USING (workspace_id, pipeline_id, update_id)
+  WHERE r.result_state IN ('COMPLETED', 'FAILED')
 )
 SELECT COUNT(*) AS runs,
-       COUNT_IF(failed = 0) AS passed_runs,
-       ROUND(100.0 * COUNT_IF(failed = 0) / NULLIF(COUNT(*), 0), 1) AS adherence_pct
-FROM runs;
+       COUNT_IF(passed) AS passed_runs,
+       ROUND(100.0 * COUNT_IF(passed) / NULLIF(COUNT(*), 0), 1) AS adherence_pct
+FROM checked;
 ```
+
+A run that failed for another reason, such as a lost connection, also counts as not passed. Read the error before reporting it as a quality failure.
 
 ### 5.4 Critical tables with lineage (A06)
 
