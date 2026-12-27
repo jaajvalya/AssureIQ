@@ -14,7 +14,7 @@ How to identify, build, measure and prove compliance for the Enterprise Data Pla
 | How do we measure, on schedule and on request, by hand and automatically? | [06 Compliance measurement](06-compliance-measurement.md) |
 | What do we do first, and what is missing in Attestra? | [07 Rollout plan and Attestra gaps](07-rollout-and-attestra-gaps.md) |
 | Which forms and registers do we need? | [08 Templates](08-templates.md) |
-| How do governance, risk, compliance and privacy differ? | [09 EDP Governance vs EDP Risk vs EDP Compliance vs EDP Privacy](09-governance-risk-compliance-privacy.md) |
+| How do governance, risk, compliance, privacy and audit differ? | [09 EDP Governance vs EDP Risk vs EDP Compliance vs EDP Privacy vs EDP Audit](09-governance-risk-compliance-privacy.md) |
 | How are the adherence numbers calculated in Databricks? | [EDP compliance and metrics](edp-compliance.md) |
 
 ## How this matches the original notes
