@@ -12,7 +12,7 @@ Governance, Risk, Compliance, Audit and Privacy are five views of **the same obj
 - A **dataset** (Governance) holds **personal data** (Privacy), carries **risks** (Risk), is protected by **controls** that satisfy **regulations** (Compliance), and is **audited** (Audit).
 - An **AI model** cannot go live until Governance gates pass, and those gates depend on a risk assessment (Risk), a DPIA (Privacy) and mapped controls (Compliance). Every approval is recorded in the trail (Audit).
 
-If the modules are separate, the same information is entered several times, statuses contradict each other, and nobody can answer "are we compliant right now?". Attestra connects them through:
+If the modules are separate, the same information is entered several times, statuses contradict each other, and nobody can answer "are we compliant right now?". GRCHive connects them through:
 
 1. **One shared object model** with a single owner for each entity (§2-3).
 2. **A dependency contract** between modules (§4).

@@ -78,7 +78,7 @@ class _ContextQueueHandler(QueueHandler):
 
 
 def start_logging(log_dir: Path) -> Callable[[], None]:
-    """Send Attestra's log entries to the console, a file and the database. Returns a stop function."""
+    """Send GRCHive's log entries to the console, a file and the database. Returns a stop function."""
     log_dir.mkdir(parents=True, exist_ok=True)
     file_handler = RotatingFileHandler(log_dir / "pramaan.log", maxBytes=5 * 1024 * 1024, backupCount=5, encoding="utf-8")
     file_handler.setFormatter(JsonLineFormatter())

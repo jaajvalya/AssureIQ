@@ -8,7 +8,7 @@ import re
 from http.cookies import SimpleCookie
 from typing import Any
 
-from app.api.http_server import AttestraHandler
+from app.api.http_server import GRCHiveHandler
 from app.api.openapi import build_openapi_spec
 from app.api.routes.auth_routes import SESSION_COOKIE
 from app.db.audit_log import verify_audit_chain
@@ -46,7 +46,7 @@ class AuthTestCase(HttpApiTestCase):
 class TestAccessWithoutSession(AuthTestCase):
     def test_every_route_needs_sign_in_except_login_and_logout(self) -> None:
         public = set()
-        for method, regex, _, access in AttestraHandler.api_router._routes:
+        for method, regex, _, access in GRCHiveHandler.api_router._routes:
             path = re.sub(r"\(\?P<\w+>\[\^/\]\+\)", "X", regex.pattern).strip("^$")
             if access == "public":
                 public.add(path)
@@ -57,14 +57,14 @@ class TestAccessWithoutSession(AuthTestCase):
         self.assertEqual(public, {"/api/auth/login", "/api/auth/logout"})
 
     def test_role_header_and_made_up_tokens_grant_nothing(self) -> None:
-        for headers in ({"X-Attestra-Role": "admin"}, {"X-Attestra-Persona": "compliance"}):
+        for headers in ({"X-GRCHive-Role": "admin"}, {"X-GRCHive-Persona": "compliance"}):
             self.assertEqual(self.call("GET", "/api/dashboard", headers=headers)[0], 401)
         self.assertEqual(self.call("GET", "/api/dashboard", token="made-up")[0], 401)
         stored = self.conn.execute("SELECT token_hash FROM auth_sessions LIMIT 1").fetchone()[0]
         self.assertEqual(self.call("GET", "/api/dashboard", token=stored)[0], 401)
 
     def test_role_header_cannot_change_a_signed_in_users_role(self) -> None:
-        st, res, _ = self.call("GET", "/api/auth/me", token=self.sessions["owner"], headers={"X-Attestra-Role": "admin"})
+        st, res, _ = self.call("GET", "/api/auth/me", token=self.sessions["owner"], headers={"X-GRCHive-Role": "admin"})
         self.assertEqual((st, res["user"]["role"]), (200, "owner"))
 
 
@@ -203,7 +203,7 @@ class TestPasswordsAndAdmin(AuthTestCase):
     def test_sign_in_is_recorded_under_the_real_user(self) -> None:
         self.login("pramaan")
         row = self.conn.execute("SELECT actor FROM audit_log WHERE action = 'LOGIN_SUCCEEDED' ORDER BY rowid DESC").fetchone()
-        self.assertEqual(row["actor"], "Attestra Administrator")
+        self.assertEqual(row["actor"], "GRCHive Administrator")
 
     def test_auth_routes_are_documented(self) -> None:
         paths = build_openapi_spec()["paths"]

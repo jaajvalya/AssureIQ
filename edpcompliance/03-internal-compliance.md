@@ -111,7 +111,7 @@ Review each policy yearly. Review it sooner after an incident, a repeated failur
 
 ## 4. Control catalogue for the EDP
 
-Four groups of internal rules, using the controls already in Attestra. "Suggested check" is a starting point.
+Four groups of internal rules, using the controls already in GRCHive. "Suggested check" is a starting point.
 
 ### 4.1 Enterprise policies
 
@@ -155,7 +155,7 @@ Four groups of internal rules, using the controls already in Attestra. "Suggeste
 | Incidents are reported on time | **No control in the library** | - | Add one. Test with a yearly exercise |
 | Law changes are assessed on time | **No control in the library** | - | Add one. Monthly check |
 
-The last two exist as settings on Attestra's **Compliance Config** page (SOP-BREACH and SOP-REGCHG), but there is no control behind them to test.
+The last two exist as settings on GRCHive's **Compliance Config** page (SOP-BREACH and SOP-REGCHG), but there is no control behind them to test.
 
 **Clean up:** `CTL-ORPH-01` (legacy test-bench archive check) supports no obligation and was never tested. Link it to the DOE record-keeping requirement if that is its purpose, or retire it.
 

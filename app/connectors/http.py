@@ -49,7 +49,7 @@ def _retry_wait(err: HTTPError, attempt: int) -> float:
     return min(max(wait, 0.0), MAX_RETRY_WAIT_SECONDS)
 
 
-_COMMON_HEADERS = {"Accept": "application/json", "User-Agent": "Attestra-GRC"}
+_COMMON_HEADERS = {"Accept": "application/json", "User-Agent": "GRCHive-GRC"}
 
 
 def get_json(url: str, headers: dict[str, str], params: dict[str, Any] | None = None) -> Any:

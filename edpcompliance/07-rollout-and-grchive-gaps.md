@@ -1,6 +1,6 @@
-# 07. Rollout Plan and Attestra Gaps
+# 07. Rollout Plan and GRCHive Gaps
 
-What to do first, and what Attestra needs before it can run this process with real data.
+What to do first, and what GRCHive needs before it can run this process with real data.
 
 ---
 
@@ -46,9 +46,9 @@ Move on when the exit test passes, not when a date arrives.
 
 ---
 
-## 3. How Attestra supports each stage
+## 3. How GRCHive supports each stage
 
-| Stage | Page in Attestra | Works today |
+| Stage | Page in GRCHive | Works today |
 |---|---|---|
 | Identify | Obligations Register | Add, amend, import by CSV, and filter |
 | Categories | Compliance Config | 32 rules across External, Internal and Assurance |
@@ -82,7 +82,7 @@ Found by reading the code on 27 December 2026. Nothing here has been changed yet
 | 7 | 31 of the 32 **Compliance Config** rules have settings nothing uses. Only the risk appetite limit works | Connect settings to behaviour, or label them as reference only |
 | 8 | Tests and measures **can't be scheduled**, and overdue tests aren't shown | Add due dates, alerts and a "not measured" status |
 | 9 | The Databricks connector doesn't read **tags, masks or policies** | Extend it, or load `measure_results` |
-| 10 | Policy rules run only inside Attestra. They **don't block anything in Databricks** | Enforce in Databricks, and send the results to Attestra |
+| 10 | Policy rules run only inside GRCHive. They **don't block anything in Databricks** | Enforce in Databricks, and send the results to GRCHive |
 | 11 | No controls for the **EPA rule, customer privacy requests, incident reporting or law changes** | Design them using files 02, 03 and 05 |
 
 ### Update the sample records

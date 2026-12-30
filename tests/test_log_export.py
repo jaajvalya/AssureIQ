@@ -234,7 +234,7 @@ class MirrorTests(ComplianceTestCase):
             self.copy()
         self.copy()
         self.assert_same()
-        self.assertIn("B:1", self.db["assets"])  # Another Attestra's record.
+        self.assertIn("B:1", self.db["assets"])  # Another GRCHive's record.
 
     def test_turning_it_off_and_on_copies_everything_again(self) -> None:
         self.copy()

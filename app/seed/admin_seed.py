@@ -43,7 +43,7 @@ def ensure_platform_admin(conn: sqlite3.Connection, now: str) -> None:
         """INSERT OR IGNORE INTO admin_users (
                id, username, full_name, email, job_title, department, persona_id, role_id,
                mfa_enabled, sso_provider, status, last_login_at, created_at, updated_at
-           ) SELECT 'USR-ADMIN', ?, 'Attestra Administrator', 'pramaan@pramaan.io', 'Platform Administrator',
+           ) SELECT 'USR-ADMIN', ?, 'GRCHive Administrator', 'pramaan@pramaan.io', 'Platform Administrator',
                     'Platform', id, 'ROL-006', 0, 'Local', 'active', NULL, ?, ?
              FROM admin_personas WHERE key = 'platform_admin'""",
         (PLATFORM_ADMIN_USERNAME, now, now),

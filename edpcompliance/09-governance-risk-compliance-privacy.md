@@ -2,7 +2,7 @@
 
 How the five differ on the Enterprise Data Platform (EDP), where they overlap, and who leads when they meet.
 
-> Record names and figures come from Attestra's **sample data**, not Rheem's real position. Targets are suggestions. Legal decides which laws apply.
+> Record names and figures come from GRCHive's **sample data**, not Rheem's real position. Targets are suggestions. Legal decides which laws apply.
 
 ---
 
@@ -71,12 +71,12 @@ Auditors must be independent too. They shouldn't own a control, design it or fix
 | **What good looks like** | People know who to ask, and trust the data | Few surprises | Proof is ready before anyone asks | People aren't surprised by how their data is used | Problems are found inside before outsiders find them |
 | **What failure looks like** | No owner, conflicting figures | Unexpected loss or outage | Fine, failed audit, lost contract | Harm to people, complaints, lost trust | False comfort: leaders are told all is well when it isn't |
 
-### 2.5 Databricks and Attestra
+### 2.5 Databricks and GRCHive
 
 | Dimension | EDP Governance | EDP Risk | EDP Compliance | EDP Privacy | EDP Audit |
 |---|---|---|---|---|---|
 | **Databricks features** | Unity Catalog ownership, tags, lineage | Alerts, system tables, monitoring | Policies, quality rules, audit logs | Sensitive data detection, masking, row filters, deletion jobs | Read-only access to audit logs, system tables, lineage and table history |
-| **Menu in Attestra** | Governance | Risk | Compliance | **None.** Spread across EDP Areas, Obligations Register, and Incidents & Breaches | Audit |
+| **Menu in GRCHive** | Governance | Risk | Compliance | **None.** Spread across EDP Areas, Obligations Register, and Incidents & Breaches | Audit |
 | **Sample records** | 8 controls, 4 councils | 10 risks | 16 obligations, 17 controls | 4 processing records, 5 privacy obligations (OBL-001 to 004, OBL-007) | 3 audits, 3 findings |
 | **Main gap today** | Tags aren't read from Databricks | Risk indicators are typed in, not live | Measures are stored values, not live | No screens for customer requests, consent or impact assessments | No risk-based audit plan. Workpapers are only a reference number |
 

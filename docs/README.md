@@ -1,6 +1,6 @@
-# Attestra - Enterprise Data & AI Governance Platform
+# GRCHive - Enterprise Data & AI Governance Platform
 
-Attestra is one platform for **Governance, Risk, Compliance, Audit and Privacy (GRCAP)** across enterprise **data and AI**. Each solution is its own page (module) in the platform. All five share one asset inventory, one control library, one evidence store and one workflow engine, so a change in one module shows up in the others.
+GRCHive is one platform for **Governance, Risk, Compliance, Audit and Privacy (GRCAP)** across enterprise **data and AI**. Each solution is its own page (module) in the platform. All five share one asset inventory, one control library, one evidence store and one workflow engine, so a change in one module shows up in the others.
 
 ---
 

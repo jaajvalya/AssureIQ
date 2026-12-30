@@ -1,1 +1,1 @@
-"""Read-only clients for the external systems that feed Attestra."""
+"""Read-only clients for the external systems that feed GRCHive."""

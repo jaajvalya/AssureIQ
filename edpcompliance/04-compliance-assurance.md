@@ -45,7 +45,7 @@ For each obligation, score 1 to 5 for:
 - **Likelihood** of failing to meet it, before controls.
 - **Impact**: fines, safety, customers, reputation, ability to sell.
 
-Multiply them for the inherent score, then score again with controls in place for the residual score. If the residual score is above your risk appetite, act now. Attestra's sample appetite is 10 out of 25.
+Multiply them for the inherent score, then score again with controls in place for the residual score. If the residual score is above your risk appetite, act now. GRCHive's sample appetite is 10 out of 25.
 
 | Residual score | Priority | Testing |
 |---|---|---|
@@ -148,7 +148,7 @@ Collect as little personal data as possible. Counts and IDs are usually enough.
 | Medium | Partial failure with another control in place | 45 days |
 | Low | Record-keeping weakness | 90 days |
 
-Critical and high match the sample settings in Attestra. Legal deadlines override all of these.
+Critical and high match the sample settings in GRCHive. Legal deadlines override all of these.
 
 ### Step 8. Independent audit
 
@@ -162,7 +162,7 @@ Critical and high match the sample settings in Attestra. Legal deadlines overrid
 
 Audit may use automatic monitoring results, but must first test that the monitoring itself is right.
 
-For outside audits and regulators, name one contact, log every request, and send only what was asked for after Legal has reviewed it. Attestra's audit pack collects obligations, controls, evidence and findings.
+For outside audits and regulators, name one contact, log every request, and send only what was asked for after Legal has reviewed it. GRCHive's audit pack collects obligations, controls, evidence and findings.
 
 ### Step 9. Report and review
 
@@ -174,7 +174,7 @@ At least yearly, leaders review adherence, failures, audits, law changes, resour
 
 Assurance needs its own controls. Otherwise nobody checks the checkers.
 
-| Requirement | Control to have | In Attestra today |
+| Requirement | Control to have | In GRCHive today |
 |---|---|---|
 | Every key control is tested on time | Overdue test alert | Not built |
 | Testers are independent | Tester cannot be the owner | Not checked when a test is recorded |

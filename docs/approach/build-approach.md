@@ -1,4 +1,4 @@
-# Build Approach - Attestra Data & AI GRCAP Platform
+# Build Approach - GRCHive Data & AI GRCAP Platform
 
 > **Related:** [Platform README](../README.md) · [Interdependencies](../integration/interdependencies.md)
 > **Coverage:** [Governance](../coverage/01-governance-coverage.md) · [Risk](../coverage/02-risk-coverage.md) · [Compliance](../coverage/03-compliance-coverage.md) · [Audit](../coverage/04-audit-coverage.md) · [Privacy](../coverage/05-privacy-coverage.md)
@@ -20,7 +20,7 @@ This document explains **how** to build the five solutions as one platform: the 
 | P7 | **Standards as data** | Frameworks, taxonomies and questionnaires are versioned content (OSCAL / JSON), not code. Updating content needs no redeploy. |
 | P8 | **Three Lines separation** | RBAC and segregation of duties (SoD) enforce independence between 1st, 2nd and 3rd lines. |
 | P9 | **API-first and open** | Every UI action is available via a public API; OpenAPI 3.1, webhooks, OpenLineage, OSCAL, CycloneDX. |
-| P10 | **Govern our own AI** | AI features inside Attestra (LLM assistants) are registered, risk-assessed and logged in Attestra itself. |
+| P10 | **Govern our own AI** | AI features inside GRCHive (LLM assistants) are registered, risk-assessed and logged in GRCHive itself. |
 
 ## 2. Reference architecture
 
@@ -205,7 +205,7 @@ Governance comes first because every other module links to its inventory. Audit 
 | Workpaper and finding drafting | AUD | Clearly marked AI-drafted; reviewer sign-off required |
 | Natural-language search ("Which high-risk AI systems use customer PII in the EU?") | All | Answers carry links to source records; RBAC applied before retrieval |
 
-**Controls on our own AI:** every AI feature is registered in Attestra's Governance module with a model card; prompts and responses are logged (with PII redaction) to the audit log; tenant data is never used for model training; tenants can turn features off or bring their own model endpoint. The platform targets **ISO/IEC 42001** certification for itself.
+**Controls on our own AI:** every AI feature is registered in GRCHive's Governance module with a model card; prompts and responses are logged (with PII redaction) to the audit log; tenant data is never used for model training; tenants can turn features off or bring their own model endpoint. The platform targets **ISO/IEC 42001** certification for itself.
 
 ## 9. Security, tenancy and access
 
@@ -290,7 +290,7 @@ Each squad owns its module end to end (domain, APIs, page, events). The platform
 | Content testing | Framework catalogues validated against OSCAL schema; mapping regression tests |
 | Release | Trunk-based development, feature flags, canary deployments, GitOps |
 | Docs | Architecture Decision Records (ADRs) for each significant choice; public API docs |
-| Dogfooding | Attestra runs its own SOC 2 / ISO 27001 / ISO 42001 programme in Attestra |
+| Dogfooding | GRCHive runs its own SOC 2 / ISO 27001 / ISO 42001 programme in GRCHive |
 
 ## 14. Build risks and mitigations
 

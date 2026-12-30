@@ -1,1 +1,1 @@
-"""Modular Enterprise Test Suite for Attestra EDP Compliance Platform."""
+"""Modular Enterprise Test Suite for GRCHive EDP Compliance Platform."""

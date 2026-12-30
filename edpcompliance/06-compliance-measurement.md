@@ -241,11 +241,11 @@ Start each report with what needs a decision, not with the charts.
 
 ---
 
-## 8. What Attestra can do now
+## 8. What GRCHive can do now
 
 | Need | Today |
 |---|---|
-| Record a manual or automatic test | Yes. The person chooses the result. Attestra doesn't run the check |
+| Record a manual or automatic test | Yes. The person chooses the result. GRCHive doesn't run the check |
 | Save evidence for each test | Yes |
 | Open an issue when a test fails | Yes, due in 7 days |
 | Schedule tests or measures | **No.** Frequency is stored as text only |
@@ -253,7 +253,7 @@ Start each report with what needs a decision, not with the charts.
 | Calculate a measure from Databricks | **No.** **Recompute** only confirms that the saved number hasn't changed |
 | Show "not measured" or "overdue test" | **No** |
 
-[07](07-rollout-and-attestra-gaps.md) lists what to build.
+[07](07-rollout-and-grchive-gaps.md) lists what to build.
 
 ---
 
@@ -271,4 +271,4 @@ Start each report with what needs a decision, not with the charts.
 
 ---
 
-**Next:** [07 Rollout plan and Attestra gaps](07-rollout-and-attestra-gaps.md)
+**Next:** [07 Rollout plan and GRCHive gaps](07-rollout-and-grchive-gaps.md)

@@ -1,1 +1,1 @@
-"""Attestra Enterprise Data Platform Compliance Engine."""
+"""GRCHive Enterprise Data Platform Compliance Engine."""

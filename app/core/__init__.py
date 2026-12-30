@@ -1,4 +1,4 @@
-"""Core shared kernel for Attestra: errors, cryptography, and Three Lines RBAC/SoD."""
+"""Core shared kernel for GRCHive: errors, cryptography, and Three Lines RBAC/SoD."""
 
 from app.core.crypto import new_id, sha256_hex, utc_now_iso
 from app.core.errors import (

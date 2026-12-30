@@ -12,7 +12,7 @@ How to identify, build, measure and prove compliance for the Enterprise Data Pla
 | How do we prove that the controls work? | [04 Compliance assurance](04-compliance-assurance.md) |
 | How do we set up controls so that compliance is built in? | [05 Compliance by design](05-compliance-by-design.md) |
 | How do we measure, on schedule and on request, by hand and automatically? | [06 Compliance measurement](06-compliance-measurement.md) |
-| What do we do first, and what is missing in Attestra? | [07 Rollout plan and Attestra gaps](07-rollout-and-attestra-gaps.md) |
+| What do we do first, and what is missing in GRCHive? | [07 Rollout plan and GRCHive gaps](07-rollout-and-grchive-gaps.md) |
 | Which forms and registers do we need? | [08 Templates](08-templates.md) |
 | How do governance, risk, compliance, privacy and audit differ? | [09 EDP Governance vs EDP Risk vs EDP Compliance vs EDP Privacy vs EDP Audit](09-governance-risk-compliance-privacy.md) |
 | How are the adherence numbers calculated in Databricks? | [EDP compliance and metrics](edp-compliance.md) |
@@ -51,6 +51,6 @@ flowchart TD
 
 ## Three things to know first
 
-1. **The figures are sample data.** Records such as OBL-008 or CTL-A04-01 come from the Attestra sample database, not from Rheem's real position.
+1. **The figures are sample data.** Records such as OBL-008 or CTL-A04-01 come from the GRCHive sample database, not from Rheem's real position.
 2. **Legal decides what applies.** These files list what to check. They are not legal advice. Dates of laws were checked on 27 December 2026 and can change.
 3. **SQL and configuration are examples.** They follow the Microsoft documentation but have not been run on your Databricks workspace.

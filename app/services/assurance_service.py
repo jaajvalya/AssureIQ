@@ -36,7 +36,7 @@ def build_audit_pack_dict(conn: sqlite3.Connection, scope: str = "ALL", period: 
     """Assemble complete RPT-15 audit pack dictionary including hash-chain verification proof."""
     pack: dict[str, Any] = {
         "pack_metadata": {
-            "platform": "Attestra EDP Compliance Platform",
+            "platform": "GRCHive EDP Compliance Platform",
             "report_code": "RPT-15",
             "scope": scope,
             "period": period,
@@ -59,7 +59,7 @@ def build_audit_pack_zip(conn: sqlite3.Connection, scope: str = "ALL", period: s
             zf.writestr(f"{section}.json", json.dumps(pack[section], indent=2))
         chain = pack["pack_metadata"]["audit_chain_verification"]
         readme = (
-            f"Attestra Audit Pack ({period})\n"
+            f"GRCHive Audit Pack ({period})\n"
             f"Scope: {scope}\n"
             f"Generated: {pack['pack_metadata']['generated_at']}\n"
             f"Audit Log Hash-Chain Verified: {chain['verified']}\n"

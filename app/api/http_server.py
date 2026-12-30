@@ -1,4 +1,4 @@
-"""Enterprise Threaded HTTP Server & Static Asset Dispatcher for Attestra."""
+"""Enterprise Threaded HTTP Server & Static Asset Dispatcher for GRCHive."""
 
 from __future__ import annotations
 
@@ -69,10 +69,10 @@ def _is_trusted_host(host_header: str, allowed_hosts: tuple[str, ...]) -> bool:
     return True
 
 
-class AttestraHandler(BaseHTTPRequestHandler):
+class GRCHiveHandler(BaseHTTPRequestHandler):
     """HTTP Request Handler delegating /api/* to Router and static files to SETTINGS.static_dir."""
 
-    server_version = "Attestra-Compliance-Platform/2.0"
+    server_version = "GRCHive-Compliance-Platform/2.0"
     api_router: Router = build_api_router()
     static_dir: Path = SETTINGS.static_dir
     quiet_logs: bool = SETTINGS.quiet_logs
@@ -269,7 +269,7 @@ def create_server(
     bind_host = host if host is not None else settings.host
     bind_port = port if port is not None else settings.port
 
-    class ConfiguredHandler(AttestraHandler):
+    class ConfiguredHandler(GRCHiveHandler):
         api_router = build_api_router()
         static_dir = settings.static_dir
         quiet_logs = settings.quiet_logs
@@ -296,7 +296,7 @@ def run_server(
     reseed: bool = False,
     quiet: bool = False,
 ) -> None:
-    """Start the Attestra Enterprise HTTP server and block until KeyboardInterrupt."""
+    """Start the GRCHive Enterprise HTTP server and block until KeyboardInterrupt."""
     settings = replace(
         SETTINGS,
         db_path=get_db_path(),
@@ -305,7 +305,7 @@ def run_server(
         quiet_logs=quiet or SETTINGS.quiet_logs,
     )
     httpd = create_server(host=settings.host, port=settings.port, settings=settings, reseed=reseed)
-    print(f"Attestra EDP Compliance Platform running at http://{settings.host}:{settings.port}")
+    print(f"GRCHive EDP Compliance Platform running at http://{settings.host}:{settings.port}")
     print(f"SQLite Database: {get_db_path()}")
     _print_sign_in_warnings(settings)
     print(f"Logs: {settings.log_dir / 'pramaan.log'}")
@@ -317,7 +317,7 @@ def run_server(
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
-        print("\nShutting down Attestra server...")
+        print("\nShutting down GRCHive server...")
         httpd.server_close()
     finally:
         stop_scheduler()

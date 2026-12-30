@@ -27,7 +27,7 @@ function logRow(log) {
 
 function storageLine(m) {
   if (m.state === "off") {
-    return `<span class="badge badge-slate">MongoDB: not set up</span> Data and logs are kept in Attestra only. To copy them, set <span class="mono">PRAMAAN_MONGODB_URI</span> on the server.`;
+    return `<span class="badge badge-slate">MongoDB: not set up</span> Data and logs are kept in GRCHive only. To copy them, set <span class="mono">PRAMAAN_MONGODB_URI</span> on the server.`;
   }
   const waiting = `${m.waiting.toLocaleString()} waiting to be copied`;
   if (m.state === "ok") {

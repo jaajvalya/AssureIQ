@@ -122,7 +122,7 @@ Legal approves the applicability decision. Compliance approves the mapping. The 
 
 ## 3. Starting register for Rheem
 
-From Attestra's sample records, with 2026 law changes added.
+From GRCHive's sample records, with 2026 law changes added.
 
 ### Laws and regulations
 
@@ -148,7 +148,7 @@ From Attestra's sample records, with 2026 law changes added.
 
 ### Other candidates to ask Legal about
 
-These are not in Attestra. They are prompts from general knowledge, and I have not checked their current status:
+These are not in GRCHive. They are prompts from general knowledge, and I have not checked their current status:
 
 - Privacy and breach notification laws in other US states.
 - California's security law for connected devices.

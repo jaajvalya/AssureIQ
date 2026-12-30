@@ -234,7 +234,7 @@ export async function renderConnectors(container) {
       <div class="page-title-wrap">
         <div class="page-eyebrow">Platform</div>
         <h1 class="page-title">Connectors</h1>
-        <p class="page-subtitle">Connect the systems that feed Attestra, or upload files. Every connector only reads; nothing is changed in the source system.</p>
+        <p class="page-subtitle">Connect the systems that feed GRCHive, or upload files. Every connector only reads; nothing is changed in the source system.</p>
       </div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px;margin-bottom:10px;">

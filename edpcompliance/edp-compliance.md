@@ -7,7 +7,7 @@ This guide answers two questions:
 
 This is the summary and the metrics reference. The [guide index](README.md) links to the detailed procedures.
 
-> **About the figures.** Every "today" figure comes from the Attestra database on 26 December 2026, which holds **sample data**. The figures show how the calculations work. They are not Rheem's real compliance position.
+> **About the figures.** Every "today" figure comes from the GRCHive database on 26 December 2026, which holds **sample data**. The figures show how the calculations work. They are not Rheem's real compliance position.
 
 ---
 
@@ -40,7 +40,7 @@ In the sample data this is **6 of 16 (37.5%)**.
 
 Start with four sources: laws, contracts, standards you chose to follow, and internal policies. For each one, record who confirmed that it applies and why. Legal or Regulatory Affairs should make that decision, not the data team.
 
-Attestra's sample register has 16 obligations:
+GRCHive's sample register has 16 obligations:
 
 | Theme | Obligations | Applies when |
 |---|---|---|
@@ -110,7 +110,7 @@ Apply the rules in section 4.2. Every failure needs an owner, a due date and a r
 
 ## 3. What must be in place in each EDP area
 
-Attestra splits the platform into 10 areas with 45 elements in total. These are the main checks for each:
+GRCHive splits the platform into 10 areas with 45 elements in total. These are the main checks for each:
 
 | Area | What must be true | Example measure |
 |---|---|---|
@@ -152,7 +152,7 @@ Notes:
 
 ### 4.2 How to decide an obligation's status
 
-An obligation takes the status of its weakest control. This is the rule Attestra uses now:
+An obligation takes the status of its weakest control. This is the rule GRCHive uses now:
 
 | Status | Rule | Today |
 |---|---|---|
@@ -174,7 +174,7 @@ An approved exception does not make you compliant. It means someone accepted the
 
 ### 4.4 Do not lead with the average score
 
-Attestra's posture score averages the scores of the EDP areas. In the sample data it is **96%**, while only 37.5% of obligations are on track. The average hides serious failures because many small passes outweigh one legal breach. Use it to compare areas, not to claim compliance.
+GRCHive's posture score averages the scores of the EDP areas. In the sample data it is **96%**, while only 37.5% of obligations are on track. The average hides serious failures because many small passes outweigh one legal breach. Use it to compare areas, not to claim compliance.
 
 ---
 
@@ -358,7 +358,7 @@ Allow only the job to write to this table, and nobody to change or delete rows.
 
 ---
 
-## 6. What Attestra does today, and what is missing
+## 6. What GRCHive does today, and what is missing
 
 | Part | Today | Needed for real figures |
 |---|---|---|
@@ -380,7 +380,7 @@ Allow only the job to write to this table, and nobody to change or delete rows.
 2. **Agree the tags** in section 2 and apply them to one domain first. Homeowner & Warranty is a good choice because it holds the most personal data.
 3. **Close the known gap.** Design a control for the EPA refrigerant obligation (OBL-016).
 4. **Run the queries** in section 5 for that domain. Check the results by hand before anyone relies on them.
-5. **Connect the results to Attestra** so that measures, evidence and status update on their own.
+5. **Connect the results to GRCHive** so that measures, evidence and status update on their own.
 6. **Set the baseline and approve targets** with the Risk Council.
 7. **Extend to the other domains**, then ask Internal Audit to test a sample.
 

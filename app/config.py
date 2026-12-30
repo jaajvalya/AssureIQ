@@ -1,4 +1,4 @@
-"""Centralized environment-aware configuration for Attestra EDP Compliance Platform."""
+"""Centralized environment-aware configuration for GRCHive EDP Compliance Platform."""
 
 from __future__ import annotations
 

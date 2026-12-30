@@ -26,7 +26,7 @@ from app.api.routes.upload_routes import register_upload_routes
 
 
 def build_api_router() -> Router:
-    """Create and populate the complete Attestra REST API router."""
+    """Create and populate the complete GRCHive REST API router."""
     router = Router()
     register_auth_routes(router)
     register_dashboard_routes(router)
